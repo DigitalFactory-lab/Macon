@@ -3,7 +3,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#071c3b"><title>Déclic Chantier VR · Digital Factory</title>
 <link rel="preload" href="jardin.jpg" as="image"><link rel="stylesheet" href="visite.css">
-<style>@media(max-width:600px){#xrLink{position:fixed;top:82px;right:5vw}}@media(max-height:500px) and (max-width:600px){#xrLink{top:60px}}</style></head>
+<style>@media(max-width:600px){#xrLink{position:fixed;top:82px;right:5vw}}@media(max-height:500px) and (max-width:600px){#xrLink{top:60px}}@media(max-width:780px){#pcLink{position:fixed;top:82px;left:5vw}}@media(max-height:500px) and (max-width:780px){#pcLink{top:60px}}</style></head>
 <body>
 <main id="viewer" data-mode="pano">
 <canvas id="pano" aria-label="Panorama du chantier à 360 degrés"></canvas>
@@ -18,6 +18,7 @@
 </div>
 <header><div class="identity"><small>DIGITAL FACTORY</small><h1>Déclic Chantier VR</h1></div>
 <div class="tools">
+<a id="pcLink" href="pc.html" style="pointer-events:auto;background:#071c3be8;border:1px solid #ffffff50;color:white;font:bold .9rem Mont,Arial;text-decoration:none;padding:13px 15px;border-radius:30px">Poser un bloc</a>
 <a href="vr.html" style="pointer-events:auto;background:#a7efff;color:#071c3b;font:bold .9rem Mont,Arial;text-decoration:none;padding:14px 17px;border-radius:30px" id="xrLink">Casque VR</a>
 <button id="sound" aria-label="Activer l’ambiance sonore" title="Ambiance sonore" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path class="off" d="m16 10 5 5m0-5-5 5"/><path class="on" d="M16 9q3 3 0 6M19 5q6 7 0 14"/></svg></button>
 <button id="help" aria-label="Aide" title="Commandes"><svg viewBox="0 0 24 24"><path d="M8 8a4.1 4.1 0 1 1 6 3.5q-2 1-2 3M12 18v.5"/></svg></button>
