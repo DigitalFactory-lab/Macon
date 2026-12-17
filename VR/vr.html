@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="fr"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Casque VR · Déclic Chantier</title>
+<link rel="stylesheet" href="visite.css">
+<style>
+body{overflow:auto;background:linear-gradient(95deg,#031631fa 5%,#031631df 40%,#03163140),url(baie.webp) center/cover fixed;min-height:100svh;display:grid;align-items:center}
+article{width:min(590px,90vw);margin:40px 6vw;line-height:1.55;text-shadow:0 1px 5px #031631}
+h1{font-size:clamp(3rem,6vw,5.4rem);margin:20px 0}
+b,a{color:var(--cyan)}a{display:inline-block;padding:12px 0}
+section{background:#031631db;padding:16px 21px;border-radius:16px;border:1px solid #fff3}
+button{color:var(--ink);background:var(--cyan);font-size:1.05rem;padding:16px 26px;margin:18px 0 8px}
+button:disabled{opacity:.7}
+#status{max-width:46ch}
+</style></head>
+<body><article>
+<small>DIGITAL FACTORY &nbsp; / &nbsp; DÉCLIC CHANTIER VR</small>
+<h1>La baie côté jardin</h1>
+<section>Reste sur place et regarde autour de toi. Utilise les gâchettes pour changer de point de vue.<br>
+<b>Droite</b> · point suivant &nbsp; <b>Gauche</b> · point précédent<br>
+<b>Poignée latérale</b> · quitter la visite
+</section>
+<p>Jardin &nbsp;›&nbsp; Baie &nbsp;›&nbsp; Séjour &nbsp;›&nbsp; Entrée</p>
+<button id="start" disabled>Entrer en VR</button>
+<p id="status" role="status">Vérification de WebXR…</p>
+<a href="./">← Revenir à la visite sur écran</a>
+</article><script type="module" src="casque.js"></script></body></html>
