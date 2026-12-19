@@ -1,6 +1,6 @@
 import * as T from './three.js'
-import {buildScene} from './model.js'
-import {station} from './pc-mode.js'
+import {buildScene} from './model.js?v=7'
+import {station} from './pc-mode.js?v=7'
 const $=q=>document.querySelector(q),canvas=$('canvas'),msg=$('#msg'),hint=$('#hint'),action=$('#action')
 async function start(){
  const renderer=new T.WebGLRenderer({canvas,antialias:true}),scene=new T.Scene()
@@ -24,7 +24,7 @@ async function start(){
  function reset(){down=null;s.reset();dirty=true}
  function toggle(){if(s.held)s.drop();else s.pick();dirty=true}
  canvas.onpointerdown=e=>{
-  if(e.button!==0||down||s.busy)return
+  if(e.button!==0||down)return
   const p=point(e),was=s.held
   if(!was&&!s.hit(...p))return
   canvas.setPointerCapture(e.pointerId)
@@ -35,7 +35,7 @@ async function start(){
  canvas.onpointermove=e=>{
   if(down&&down.id!==e.pointerId)return
   if(down&&Math.hypot(e.clientX-down.x,e.clientY-down.y)>5)down.drag=true
-  if(s.held){s.move(...point(e));dirty=true}
+  if(s.held&&(!down||down.drag||down.was)){s.move(...point(e));dirty=true}
   else canvas.style.cursor=s.hit(...point(e))?'grab':'default'
  }
  canvas.onpointerup=e=>{
@@ -45,27 +45,26 @@ async function start(){
  }
  canvas.onpointercancel=reset
  window.addEventListener('blur',()=>{if(down)reset()})
- canvas.onwheel=e=>{if(s.held){e.preventDefault();s.rotate(Math.sign(e.deltaY)*Math.PI/12);dirty=true}}
- action.onclick=toggle;$('#turn').onclick=()=>{s.rotate(Math.PI/4);dirty=true};$('#reset').onclick=reset
+ canvas.onwheel=e=>{if(s.held){e.preventDefault();s.rotate(Math.sign(e.deltaY)*Math.PI/36);dirty=true}}
+ action.onclick=toggle;$('#turn').onclick=()=>{s.rotate(-Math.PI/12);dirty=true};$('#reset').onclick=reset
  window.addEventListener('keydown',e=>{
   if(e.ctrlKey||e.altKey||e.metaKey)return
-  const d={ArrowLeft:[-.04,0],ArrowRight:[.04,0],ArrowUp:[0,-.04],ArrowDown:[0,.04]}[e.key]
+  const step=e.shiftKey?.002:.01
+  const d={ArrowLeft:[-step,0],ArrowRight:[step,0],ArrowUp:[0,-step],ArrowDown:[0,step]}[e.key]
   if(d)s.shift(...d)
   else if(e.key==='Escape')reset()
-  else if(e.key.toLowerCase()==='r')s.rotate(Math.PI/12)
+  else if(e.key.toLowerCase()==='r')s.rotate((e.shiftKey?1:5)*Math.PI/180)
   else if(e.code==='Space'&&!e.repeat&&e.target===document.body)toggle()
   else return
   dirty=true;e.preventDefault()
  })
- const labels={palette:'Déplace le bloc de la palette vers le muret.',mur:'Relâche pour poser le bloc sur le muret.',bois:'Bloc en main · déplace-le vers la droite.',hors:'Hors du repère · vise le dessus du muret.',posé:'Bloc posé sur le muret. Tu peux le reprendre.',chute:'Hors zone · retour automatique sur la palette.'}
  function render(now){
   if(dirty||s.busy){
    s.update(Math.min(42,now-last))
-   action.disabled=$('#turn').disabled=s.busy
    if(mode!==s.status){
-    mode=s.status;msg.textContent=labels[mode]
+    mode=s.status;msg.textContent=mode
     action.textContent=s.held?'Déposer':'Saisir'
-    hint.textContent=s.held?'Molette ou R pour tourner · Flèches pour ajuster · Pose assistée':'Glisse le bloc à la souris ou utilise Saisir puis les flèches.'
+    hint.textContent=s.held?'Molette ou R · Flèches par 1 cm · Maj pour affiner':'Glisse le bloc ou utilise Saisir, les flèches et Déposer.'
     canvas.style.cursor=s.held?'grabbing':'default'
    }
    renderer.render(scene,s.camera);renderer.shadowMap.autoUpdate=false;dirty=false

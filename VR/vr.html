@@ -2,25 +2,28 @@
 <html lang="fr"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Casque VR · Déclic Chantier</title>
-<link rel="stylesheet" href="visite.css">
+<link rel="stylesheet" href="visite.css?v=7">
 <style>
-body{overflow:auto;background:linear-gradient(95deg,#031631fa 5%,#031631df 40%,#03163140),url(baie.webp) center/cover fixed;min-height:100svh;display:grid;align-items:center}
-article{width:min(590px,90vw);margin:40px 6vw;line-height:1.55;text-shadow:0 1px 5px #031631}
+body{overflow:auto;background:linear-gradient(95deg,#031631fa 5%,#031631df 40%,#03163140),url(baie.webp?v=7) center/cover fixed;min-height:100svh;height:auto;display:grid;align-items:center}
+article{width:min(590px,90vw);margin:30px auto;line-height:1.55;text-shadow:0 1px 5px #031631}
 h1{font-size:clamp(3rem,6vw,5.4rem);margin:20px 0}
-b,a{color:var(--cyan)}a{display:inline-block;padding:12px 0}
+b,a{color:var(--cyan)}section b{display:inline;margin:0}a{display:inline-block;padding:12px 0}
 section{background:#031631db;padding:16px 21px;border-radius:16px;border:1px solid #fff3}
 button{color:var(--ink);background:var(--cyan);font-size:1.05rem;padding:16px 26px;margin:18px 0 8px}
 button:disabled{opacity:.7}
 #status{max-width:46ch}
 </style></head>
 <body><article>
-<small>DIGITAL FACTORY &nbsp; / &nbsp; DÉCLIC CHANTIER VR · V6.3</small>
-<h1>Poser un bloc</h1>
-<section>Reste sur place. Vérifie d’abord que le muret reste fixe lorsque tu tournes légèrement la tête. Si le décor te suit ou si tu ressens une gêne, quitte immédiatement la VR.<br><br>
-<b>Bleu</b> · le bloc est à portée. Maintiens la gâchette de l’index ou la poignée latérale.<br>
-<b>Ambre</b> · le bloc est saisi. Lève-le et relâche au-dessus du muret.</section>
-<p>Poste fixe · Pour quitter, utilise le menu du casque.</p>
-<div>Si le suivi s’interrompt, la vue s’assombrit. Quitte la VR en cas d’inconfort.</div><button id="start" disabled>Entrer en VR</button>
+<small>DIGITAL FACTORY &nbsp; / &nbsp; DÉCLIC CHANTIER VR · V7</small>
+<h1>Pose libre du bloc</h1>
+<section>Reste sur place. Vérifie que le muret reste fixe quand tu tournes la tête. Quitte la VR en cas de gêne.<br><br>
+<b>Saisir</b> · Approche une main. Quand le bloc devient bleu, maintiens la gâchette ou la poignée.<br>
+<b>Poser</b> · Lève le bloc, oriente-le avec le poignet et relâche à l’endroit choisi. Un bloc mal appuyé peut basculer.<br><br>
+<b>A ou X</b> · Remettre le bloc sur la palette.<br>
+<b>B ou Y</b> · Une fois le bloc posé, passer du muret au portail, puis à la rue et revenir au muret.</section>
+
+<div>Si le suivi s’interrompt, la vue s’assombrit. Pour quitter, utilise le menu du casque.</div><button id="start" disabled>Entrer en VR</button>
 <p id="status" role="status" style="overflow-wrap:anywhere">Vérification de WebXR…</p>
-<a href="pc.html">Essayer sur PC</a> &nbsp; · &nbsp; <a href="visite-simple.html?v=63">Visite VR sans manipulation</a> &nbsp; · &nbsp; <a href="./">Visite sur écran</a>
-</article><script type="module" src="manipulation63.js"></script></body></html>
+<a href="pc.html?v=7">Essayer sur PC</a> &nbsp; · &nbsp; <a href="visite-simple.html?v=7">Visite VR sans manipulation</a> &nbsp; · &nbsp; <a href="./?v=7">Visite sur écran</a>
+</article><script type="module" src="manipulation7.js"></script></body></html>
+
