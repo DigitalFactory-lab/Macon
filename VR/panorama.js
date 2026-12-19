@@ -25,14 +25,14 @@ export class Panorama {
  async load(name){
   const n=++this.id
   if(this.name!==name){
-   const img=new Image();img.src=name+'.jpg';await img.decode()
+   const img=new Image();img.src=name+'.jpg?v=7';await img.decode()
    if(n!==this.id)return
    const c=document.createElement('canvas'),w=c.width=img.naturalWidth,h=c.height=img.naturalHeight
    const ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(img,0,0)
    this.pixels=new Uint32Array(ctx.getImageData(0,0,w,h).data.buffer)
    c.width=c.height=0;this.w=w;this.h=h;this.name=name
   }
-  this.yaw=name==='jardin'?(innerWidth<innerHeight?.105:-.035):.02;this.pitch=name==='jardin'?-.184:-.148;this.zoom=innerWidth<innerHeight?1.15:1.04;this.schedule(false)
+  this.yaw=name==='jardin'?(innerWidth<innerHeight?.105:-.035):.02;this.pitch=name==='rue'?-.065:name==='jardin'?-.184:-.148;this.zoom=name==='rue'?(innerWidth<innerHeight?.91:1.04):innerWidth<innerHeight?1.15:1.04;this.schedule(false)
  }
  focal(w,h){return this.zoom*Math.max(.52*h,Math.min(w*.71,h*1.12))}
  schedule(fast){
@@ -76,3 +76,4 @@ export class Panorama {
   this.ctx.putImageData(this.out,0,0)
  }
 }
+

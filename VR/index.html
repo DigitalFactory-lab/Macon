@@ -2,7 +2,7 @@
 <html lang="fr"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#071c3b"><title>Déclic Chantier VR · Digital Factory</title>
-<link rel="preload" href="jardin.jpg" as="image"><link rel="stylesheet" href="visite.css">
+<link rel="stylesheet" href="visite.css?v=7">
 <style>@media(max-width:600px){#xrLink{position:fixed;top:82px;right:5vw}}@media(max-height:500px) and (max-width:600px){#xrLink{top:60px}}@media(max-width:780px){#pcLink{position:fixed;top:82px;left:5vw}}@media(max-height:500px) and (max-width:780px){#pcLink{top:60px}}</style></head>
 <body>
 <main id="viewer" data-mode="pano">
@@ -18,13 +18,13 @@
 </div>
 <header><div class="identity"><small>DIGITAL FACTORY</small><h1>Déclic Chantier VR</h1></div>
 <div class="tools">
-<a id="pcLink" href="pc.html" style="pointer-events:auto;background:#071c3be8;border:1px solid #ffffff50;color:white;font:bold .9rem Mont,Arial;text-decoration:none;padding:13px 15px;border-radius:30px">Poser un bloc</a>
-<a href="vr.html?v=63" style="pointer-events:auto;background:#a7efff;color:#071c3b;font:bold .9rem Mont,Arial;text-decoration:none;padding:14px 17px;border-radius:30px" id="xrLink">Casque VR</a>
+<a id="pcLink" href="pc.html?v=7" style="pointer-events:auto;background:#071c3be8;border:1px solid #ffffff50;color:white;font:bold .9rem Mont,Arial;text-decoration:none;padding:13px 15px;border-radius:30px">Poser un bloc</a>
+<a href="vr.html?v=7" style="pointer-events:auto;background:#a7efff;color:#071c3b;font:bold .9rem Mont,Arial;text-decoration:none;padding:14px 17px;border-radius:30px" id="xrLink">Casque VR</a>
 <button id="sound" aria-label="Activer l’ambiance sonore" title="Ambiance sonore" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path class="off" d="m16 10 5 5m0-5-5 5"/><path class="on" d="M16 9q3 3 0 6M19 5q6 7 0 14"/></svg></button>
 <button id="help" aria-label="Aide" title="Commandes"><svg viewBox="0 0 24 24"><path d="M8 8a4.1 4.1 0 1 1 6 3.5q-2 1-2 3M12 18v.5"/></svg></button>
 </div>
 </header>
-<div id="notice" role="status">Ouverture du jardin…</div>
+<div id="notice" role="status">Ouverture du chantier…</div>
 <div id="pad" aria-label="Joystick pour marcher" hidden><div id="stick"></div></div>
 <footer>
 <div id="angles" role="group" aria-label="Choisir le point de vue"></div>
@@ -36,10 +36,11 @@
 </footer>
 <dialog id="aide"><form method="dialog"><button class="dismiss" aria-label="Fermer">×</button></form>
 <small>DIGITAL FACTORY</small><h2>Explorer le chantier</h2>
-<p><b>Panorama à 360°</b>Fais glisser la vue pour regarder autour de toi. Pince avec deux doigts pour zoomer. Choisis le jardin ou le seuil pour changer de place.</p>
-<p><b>Visite libre</b>Utilise le disque pour marcher et glisse sur la scène pour tourner. Sur ordinateur, les flèches ou ZQSD permettent de marcher. La vue d’ensemble tourne autour du chantier.</p>
+<p><b>Panorama à 360°</b>Fais glisser la vue pour regarder autour de toi. Pince avec deux doigts pour zoomer. Choisis le jardin, le seuil ou la rue.</p>
+<p><b>Visite libre</b>Utilise le disque pour marcher et glisse sur la scène pour tourner. Sur ordinateur, les flèches ou ZQSD permettent de marcher. Depuis la rue, avance face au portail pour entrer sur le chantier. La vue d’ensemble tourne autour de la maison.</p>
 <p><b>Vues HD</b>Choisis « Avant / après » et déplace le curseur pour comparer les deux versions de la baie. Pour voir plus de détails, tourne ton téléphone à l’horizontale.</p>
 <p class="fine">Maquette pédagogique à valider avec Construform. Les outils sont encore statiques.</p>
 </dialog>
-</main><script type="module" src="visite.js"></script>
+</main><script type="module" src="visite.js?v=7"></script>
 </body></html>
+

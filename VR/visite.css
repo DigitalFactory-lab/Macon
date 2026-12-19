@@ -63,9 +63,14 @@ b{display:block;color:var(--cyan);font:bold 1rem Mont,sans-serif;margin-bottom:3
  #pad{bottom:38px;width:94px;height:94px}.badge{top:22%}
 }
 #photoCaption,#photoGuide{display:none}
+@media(max-width:500px){
+ #angles:has(button:nth-child(5)) button{padding:0 clamp(4px,1.65vw,9px);font-size:clamp(11px,3.54vw,14px)}
+}
+@media(max-width:359px){#angles:has(button:nth-child(5)) button{padding:0 4px}}
 @media (max-aspect-ratio: 2/3) and (min-height:640px){
  #cadre{overflow:visible}
  #photoCaption,#photoGuide{display:block;position:absolute;left:5vw;width:90vw}
  #photoCaption{font:2rem/1 Bebas,sans-serif;bottom:calc(100% + 15px)}
  #photoGuide{font-size:.96rem;line-height:1.45;color:#d4e4ee;top:calc(100% + 15px)}
 }
+
