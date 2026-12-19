@@ -6,7 +6,21 @@ const bounds=[
  [6.99,3.85,8.87,4.55],[4.58,6.93,6.25,7.59],[7.24,9.78,8.5,11.22],[1.2,3.4,2.4,4.2],[7.2,2,8.4,2.8],[12,4,13.2,4.8],[-2,-1,-.8,.8],
  [5,10.28,6.25,11.08],[4.49,9.23,5.69,9.42],[6.59,9.2,6.95,9.55],[10.28,9.1,10.74,9.49],[7.19,9.45,7.79,9.99],[11.28,7.41,13.86,8.08],[6.9,8.84,6.98,8.99]
 ]
+// Clôtures, pieds du portail et palettes de livraison.
+bounds.push([-5,-5.56,5.08,-5.46],[10.52,-5.56,17,-5.46],
+ [12.2,-2.62,13.4,-1.81],[13.54,-2.62,14.74,-.81])
+for(const x of [-4.82,-1.564,1.72,5,10.6,13.59,16.58])bounds.push([x-.11,-5.81,x+.11,-5.21])
+// Deux segments obliques. Un passage libre reste ouvert entre les vantaux.
+function gate(x,y){
+ for(const side of [-1,1]){
+  const u=x-(7.8+side*2.853),v=y+5.42
+  const t=Math.min(2.74,Math.max(0,side*.207912*u+.978148*v))
+  if(Math.hypot(u-side*.207912*t,v-.978148*t)<.255)return true
+ }
+ return false
+}
 for(let a of [-.6,11.6])for(let b of [-.7,9.7])bounds.push([a,b,a+.06,b+.06])
 export function free(x,y){
- return x>-4&&x<15&&y>-5&&y<13.45&&!bounds.some(([a,b,c,d])=>x>a-.21&&x<c+.21&&y>b-.21&&y<d+.21)
+ return x>-4&&x<15&&y> -14.67&&y<13.45&&!gate(x,y)&&!bounds.some(([a,b,c,d])=>x>a-.21&&x<c+.21&&y>b-.21&&y<d+.21)
 }
+

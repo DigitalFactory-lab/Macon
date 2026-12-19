@@ -1,6 +1,6 @@
 import * as T from './three.js'
-import {free} from './obstacles.js'
-import {buildScene} from './model.js'
+import {free} from './obstacles.js?v=7'
+import {buildScene} from './model.js?v=7'
 const $=q=>document.querySelector(q),canvas=$('#live'),pad=$('#pad'),stick=$('#stick')
 export async function tour(){
 const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:false}),scene=new T.Scene(),cam=new T.PerspectiveCamera(67,1,.04,110)
@@ -17,7 +17,7 @@ renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFShadowMap;sun.castS
 await buildScene(scene,renderer)
 function reset(){keys={};vx=vy=0;stick.style.transform='none';id=look=null}
 function goto(i){
- current=i;[x,y,yaw,pitch]=[[10.75,13.14,-2.42,-.19],[9.65,1.3,-.415,-.12],[4.6,-3.6,0,-.12],[14,-16,-.397,-.714]][i]
+ current=i;[x,y,yaw,pitch]=[[10.75,13.14,-2.42,-.19],[9.65,1.3,-.415,-.12],[4.6,-2.05,0,-.12],[14,-16,-.397,-.714],[7.8,-14.36,-.033,-.074]][i]
  air=i===3;pad.hidden=air;reset();resize()
 }
 let id,look,lx,ly
@@ -39,7 +39,9 @@ function frame(now){
  let a=vx+held('arrowright','d')-held('arrowleft','q','a'),b=vy+held('arrowup','z','w')-held('arrowdown','s'),speed=dt*1.65/Math.max(1,Math.hypot(a,b)),dx=speed*(a*Math.cos(yaw)+b*Math.sin(yaw)),dy=speed*(b*Math.cos(yaw)-a*Math.sin(yaw))
  if(dx||dy)changed=true
  if(free(x+dx,y))x+=dx;if(free(x,y+dy))y+=dy
- cam.position.set(x,1.535+.115*T.MathUtils.smoothstep(Math.min(x,11-x,y,9-y),-.25,.25),-y)
+ const ramp=T.MathUtils.smoothstep
+ const curb=.025*ramp(-y,5.5,5.85)-.075*ramp(-y,7.05,7.44)+.075*ramp(-y,13.06,13.45)
+ cam.position.set(x,1.535+curb+.115*ramp(Math.min(x,11-x,y,9-y),-.25,.25),-y)
  }
  if(!changed)return
  cam.rotation.set(pitch,-yaw,0,'YXZ');renderer.render(scene,cam);renderer.shadowMap.autoUpdate=false;changed=false
@@ -47,3 +49,4 @@ function frame(now){
 goto(0);requestAnimationFrame(frame)
 return {goto,reset,heading:()=>yaw}
 }
+
