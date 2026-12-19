@@ -2,7 +2,7 @@
 import bpy, json, os, numpy as np, gzip
 from collections import defaultdict
 scene=bpy.context.scene
-dest='VR/'
+dest='VR/'+globals().get('asset_name','visite')
 batches=defaultdict(list)
 trees=[]
 def attr(items,att,n,dtype):
@@ -43,9 +43,10 @@ for o in scene.objects:
         arr[:,18:21]=rgb;arr[:,21]=round(40*m.get('size_m',1))
         batches[typ].append(arr.tobytes())
 groups=[]
-with gzip.GzipFile(dest+'visite.dat','wb',compresslevel=5,mtime=0) as f:
+with gzip.GzipFile(dest+'.dat','wb',compresslevel=5,mtime=0) as f:
     for typ,arrs in batches.items():
         data=b''.join(arrs);groups.append([typ,len(data)//22]);f.write(data)
 assert all(0<=tr[0]<=1 for tr in trees)
-json.dump(dict(groups=groups,trees=trees),open(dest+'visite.json','w'),separators=(',',':'))
+with open(dest+'.json','w') as f:
+    json.dump(dict(groups=groups,trees=trees),f,separators=(',',':'))
 print('Web',groups,len(trees))

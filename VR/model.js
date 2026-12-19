@@ -1,6 +1,6 @@
 import * as T from './three.js'
-async function geom(){
- const resp=await fetch('visite.dat?v=7')
+async function geom(path){
+ const resp=await fetch(path)
  if(!resp.ok)throw Error('Modèle indisponible')
  const compressed=await resp.arrayBuffer()
  if(new Uint8Array(compressed)[0]!==31)return compressed
@@ -10,13 +10,16 @@ async function geom(){
  const {gunzipSync}=await import('./inflate.js')
  return gunzipSync(new Uint8Array(compressed)).slice().buffer
 }
-export async function buildScene(scene,renderer){
+export async function buildScene(scene,renderer,{asset='visite',version=7}={}){
  const loader=new T.TextureLoader()
  async function texture(path,color=true){
   const t=await loader.loadAsync(path);t.colorSpace=color?T.SRGBColorSpace:T.NoColorSpace
   t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());return t
  }
- const [{groups,trees},data]=await Promise.all([fetch('visite.json?v=7').then(r=>r.json()),geom()])
+ const [{groups,trees},data]=await Promise.all([
+  fetch(asset+'.json?v='+version).then(r=>r.json()),
+  geom(asset+'.dat?v='+version)
+ ])
  if(data.byteLength!==22*groups.reduce((a,g)=>a+g[1],0))throw Error('Géométrie incomplète')
  const points=new Int16Array(data),bytes=new Uint8Array(data)
  let p=0
@@ -45,7 +48,9 @@ export async function buildScene(scene,renderer){
    Object.assign(opt,{map,normalMap,normalScale:new T.Vector2(amount,amount)})
   }
   if(name==='metal'||name==='metallic'||name==='peinture'){opt.metalness=name==='peinture'?.13:.3;opt.roughness=.49}
-  const mesh=new T.Mesh(g,new T.MeshStandardMaterial(opt));mesh.receiveShadow=mesh.castShadow=true;scene.add(mesh)
+  const mesh=new T.Mesh(g,new T.MeshStandardMaterial(opt))
+  mesh.name=name
+  mesh.receiveShadow=mesh.castShadow=true;scene.add(mesh)
  })
  const world=new T.Mesh(new T.PlaneGeometry(180,180),new T.MeshStandardMaterial({color:0x68834c,roughness:1}))
  world.rotation.x=-Math.PI/2;world.position.y=-.23;world.receiveShadow=true;scene.add(world)
