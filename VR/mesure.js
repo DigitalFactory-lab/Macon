@@ -1,11 +1,13 @@
+import {sites as orders} from './ordre.js?v=12'
+import {landmark} from './poste.js?v=12'
 import * as T from './three.js'
 import { buildScene } from './model.js?v=8'
 import { daylight } from './lumiere.js?v=9'
-import { enter } from './session7.js?v=11'
-import { loadGround } from './sol.js?v=11'
+import { enter } from './session7.js?v=12'
+import { loadGround } from './sol.js?v=12'
 import { surveys, makeMeter, formatCM } from './releves.js?v=10'
 import { equipment, display, pointer } from './ruban.js?v=10'
-import { cast, immersiveMeter } from './vr-mesure.js?v=11'
+import { cast, immersiveMeter } from './vr-mesure.js?v=12'
 
 const el = id => document.getElementById(id)
 const canvas = el('scene'), guide = el('guide'), start = el('vr')
@@ -28,16 +30,17 @@ function lights() {
 }
 
 const autonomous = new URLSearchParams(location.search).get('mode')!=='guide'
+const streetStart=autonomous&&new URLSearchParams(location.search).get('depart')==='rue'
 if(autonomous){
-  document.querySelector('.identity small').textContent='03 · Autonomie'
+  document.querySelector('.identity small').textContent='02 · Autonomie'
 
   el('record').setAttribute('aria-label','Trois dernières mesures dans l’ordre chronologique')
   el('guide-title').textContent='Contrôle en autonomie'
   el('explain').innerHTML='<p>Décidez ensemble des contrôles utiles. Vise deux points sur le mur ou la mire. Le cadran conserve les trois dernières distances dans l’ordre de prise, y compris les diagonales.</p><p>Annonce les points choisis et la mesure. Le collègue vérifie la pertinence du relevé avec le plan. Recommence si nécessaire.</p>'
 }else{
-  document.querySelector('.identity small').textContent='03 · Guidé'
+  document.querySelector('.identity small').textContent='02 · Guidé'
   el('modeLink').textContent='Passer en autonomie'
-  el('modeLink').href='mesure.html?v=11'
+  el('modeLink').href='mesure.html?v=12'
 }
 function createStation(site) {
   site.autonomous=autonomous
@@ -128,6 +131,10 @@ function useSite(next) {
     el(item.site.id).setAttribute('aria-pressed',String(item === current))
   }
   el('where').textContent = current.site.name + ' · ' + current.site.room
+  if(autonomous){
+    const order=orders[next.site.id==='jardin'?0:1]
+    el('explain').innerHTML='<p><b>Consigne commune</b> · '+order.brief+'</p><p>Annonce les points choisis et la mesure. Le cadran conserve tes trois dernières prises, y compris les diagonales. Ton collègue les confronte au plan.</p>'
+  }
   cachedLabel = ''
   if (inVR) draw()
   else resize()
@@ -172,7 +179,19 @@ function controller() {
       resize()
     }
   }
-  return immersiveMeter(app)
+  const control=immersiveMeter(app)
+  if(streetStart){
+    let entry=true
+    const change=app.change,locate=app.locate
+    app.change=()=>{entry=false;change()}
+    app.locate=(head,moving)=>{
+      const near=locate(head,moving)
+      if(near)entry=false
+      return near
+    }
+    return {...control,get station(){return entry?5:control.station}}
+  }
+  return control
 }
 
 async function startVR() {
@@ -266,6 +285,7 @@ async function init() {
     document.fonts.load('700 36px Poppins').catch(()=>{})
   ])
   ground=map
+  landmark(scene,ground)
   if (supported) {
     start.querySelector('span').textContent = 'Entrer en VR'
     start.setAttribute('aria-label','Entrer en VR')

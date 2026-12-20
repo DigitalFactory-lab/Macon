@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#8C4292">
-  <title>Mesurer une baie · Déclic Chantier VR</title>
+  <title>Du plan au chantier · Déclic Chantier VR</title>
   <link rel="preload" href="fonts/poppins-700.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="mesure.css?v=10">
 </head>
@@ -13,11 +13,11 @@
   <div id="effects"></div>
   <header>
     <div class="identity">
-      <a class="circle" href="./?v=11#mission-03" title="Retour à la mission" aria-label="Retour à la mission">
+      <a class="circle" href="./?v=12#mission-02" title="Retour à la mission" aria-label="Retour à la mission">
         <svg viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg>
       </a>
       <div>
-        <small>Mission 03</small>
+        <small>Mission 02</small>
         <h1>Mesurer une baie</h1>
       </div>
     </div>
@@ -26,7 +26,7 @@
       <button id="rue" aria-pressed="false" disabled>Rue</button>
     </nav>
     <div class="links">
-      <a class="plan" href="Declic-Chantier-VR-RDC.pdf?v=10" target="_blank" rel="noopener" aria-label="Plan coté au format PDF">
+      <a class="plan" href="Declic-Chantier-VR-RDC.pdf?v=12" target="_blank" rel="noopener" aria-label="Plan coté au format PDF">
         <svg viewBox="0 0 24 24"><path d="M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2zm6-2v16m6-14v16"/></svg><span>Plan A3</span>
       </a>
       <button id="help" class="circle" aria-label="Consignes de la mission" title="Consignes de la mission">
@@ -61,11 +61,11 @@
   </section>
   <dialog id="guide" aria-labelledby="guide-title">
     <form method="dialog"><button class="circle close" aria-label="Fermer">×</button></form>
-    <small>Mission 03 · En binôme</small>
+    <small>Mission 02 · En binôme</small>
     <h2 id="guide-title">À quoi sert le troisième relevé ?</h2>
     <p id="device" hidden>Pour entrer en immersion, ouvre cette page dans le navigateur du casque et choisis « Entrer en VR ».</p>
     <div id="explain"><p>La largeur décrit l’ouverture. Le retrait indique sa position par rapport à un angle fixe. Que manquerait-il si vous releviez seulement la largeur ?</p>
-    <p><b>Avec le plan</b> Repère la façade et l’angle de dalle le plus proche de la baie. Guide ton collègue sans lui donner les cotes. Note ses mesures en centimètres.</p>
+    <p><b>Avec le plan</b> Repère la façade et l’angle de dalle le plus proche de la baie. Explique à ton collègue comment tu as trouvé la cote manquante. Note ses mesures en centimètres.</p>
     <p><b>Sur le chantier</b> Vise un repère puis valide avec la gâchette. Recommence sur le bord opposé, à la même hauteur. Sur écran, touche ou clique sur les repères.</p>
     <ul>
       <li>Mesure la largeur en bas puis en haut.</li>
@@ -80,12 +80,12 @@
       <p><b>A ou X</b> rembobine le ruban. <b>B ou Y</b> passe directement à l’autre façade. Quitte la VR en cas de gêne.</p>
     </div>
     <div class="actions">
-      <a class="primary" href="Declic-Chantier-VR-RDC.pdf?v=10" target="_blank" rel="noopener">Ouvrir le plan A3</a>
-      <a href="./?v=11#binome" target="_blank" rel="noopener">Espace binôme</a>
-      <a id="modeLink" href="mesure.html?v=11&amp;mode=guide">Essai guidé</a>
+      <a class="primary" href="Declic-Chantier-VR-RDC.pdf?v=12" target="_blank" rel="noopener">Ouvrir le plan A3</a>
+      <a href="./?v=12#plan" target="_blank" rel="noopener">Espace binôme</a>
+      <a id="modeLink" href="mesure.html?v=12&amp;mode=guide">Essai guidé</a>
       <button id="reset">Effacer les relevés</button>
     </div>
   </dialog>
-  <script type="module" src="mesure.js?v=11"></script>
+  <script type="module" src="mesure.js?v=12"></script>
 </body>
 </html>

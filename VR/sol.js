@@ -15,11 +15,14 @@ export function groundMap(bytes){
   let inverse, block
   const local=new Vector3()
   const poles=[]
+  let boxes=[],floor
+  function enclosure(bounds,base){boxes=bounds;floor=base}
   function index(x,z){
     const i=Math.floor((x+4)*50), j=Math.floor((14.68-z)*50)
     return i>=0&&i<width&&j>=0&&j<rows ? j*width+i : -1
   }
   function level(x,z){
+    if(floor&&x>floor[0]&&z>floor[1]&&x<floor[2]&&z<floor[3])return floor[4]
     return -(height[index(x,z)]??115)*.001
   }
   // Les éléments de l'atelier et les mires sont ajoutés après l'export.
@@ -32,6 +35,11 @@ export function groundMap(bytes){
   }
   function room(x,z){
     let gap=(clearance[index(x,z)]||0)*.01
+    if(floor&&x<floor[2]+.4&&x>floor[0]-.4&&z<floor[3]+.4&&z>floor[1]-.4){
+      for(const b of boxes){
+        gap=Math.min(gap,Math.hypot(Math.max(b[0]-x,0,x-b[2]),Math.max(b[1]-z,0,z-b[3])))
+      }
+    }
     if(inverse){
       local.set(x,0,z).applyMatrix4(inverse)
       const u=local.x,v=local.z
@@ -57,5 +65,5 @@ export function groundMap(bytes){
     }
     return true
   }
-  return {room,level,allows,workshop,pole}
+  return {room,level,allows,workshop,pole,enclosure}
 }

@@ -1,4 +1,5 @@
 import * as T from './three.js'
+import {landmark} from './poste.js?v=12'
 import {free} from './obstacles.js?v=7'
 import {buildScene} from './model.js?v=8'
 import {daylight} from './lumiere.js?v=9'
@@ -15,6 +16,10 @@ window.addEventListener('resize',resize)
 scene.background=new T.Color(0xabdaef);scene.fog=new T.FogExp2(0xcde1ed,.0135)
 const sun=new T.DirectionalLight(0xffebce,3.25);sun.position.set(17,16.3,-10);sun.target.position.set(5,0,-5);scene.add(sun,sun.target,new T.HemisphereLight(0xe4f3ff,0xd3bea6,1.77))
 await buildScene(scene,renderer,{bake:daylight('eclairage-visite')})
+const camp=landmark(scene)
+function canStand(x,y){
+ return free(x,y)&&!camp.bounds.some(([a,b,c,d])=>x>a-.21&&x<c+.21&&-y>b-.21&&-y<d+.21)
+}
 function reset(){keys={};vx=vy=0;stick.style.transform='none';id=look=null}
 function goto(i){
  current=i;[x,y,yaw,pitch]=[[10.75,13.14,-2.42,-.19],[9.65,1.3,-.415,-.12],[4.6,-2.05,0,-.12],[14,-16,-.397,-.714],[7.8,-14.36,-.033,-.074]][i]
@@ -38,7 +43,7 @@ function frame(now){
  }else{
  let a=vx+held('arrowright','d')-held('arrowleft','q','a'),b=vy+held('arrowup','z','w')-held('arrowdown','s'),speed=dt*1.65/Math.max(1,Math.hypot(a,b)),dx=speed*(a*Math.cos(yaw)+b*Math.sin(yaw)),dy=speed*(b*Math.cos(yaw)-a*Math.sin(yaw))
  if(dx||dy)changed=true
- if(free(x+dx,y))x+=dx;if(free(x,y+dy))y+=dy
+ if(canStand(x+dx,y))x+=dx;if(canStand(x,y+dy))y+=dy
  const ramp=T.MathUtils.smoothstep
  const curb=.025*ramp(-y,5.5,5.85)-.075*ramp(-y,7.05,7.44)+.075*ramp(-y,13.06,13.45)
  cam.position.set(x,1.535+curb+.115*ramp(Math.min(x,11-x,y,9-y),-.25,.25),-y)

@@ -171,3 +171,29 @@ dialog.enlarge{max-width:none;max-height:none;width:96vw;height:95dvh;padding:14
 .discuss[open] p,.drill summary{font-size:.82rem}
 .discuss .drill details{margin-top:7px}
 @media(max-width:500px){.position{gap:7px}.position .button{padding-inline:7px}.goal{font-size:.86rem}.clue summary{font-size:.82rem}}
+
+.overview,.journey>.row,.equipment,.equipment span,.step,.partner,.answer,.roles h2,.partner h2{display:flex;align-items:center;gap:12px}
+.overview,.equipment,.answer{justify-content:space-between}
+.overview{padding:9px 0 25px;border-bottom:1px solid var(--line);margin-bottom:20px;flex-wrap:wrap}
+.overview h1{margin:6px 0 9px}.overview p,.story p,.other span{color:var(--grey)}
+.journey>.row{margin-bottom:14px;flex-wrap:wrap}
+.feature-list,.pair.equal{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+.feature{border-radius:20px;overflow:hidden;text-decoration:none;color:var(--ink);border:1px solid var(--line);transition:.2s}
+.feature:hover{border-color:var(--purple);box-shadow:0 6px 21px #5b60a81a}
+.photo{position:relative;background:var(--tint)}
+.photo img{width:100%;height:clamp(170px,17vw,235px);object-fit:cover;object-position:center 45%}
+.photo small{position:absolute;left:16px;top:15px;background:white;padding:6px 13px;border-radius:20px}
+.story{padding:20px 24px}.story h3{font-size:clamp(1.17rem,2vw,1.52rem)}.story p{font-size:.92rem;margin:10px 0 15px}
+.equipment{gap:9px;border-top:1px solid var(--line);padding-top:13px;font-size:.81rem;font-weight:600;color:var(--blue)}
+.equipment span{gap:5px}.equipment b{display:flex;align-items:center;justify-content:center;margin-left:auto;border-radius:50%;background:var(--purple);color:white;width:35px;height:35px;flex:none}
+.other{margin-top:22px;border-top:1px solid var(--line);padding-top:13px}
+.other summary{cursor:pointer;color:var(--ink);font-weight:600;padding:11px 0}.other span{font-size:.8rem;margin-left:10px;font-weight:400}.other .tiles{margin-top:12px}
+.other .tile span{margin-left:0}.step{align-items:flex-start;margin:19px 0}.step b{background:var(--tint);color:var(--purple);width:32px;height:32px;flex:none;text-align:center;padding-top:4px;border-radius:50%}
+.step h3{padding-top:5px}.step p{margin:8px 0 0}.partner{margin-top:16px}.partner img{width:34%;max-width:145px}.partner h2,.roles h2{gap:8px}
+.order{border-left:4px solid var(--purple);background:var(--bg);padding:16px 21px;margin:17px 0;border-radius:0 10px 10px 0}
+.order small,.panel small,.box small{margin-bottom:8px}.pair.equal .panel>img{margin-bottom:12px}
+.log .tabs{margin-bottom:18px}.answer{margin-top:16px;flex-wrap:wrap}.answer label{display:flex;align-items:center;gap:8px}.log .answer input{width:76px}.log .back{color:var(--blue)}
+#calculate h2{margin-top:7px}.log .actions{margin-top:20px}.documents .ref{overflow-wrap:anywhere}
+@media(max-width:840px){.feature-list,.pair.equal{grid-template-columns:1fr}.photo img{height:clamp(180px,50vw,285px)}.overview{padding-bottom:18px}.journey>.row{gap:0}.other summary span{display:block;margin-left:0}.partner{padding:15px}}
+@media(max-width:520px){.overview p{font-size:.9rem}.story{padding:16px}.equipment{font-size:.71rem}.equipment svg{width:16px}.equipment b{width:27px;height:27px}.tabs button{font-size:.72rem}.partner h2{font-size:1rem}.partner p{font-size:.8rem}.partner .back{font-size:.75rem}.overview .button{width:100%}.log td,.log th{padding:7px 2px;font-size:.73rem}}
+

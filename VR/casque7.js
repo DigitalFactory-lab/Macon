@@ -1,4 +1,5 @@
-import {loadGround} from './sol.js?v=11'
+import {landmark} from './poste.js?v=12'
+import {loadGround} from './sol.js?v=12'
 import * as T from './three.js'
 import {buildScene} from './model.js?v=8'
 import {daylight} from './lumiere.js?v=9'
@@ -8,14 +9,14 @@ const orientation=params.get('depuis')==='02'
 if(orientation){
  const step=params.get('etape')==='1'?'1':'0'
  const back=document.querySelector('.back')
- back.href='./?v=11&etape='+step+'#mission-02'
+ back.href='./?v=12&etape='+step+'#mission-02'
  back.textContent='‹ Retour à la mission 02'
  document.querySelector('h1').innerHTML='Se repérer <span>depuis la rue</span>'
  const preview=document.querySelector('.panel img')
  preview.src='pointeur-rue.webp'
  preview.alt='Le pointeur indique une destination depuis le trottoir face au portail.'
  document.querySelector('.box p').textContent='Tu démarres face au chantier, côté rue. Repère le portail avec ton collègue, puis rejoins la maison en suivant ses indications.'
- document.querySelector('.actions a').href='visite.html?v=11&depuis=02&etape='+step+'#rue'
+ document.querySelector('.actions a').href='visite.html?v=12&depuis=02&etape='+step+'#rue'
 }
 const scene=new T.Scene(),rig=new T.Group(),camera=new T.PerspectiveCamera(70,1,.045,110)
 let renderer,active,ground
@@ -38,13 +39,14 @@ async function init(){
   buildScene(scene,renderer,{bake:daylight('eclairage-visite')})
  ])
  ground=map
+  landmark(scene,ground)
  
  start.disabled=false;status.textContent='Chantier prêt. Autorise la réalité virtuelle si le casque le demande.'
 }
 function retry(message){
  start.disabled=false;status.textContent=message
 }
-import {enter} from './session7.js?v=11'
+import {enter} from './session7.js?v=12'
 start.onclick=async()=>{
  if(active||start.disabled)return
  start.disabled=true

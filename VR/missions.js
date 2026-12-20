@@ -1,5 +1,5 @@
 import {methodes} from './demarche.js?v=10'
-import { epi } from './epi.js?v=10'
+import {jobs,sites} from './ordre.js?v=12'
 const $ = s=>document.querySelector(s)
 const root = $('#app')
 const icon = path=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg>`
@@ -7,24 +7,19 @@ const arrow = icon('M4 12h16m-7-7 7 7-7 7')
 const vr = icon('M3 6h18l1 10-1 2h-5l-3-3h-2l-3 3H3l-1-2zM7 11h1m8 0h1')
 const screen = icon('M3 4h18v13H3zM8 21h8m-4-4v4')
 const back = `<a class="back" href="#missions">${icon('M20 12H4m7-7-7 7 7 7')}Toutes les missions</a>`
-const plan = 'Declic-Chantier-VR-RDC.pdf?v=10'
+const plan = 'Declic-Chantier-VR-RDC.pdf?v=12'
 const link = (url,txt)=>`<a href="${url}" target="_blank" rel="noopener">${txt}</a>`
 const code = id=>String(id).padStart(2,'0')
-const titles = ['','S’équiper avant d’intervenir','Se repérer sur le chantier','Contrôler les dimensions','Lire et interpréter un plan','Réceptionner les matériaux','Préparer le mortier','Préparer l’implantation d’un mur','Contrôler la qualité du travail']
+const titles = ['','S’équiper avant d’intervenir','Du plan au chantier','','','Réceptionner les matériaux','Préparer le mortier','Préparer l’implantation d’un mur','Contrôler la qualité du travail']
 const modes = ['','Choix des EPI','Observation en VR ou sur écran','Écran ou casque VR','Plan coté','Bon de livraison','Calcul de volume','Calcul du rang','Compte rendu']
 const symbol = (id,size=54)=>`<img src="pictos/${code(id)}.svg" alt="" width="${size}" height="${size}">`
 const entry = (kicker,part,accent,intro='')=>`<header><small>${kicker}</small><h1>${part} <span>${accent}</span></h1>${intro?`<p>${intro}</p>`:''}</header>`
-const planImage = `<button type="button" class="zoom" aria-label="Agrandir le plan du rez-de-chaussée"><img src="plan-rdc.webp" alt="Plan coté du rez-de-chaussée. Jardin en haut, rue en bas. Les cotes extérieures sont en centimètres."></button>`
-const exercisePlan = `<details open><summary>Plan du rez-de-chaussée · cotes en cm</summary>${planImage}${link(plan,'Consulter le plan A3 à l’indice B')}</details>`
-const fds = 'https://www.holcim.be/sites/belgium/files/2023-01/sds-cement-holcim-belgique-v3.0-fr.pdf'
+const planImage = `<button type="button" class="zoom" aria-label="Agrandir le plan du rez-de-chaussée"><img src="plan-rdc.webp?v=12" alt="Plan coté du rez-de-chaussée. Jardin en haut, rue en bas. Les cotes extérieures sont en centimètres."></button>`
 const refs = {
-  1:`${link(fds,'Holcim Belgique, FDS Ciment, 01/09/2025')}, rubriques 2, 6, 7 et 8. Pour une intervention réelle, vérifier la fiche du produit utilisé et les consignes du centre.`,
-  2:'Forem Formation – Construform, Lecture de plans bâtiments, p. 3 à 7, 16 et 20. Plan pédagogique RDC 01.',
-  4:'Forem Formation – Construform, Lecture de plans bâtiments, p. 7 à 9, 12 et 22 à 23.',
   5:'Livraison fictive. Voir Holcim Belgique, Guide du Maçon, juin 2018, p. 32 et 33.',
   6:'Holcim Belgique, Guide du Maçon, juin 2018, p. 22. Exemple de conversion pour la formation, sans valeur de prescription.',
   7:'Hypothèses propres à cet exercice. Les dimensions et les joints sont fixés pour le calcul.',
-  8:'Cas fictif indépendant des façades de la mission 03. Aucune tolérance de chantier n’est fixée ici.'
+  8:'Cas fictif indépendant des façades de la mission 02. Aucune tolérance de chantier n’est fixée ici.'
 }
 // Vue en plan du tronçon de 199 cm, avec un joint de 1 cm entre deux blocs.
 function layout(offset){
@@ -36,16 +31,6 @@ function layout(offset){
   </svg><figcaption>${offset?'Les traits violets indiquent les deux repères prévus sur le plan.':'Vue en plan du premier rang entre les deux repères.'}</figcaption></figure>`
 }
 const scenarios = {
-  1:epi,
-  2:[
-    {title:'Choisir la bonne révision',extra:'<div class="sample">'+link(plan,'Voir le cartouche du plan A3')+'</div>',ask:'Le dossier contient le plan RDC 01 à l’indice A et une révision B qui le remplace. Quelle référence annonces-tu pour que ton binôme ouvre le bon document ?',choices:['RDC 01, indice A','RDC 01, indice B','Le premier plan au format A3'],index:1,why:'Le cartouche du plan de travail indique RDC 01, indice B. Annonce la référence et l’indice avant de comparer les mesures.'},
-    {title:'Guider depuis le plan',ask:'Ton collègue est dans la rue, face à la maison. Il cherche la grande ouverture du garage. Quelle consigne lui donnes-tu ?',extra:exercisePlan,choices:['Reste côté rue et regarde à gauche de l’entrée.','Reste côté rue et regarde à droite de l’entrée.','Passe côté jardin, près de la cuisine.'],index:0,why:'Le garage est sur la façade avant, à gauche de la porte d’entrée quand on regarde depuis la rue. Pour vérifier, demande au collègue de reformuler ta consigne.'}
-  ],
-  4:[
-    {title:'Lire une chaîne de cotes',extra:exercisePlan,ask:'Côté jardin, quelle est la largeur de la plus grande baie, en mètres ? Lis le chiffre entre les deux bords de l’ouverture.',values:[['Largeur en m',3]],why:'Les 300 cm indiqués entre les deux bords correspondent à 3 m. Les 80 cm voisins mesurent la distance jusqu’à l’angle.'},
-    {title:'Vérifier l’échelle',ask:'Sur le tirage A3 au 1/50, la barre de 5 m doit mesurer combien de centimètres sur la feuille ?',values:[['Longueur en cm',10]],why:'5 m correspondent à 500 cm. Au 1/50, la barre mesure 500 ÷ 50 = 10 cm. Un affichage zoomé ne respecte pas cette échelle.'},
-    {title:'Choisir le bon dessin',ask:'Tu dois vérifier la hauteur du seuil par rapport au sol fini. Quel document demander pour voir les deux niveaux au droit de la baie ?',choices:['Un plan de situation','Le même plan du rez-de-chaussée agrandi','Une coupe verticale cotée passant par la baie'],index:2,why:'Une coupe dans l’axe de la baie permet de lire les niveaux du seuil et du sol fini. Le plan fourni ici ne donne que les cotes horizontales.'}
-  ],
   5:[{title:'Contrôler les étiquettes',ask:'La commande porte sur des sacs de 25 kg de CEM II/B-M 32,5 N. Quel lot correspond aux trois mentions de la commande ?',
     extra:`<div class="sample"><table><caption>Bordereau reçu</caption><thead><tr><th>Lot</th><th>Type</th><th>Classe</th><th>Masse</th></tr></thead><tbody><tr><td>A</td><td>CEM II/B-M</td><td>42,5 N</td><td>25 kg</td></tr><tr><td>B</td><td>CEM II/B-M</td><td>32,5 N</td><td>25 kg</td></tr><tr><td>C</td><td>CEM II/B-M</td><td>32,5 N</td><td>20 kg</td></tr></tbody></table></div>`,
     choices:['Lot A','Lot B','Lot C'],index:1,why:'Le lot B reprend le type, la classe et la masse commandés. Le lot A diffère par sa classe et le lot C par la masse du sac. Fais préciser les deux écarts à ton collègue.'}],
@@ -59,45 +44,74 @@ const scenarios = {
 }
 
 function home(){
-  root.innerHTML=`<section class="hero">
-    <div class="copy"><small>Maçonnerie &nbsp; / &nbsp; Formation en binôme</small>
-    <h1>Déclic <span>Chantier VR</span></h1>
-    <p>Observez le chantier à deux. Comparez vos mesures au plan, puis expliquez ce que vous feriez vérifier.</p>
-    <div class="actions"><a class="button" href="#mission-01">Commencer par les EPI ${arrow}</a><a class="button alt" href="visite-simple.html?v=11">${vr} Visite en VR</a></div></div>
-    <figure><img src="baie.webp" fetchpriority="high" alt="Baie du séjour en construction, bétonnière et palettes côté jardin"></figure>
-  </section>
-  <section id="missions"><div class="row"><h2>Choisir une <span>mission</span></h2><span>Des indices pour avancer à votre rythme</span></div>
-  <div class="tiles">${titles.slice(1).map((text,i)=>{
-    const id=i+1
-    return `<a class="tile" href="#mission-${code(id)}">${symbol(id)}<span class="unit">MISSION ${code(id)}</span><h3>${text}</h3><span class="mode">${id===3||id===2?vr:screen}${modes[id]}</span>${arrow}</a>`
-  }).join('')}</div></section>`
+ root.innerHTML=`<header class="overview"><div><small>Maçonnerie &nbsp; / &nbsp; Parcours en binôme</small>
+ <h1>Déclic <span>Chantier VR</span></h1>
+ <p>Un casque, une tablette. Prenez les décisions à deux, puis échangez les rôles.</p></div>
+ <a class="button" href="#mission-01">Commencer le parcours ${arrow}</a></header>
+ <section id="missions" class="journey"><div class="row"><h2>Choisir une <span>mission</span></h2>
+ <a class="back" href="#prise">Découvrir les commandes ${arrow}</a></div>
+ <div class="feature-list">
+ ${[
+ ['vestiaire.webp','Le vestiaire et le mannequin','Inspectez les équipements et préparez le mannequin pour le mortier et la découpe d’un bloc.','Fiches de prévention'],
+ ['baie.webp','Le séjour côté jardin','Retrouvez deux cotes manquantes, guidez votre collègue sur le chantier et expliquez les écarts.','Plan et relevés']
+ ].map(([src,alt,body,tools],i)=>`<a class="feature" href="#mission-0${i+1}">
+ <div class="photo"><img src="${src}?v=12" alt="${alt}"><small>Mission 0${i+1}</small></div>
+ <div class="story"><h3>${titles[i+1]}</h3><p>${body}</p><div class="equipment"><span>${vr} Casque VR</span><span>${screen} ${tools}</span><b>${arrow}</b></div></div></a>`).join('')}
+ </div><details class="other"><summary>Ateliers complémentaires sur écran <span>Livraison, mortier, implantation et contrôle qualité</span></summary>
+ <div class="tiles">${[5,6,7,8].map(id=>`<a class="tile" href="#atelier-${code(id-4)}">${symbol(id)}<span class="unit">ATELIER ${code(id-4)}</span><h3>${titles[id]}</h3><span class="mode">${screen} ${modes[id]}</span>${arrow}</a>`).join('')}</div></details>
+ </section>`
+}
+function companion(){
+ root.innerHTML=`<div class="page">${back}${entry('Tablette ou ordinateur','Espace','binôme','Ouvrez la même mission que votre collègue. Échangez les informations à voix haute. Les deux appareils restent indépendants.')}
+ <div class="pair equal">${[1,2].map((id,i)=>`<article class="panel">
+ ${symbol(i?4:1)}<small>Mission 0${id}</small><h2>${titles[id]}</h2>
+ <p>${i?'Retrouvez les cotes A et B et consignez les mesures annoncées depuis le chantier.':'Consultez les consignes et les documents professionnels pendant que votre collègue examine les équipements.'}</p>
+ <a href="#${i?'plan':'documents'}" class="button">${i?'Plan et relevés':'Fiches de prévention'} ${arrow}</a></article>`).join('')}</div></div>`
+}
+function brief(id){
+ const first=id===1,list=first?jobs:sites,label=first?'Fiches de prévention':'Plan et relevés'
+ root.innerHTML=`<div class="page">${back}${entry('Mission 0'+id+'   /   En binôme',first?'S’équiper':'Du plan',first?'avant d’intervenir':'au chantier',first?'Le chef d’équipe vous demande de préparer les équipements de protection individuelle (EPI) pour deux interventions.':'Le chef d’équipe vous demande de contrôler deux baies avant de poursuivre les travaux. Lisez la même consigne et convenez des repères à utiliser.')}
+ <div class="pair briefing"><article class="panel"><h2>Consigne commune</h2>
+ ${list.map((job,i)=>`<div class="step"><b>${i+1}</b><div><h3>${job.title||job.name}</h3><p>${job.brief}</p></div></div>`).join('')}
+ <details class="clue"><summary>${first?'Comment examiner un EPI ?':'Vocabulaire de chantier'}</summary><p>${first?'Saisis un équipement et tourne-le pour contrôler les deux faces. Lis sa fiche à ton collègue. Dépose-le sur le mannequin puis justifie ce choix.':'Une baie est une ouverture. Ses tableaux sont les faces latérales qui l’encadrent. Une cote hors tout donne la longueur totale. Sur la maquette, la mire rouge et blanche matérialise l’angle de la dalle.'}</p></details>
+ </article><aside><div class="box roles"><h2>${vr} Dans le casque</h2>
+ <p>${first?'Ouvre le vestiaire, puis choisis « Entrer en VR ». Tu peux aussi manipuler les objets sur écran.':'Ouvre le chantier, puis choisis « Entrer en VR ». Tu démarres dans la rue. Passe le portail et rejoins la baie indiquée. Sur écran, sélectionne la façade.'}</p>
+ <a class="button" href="${first?'vestiaire.html?v=12':'mesure.html?v=12&amp;depart=rue'}">${first?'Ouvrir le vestiaire':'Ouvrir le chantier'} ${arrow}</a>
+ </div><div class="panel partner"><div><h2>${screen} Sur la tablette</h2><p>Scanne le code ou ouvre le lien. Guide ton collègue à voix haute.</p>
+ <a class="back" href="#${first?'documents':'plan'}">${label} ${arrow}</a></div>
+ <img src="${first?'docs-epi':'binome'}.png?v=12" alt="Code QR vers la fiche du binôme"></div></aside></div>
+ <p class="ref">${first?'Exercice de préparation. Le binôme ne met aucune machine en route.':'Support · Forem Formation / Construform, Lecture de plans bâtiments, p. 3 à 9, 16 et 20. Les écarts de la maquette sont pédagogiques.'}</p></div>`
+}
+function documents(index=0){
+ const job=jobs[index]
+ root.innerHTML=`<div class="page documents"><a class="back" href="#binome">‹ &nbsp; Espace binôme</a>
+ ${entry('Mission 01   /   Tablette','Fiches de','prévention')}
+ <div class="tabs">${['Accès','Mortier','Découpe'].map((txt,i)=>`<button aria-pressed="${i===index}">${i+1} · ${txt}</button>`).join('')}</div>
+ <div class="order"><small>Consigne commune</small><p>${job.brief}</p></div>
+ <div class="pair equal">${job.docs.map(([title,a,b,source,url])=>`<article class="panel"><h2>${title}</h2><p>${a}</p>${b?`<p>${b}</p>`:''}${url?`<div class="ref">Adapté de ${link(url,source)} ↗</div>`:''}</article>`).join('')}
+ <div class="box"><small>À discuter ensemble</small><h2>${job.ask}</h2><p>Demande la référence et l’état de l’équipement. Laisse ton collègue proposer un choix avant d’expliquer votre décision.</p>
+ <details class="clue"><summary>Après votre discussion</summary><p>${job.recap}</p></details>
+ ${index<2?'<button class="button" id="suite">Fiche suivante '+arrow+'</button>':'<a class="button" href="#plan">Passer au plan '+arrow+'</a>'}</div></div>
+ <p class="ref">Les références des lots et les règles d’accès sont fictives. Pour une tâche réelle, consulter l’analyse de risques, les notices et la fiche du produit utilisé avec le formateur.</p></div>`
+ root.querySelectorAll('.tabs button').forEach((el,i)=>el.onclick=()=>documents(i))
+ if($('#suite'))$('#suite').onclick=()=>{documents(index+1);scrollTo(0,0)}
 }
 function practice(){
   root.innerHTML=`<div class="page">${back}${entry('Prise en main','Découvrir le','chantier','Choisis ton support pour te familiariser avec les commandes avant la première mission.')}
     <div class="pair"><article class="box"><img src="portail.webp" alt="Accès du chantier depuis la rue">
     <h2>Se déplacer et observer</h2><p>Sur écran, fais glisser la vue et utilise le disque pour avancer. Dans le casque, pousse le joystick gauche, vise le sol et relâche sur le cercle vert. Le joystick droit te fait tourner par pas de 30°.</p>
-    <div class="actions"><a class="button" href="visite.html?v=11">${screen} Sur écran</a><a class="button alt" href="visite-simple.html?v=11">${vr} Dans le casque</a></div></article>
+    <div class="actions"><a class="button" href="visite.html?v=12">${screen} Sur écran</a><a class="button alt" href="visite-simple.html?v=12">${vr} Dans le casque</a></div></article>
     <article class="box"><img src="joints.webp" alt="Bloc et niveau contre un mur en construction"><h2>Manipuler un bloc</h2><p>Saisis le bloc sur la palette, tourne-le puis relâche-le sur le muret. Recommence librement pour trouver une position stable.</p>
-    <div class="actions"><a class="button" href="pc.html?v=10">${screen} Sur écran</a><a class="button alt" href="vr.html?v=11">${vr} Dans le casque</a></div></article></div></div>`
+    <div class="actions"><a class="button" href="pc.html?v=12">${screen} Sur écran</a><a class="button alt" href="vr.html?v=12">${vr} Dans le casque</a></div></article></div></div>`
 }
-function measure(){
-  root.innerHTML=`<div class="page">${back}${entry('Mission 03   /   Écran ou VR','Contrôler les','dimensions','Le chef d’équipe vous demande de vérifier si les ouvertures correspondent au plan. Commencez côté jardin et échangez les rôles pour le garage côté rue.')}
-    <div class="pair"><article class="panel"><h2>Sur le chantier</h2><p>Choisis les contrôles utiles avec ton collègue. En autonomie, les cibles disparaissent. Annonce les deux points choisis et la mesure, puis explique ce que tu as vérifié.</p>
-    <p>Sur écran, clique sur le mur. Dans le casque, pousse le joystick gauche vers l’avant, vise le sol et relâche pour te déplacer. Valide les mesures à la gâchette. Pour découvrir le mètre avec les cibles, commence par l’essai guidé.</p>
-    <details class="clue"><summary>Un indice pour avancer</summary><p>Une largeur se prend entre deux bords. Pour savoir où se trouve la baie, il faut aussi un point fixe extérieur à l’ouverture. Repère la mire rouge et blanche.</p></details><div class="actions"><a class="button" href="mesure.html?v=11">Contrôle autonome ${arrow}</a><a class="button alt" href="mesure.html?v=11&amp;mode=guide">Essai guidé</a></div></article>
-    <article class="box"><h2>Avec le plan</h2><p>Sur ta tablette, scanne ce code. Guide ton collègue sans annoncer les cotes, puis saisis ses relevés. Les deux appareils fonctionnent indépendamment.</p>
-    <a class="button alt" href="#binome">Ouvrir l’espace binôme ${arrow}</a><img class="qr" src="binome.png" alt="Accès direct à l’espace binôme sur tablette"></article></div></div>`
-}
-
 function task(id,step=0){
   const list=scenarios[id],q=list[step],last=step===list.length-1
   const support=methodes[id][step]
-  const prefix=`Mission ${code(id)} &nbsp; / &nbsp; ${id===1?'Équipements de protection individuelle':modes[id]}`
+  const prefix=`Atelier ${code(id-4)} &nbsp; / &nbsp; ${modes[id]}`
   const movable=id===7&&step===1
   const split=titles[id].indexOf(' ')
-  const extra=id===2?`<a class="button alt" href="visite.html?v=11&amp;depuis=02&amp;etape=${step}#rue">Rue sur écran</a><a href="visite-simple.html?v=11&amp;depuis=02&amp;etape=${step}" class="button alt">${vr} Rue en VR</a>`:id===7?'<a class="button alt" href="#prise">Manipuler le bloc</a>':''
-  const note=id===1?`<section class="draft"><label>Quelle information faut-il vérifier ?<textarea rows="2" maxlength="350" placeholder="Note ton hypothèse ou explique-la à ton binôme."></textarea></label>
-    <p>Ton collègue demande une justification. Comparez ensuite les trois propositions.</p>
+  const extra=id===7?'<a class="button alt" href="vr.html?v=12">Manipuler un bloc</a>':''
+  const note=id===8?`<section class="draft"><label>Ton message au chef d’équipe<textarea rows="3" maxlength="510" placeholder="Formule d’abord ton propre constat."></textarea></label><p>Tu peux aussi le dire à ton collègue. Après la comparaison, reprends ton message si nécessaire.</p>
     <button class="button" type="button" id="compare">Examiner les propositions ${arrow}</button></section>`:id===8?`<section class="draft"><label>Ton message au chef d’équipe<textarea rows="3" maxlength="510" placeholder="Formule d’abord ton propre constat."></textarea></label><p>Tu peux aussi le dire à ton collègue. Après la comparaison, reprends ton message si nécessaire.</p>
     <button class="button" type="button" id="compare">Comparer les formulations ${arrow}</button></section>`:''
   const question=movable?`<div class="align">
@@ -109,12 +123,12 @@ function task(id,step=0){
   root.innerHTML=`<div class="quiz">${back}${entry(prefix,titles[id].slice(0,split),titles[id].slice(split+1))}
     <form class="panel"><div class="tasktitle">${symbol(id)}<div><small>${list.length>1?`Situation ${step+1} sur ${list.length}`:'Situation de chantier'}</small><h2>${q.title}</h2></div></div>
     <div class="goal">${support.but}</div>
-    ${id===2?'<div class="actions">'+extra+'</div>':''}<p>${q.ask}</p>${q.extra||''}${note}
+    <p>${q.ask}</p>${q.extra||''}${note}
     <div class="workarea" ${note?'hidden':''}>
     ${id===8?'<p>Quelle formulation est la plus utile au chef d’équipe ?</p>':''}${question}
     <details class="clue"><summary>Un indice pour avancer</summary><p>${support.piste}</p></details>
     <div class="feedback" aria-live="polite" tabindex="-1" hidden></div>
-    <div class="actions"><button type="submit" class="button" ${q.values||movable?'':'disabled'}>${movable?'Contrôler la position':'Vérifier mon raisonnement'}</button>${id===2?'':extra}</div>
+    <div class="actions"><button type="submit" class="button" ${q.values||movable?'':'disabled'}>${movable?'Contrôler la position':'Vérifier mon raisonnement'}</button>${extra}</div>
     </div></form><div class="ref">${refs[id]}</div></div>`
   let selected=-1,done=false
   const options=[...root.querySelectorAll('.option')],inputs=[...root.querySelectorAll('.workarea input')]
@@ -161,10 +175,10 @@ function task(id,step=0){
     feedback.hidden=false
     const solution=q.choices?`<p>${q.choices[q.index]}</p>`:''
     feedback.innerHTML=`<b>${guided?'Démarche proposée':'Ce que montre ton essai'}</b>${solution}${q.why}${id===7&&step===0?layout(0):''}
-      <div class="oral"><b>À expliquer au binôme</b>${support.oral}${id===1&&step===1?' Inversez les rôles pour les deux situations suivantes.':''}</div>`
-    const again=`<button class="button alt" id="again" type="button">${guided?'Refaire cet essai':'Reprendre la mission'}</button>`
+      <div class="oral"><b>À expliquer au binôme</b>${support.oral}</div>`
+    const again=`<button class="button alt" id="again" type="button">${guided?'Refaire cet essai':'Reprendre l’atelier'}</button>`
     $('.quiz .actions').innerHTML=last?
-      `<a class="button" href="${id===8?'#missions':'#mission-'+code(id+1)}">${id===8?'Toutes les missions':'Mission '+code(id+1)} ${arrow}</a>${id===2?'':extra}${again}`:
+      `<a class="button" href="${id===8?'#missions':'#atelier-'+code(id-3)}">${id===8?'Toutes les missions':'Atelier '+code(id-3)} ${arrow}</a>${extra}${again}`:
       `<button type="button" class="button" id="next">Situation suivante ${arrow}</button>${guided?again:''}`
     const go=k=>{task(id,k);window.scrollTo(0,0);root.focus({preventScroll:true})}
     if($('#next'))$('#next').onclick=()=>go(step+1)
@@ -201,7 +215,7 @@ function enlarge(){
   const d=document.createElement('dialog')
   d.className='enlarge'
   d.setAttribute('aria-label','Plan du rez-de-chaussée')
-  d.innerHTML=`<div class="row"><button class="button soft" aria-pressed="false">Agrandir les cotes</button><button class="button alt">Fermer</button></div><div class="scroller"><img src="plan-rdc.webp" alt="Rez-de-chaussée, cotes en centimètres"></div>`
+  d.innerHTML=`<div class="row"><button class="button soft" aria-pressed="false">Agrandir les cotes</button><button class="button alt">Fermer</button></div><div class="scroller"><img src="plan-rdc.webp?v=12" alt="Rez-de-chaussée, cotes en centimètres"></div>`
   root.append(d)
   const [toggle,close]=d.querySelectorAll('button')
   close.onclick=()=>d.close()
@@ -216,25 +230,59 @@ function enlarge(){
 root.addEventListener('click',event=>{if(event.target.closest('.zoom'))enlarge()})
 
 // Relevés éphémères, communiqués oralement en binôme. Aucun service distant.
-const key='df.declic.v9.releves'
+const key='df.declic.v12.releves'
 let book={}
 try{book=JSON.parse(sessionStorage.getItem(key))||{}}catch{}
 function notebook(side=book.side===1?1:0){
-  const rows=['Largeur en bas','Largeur en haut','Depuis l’angle'],names=['Jardin · Séjour','Rue · Garage']
-  root.innerHTML=`<div class="page workspace">${back}${entry('Mission 03   /   Contrôle des dimensions','Espace','binôme','Guide ton collègue sans lui donner les cotes. Note les mesures qu’il annonce à voix haute. Le casque et la tablette ne sont pas synchronisés.')}
-    <div class="pair"><div class="box plan"><div class="row"><h2>Plan du rez-de-chaussée</h2>${link(plan,'PDF A3 · 1/50')}</div>${planImage}<span>Touche le plan pour agrandir les cotes.</span></div>
-    <section class="panel log"><div class="tabs">${names.map((n,i)=>`<button aria-pressed="${side===i}">${n}</button>`).join('')}</div>
-    <p class="sub">${side?'Échangez les rôles. Partez de l’angle avant gauche du plan.':'Partez de l’angle supérieur droit du plan, côté jardin.'} Toutes les valeurs sont en cm.</p>
-    <table><thead><tr><th>Mesure</th><th>Plan</th><th>Relevé</th><th>Écart</th></tr></thead>
-    <tbody>${rows.map((n,i)=>`<tr><td>${n}</td>${['Plan','Relevé'].map((t,j)=>`<td><input inputmode="decimal" maxlength="6" autocomplete="off" name="f${side}${i}${j}" aria-label="${t} · ${n} en cm"></td>`).join('')}<td><output>—</output></td></tr>`).join('')}</tbody></table>
-    <p class="sub">Pour calculer l’écart, retire la cote du plan de la valeur relevée. Par exemple, 121 − 120 donne +1 cm.</p>
-    <details class="clue discuss"><summary>Interpréter nos mesures</summary>
-      <p class="deduce"></p><div class="drill"></div>
-    </details><label>Message au chef d’équipe<textarea name="note${side}" rows="2" maxlength="500" placeholder="Baie, écart constaté, contrôle demandé…"></textarea></label>
-    <div class="actions"><button class="button" id="swap">${side?'Revoir le jardin':'Passer au garage'} ${arrow}</button><button id="empty">Effacer les deux relevés</button></div>
-    <div id="follow" hidden><div class="oral"><b>Avant de changer de mission</b><p>Quelle mesure a modifié votre hypothèse ? Inversez les rôles et expliquez votre contrôle.</p><a class="back" href="#mission-04">Lire et interpréter un plan ${arrow}</a></div></div>
-    </section></div><p class="ref" id="save">Les relevés restent dans cet onglet. Efface-les avant le binôme suivant.</p>
-    <dialog aria-label="Effacer les relevés" id="erase"><p>Effacer les mesures et les messages des deux façades pour le prochain binôme ?</p><form method="dialog" class="actions"><button class="button alt" value="cancel">Annuler</button><button class="button" value="reset">Tout effacer</button></form></dialog></div>`
+  const job=sites[side], n='dim'+side
+  const rows=['Entre tableaux · bas','Entre tableaux · haut','Angle → tableau'], names=sites.map(site=>site.name)
+  const unlocked=()=>book[n+'ok']===true
+  root.innerHTML=`<div class="page workspace"><a class="back" href="#binome">‹ &nbsp; Espace binôme</a>
+    ${entry('Mission 02   /   Tablette','Du plan','au chantier',job.brief)}
+    <div class="pair"><div class="box plan"><div class="row"><h2>Plan du rez-de-chaussée</h2>${link(plan,'PDF A3 · 1/50')}</div>${planImage}<span>Touche le plan pour agrandir les cotes.</span>
+    <details class="clue"><summary>Repères et vocabulaire</summary><p>Un tableau est une face latérale de l’ouverture. La mire rouge et blanche matérialise l’angle de dalle. Sur le plan, la rue est en bas. Face à la façade jardin, la gauche et la droite sont inversées par rapport au plan.</p></details></div>
+    <section class="panel log"><div class="tabs">${names.map((name,i)=>`<button aria-pressed="${side===i}">${name}</button>`).join('')}</div>
+    <form id="calculate">
+      <small>1 · Préparer le contrôle</small><h2>Retrouver la cote ${job.letter}</h2>
+      <p class="sub">Expliquez votre calcul au collègue dans le casque. Demandez-lui de reformuler les points de départ et d’arrivée avant de vérifier sur place.</p>
+      <label>Calcul ou raisonnement (facultatif)<textarea name="reason${side}" maxlength="260" rows="2" placeholder="Longueur hors tout, segments connus…"></textarea></label>
+      <div class="answer"><label>Cote ${job.letter} <input required inputmode="decimal" maxlength="7" name="${n}" autocomplete="off"> cm</label><button class="button">Vérifier</button></div>
+      <div id="advice" class="feedback" aria-live="polite" hidden></div>
+      <details class="clue"><summary>Un indice</summary><p>${job.clue}</p>
+      <details><summary>Décomposer le calcul</summary><p>${job.chain} Identifiez chaque terme sur le dessin et expliquez votre démarche avant de continuer.</p></details></details>
+    </form>
+    <div id="report" hidden>
+      <p class="sub"><strong>Cote ${job.letter} · ${job.value} cm</strong> &nbsp; <button id="review" class="back">Revoir le calcul</button></p>
+      <small>2 · Confronter au terrain</small><p class="sub">Faites préciser chaque point de mesure. Le collègue annonce ses relevés à voix haute. Toutes les valeurs sont en cm.</p>
+      <table><thead><tr><th>Mesure</th><th>Plan</th><th>Relevé</th><th>Écart</th></tr></thead>
+      <tbody>${rows.map((name,i)=>`<tr><td>${name}</td>${['Plan','Relevé'].map((t,j)=>`<td><input inputmode="decimal" maxlength="6" autocomplete="off" name="f${side}${i}${j}" aria-label="${t} · ${name} en cm"></td>`).join('')}<td><output>—</output></td></tr>`).join('')}</tbody></table>
+      <p class="sub">Écart = relevé − cote prévue. ${job.debrief}</p>
+      <details class="clue discuss"><summary>Interpréter nos mesures</summary><p class="deduce"></p><div class="drill"></div></details>
+      <label>Message au chef d’équipe<textarea name="note${side}" rows="2" maxlength="500" placeholder="Baie, écart constaté, contrôle demandé…"></textarea></label>
+      <div id="follow" hidden><div class="oral"><b>Bilan des deux façades</b><p>Comparez les anomalies. Expliquez ce que vos mesures permettent de conclure et ce qui reste à vérifier.</p><a class="back" href="#missions">Terminer le parcours ${arrow}</a></div></div>
+    </div>
+    <div class="actions"><button class="button soft" id="swap">${side?'Revoir le jardin':'Passer au garage'} ${arrow}</button><button id="empty">Effacer les deux relevés</button></div>
+    </section></div><p class="ref" id="save">Le casque et la tablette sont indépendants. Les calculs et relevés restent dans cet onglet. Efface-les avant le binôme suivant.</p>
+    <dialog aria-label="Effacer les relevés" id="erase"><p>Effacer les calculs, les mesures et les messages des deux façades pour le prochain binôme ?</p><form method="dialog" class="actions"><button class="button alt" value="cancel">Annuler</button><button class="button" value="reset">Tout effacer</button></form></dialog></div>`
+  function stage(){
+    $('#report').hidden=!unlocked()
+    $('#calculate').hidden=unlocked()
+  }
+  $('#calculate').onsubmit=e=>{
+    e.preventDefault()
+    const field=e.target.elements[n], raw=field.value.trim().replace(',','.')
+    if(!/^\d+(\.\d+)?$/.test(raw)||Number(raw)!==job.value){
+      $('#advice').hidden=false
+      $('#advice').textContent=Number(raw)===job.value/100?'La valeur demandée est en centimètres. Comment convertir des mètres en centimètres ?':'En ajoutant votre cote aux segments connus, retrouvez-vous exactement les 1 100 cm de la façade ? Vérifiez aussi les ouvertures.'
+      field.select()
+      return
+    }
+    book[n]=field.value
+    book[n+'ok']=true
+    stage();update()
+  }
+  $('#review').onclick=()=>{book[n+'ok']=false;stage();$('#advice').hidden=true;save()}
+  stage()
   book.side=side
   function save(){
     try{sessionStorage.setItem(key,JSON.stringify(book))}catch{$('#save').textContent='Garde cette page ouverte pour conserver les valeurs.'}
@@ -252,7 +300,7 @@ function notebook(side=book.side===1?1:0){
       const d=Math.round((values[1]-values[0])*100)/100
       tr.querySelector('output').textContent=Number.isFinite(d)?(d>0?'+':'')+String(d).replace('.',','):'—'
     }
-    $('#follow').hidden=![0,1].every(f=>[0,1,2].every(i=>[0,1].every(j=>Number(String(book['f'+f+i+j]||'').replace(',','.'))>0)))
+
     const reference=side?[250,250,60]:[300,300,80]
     const observed=side?[250,247,60]:[300,300,84]
     const bad=readings.findIndex(([p])=>!Number.isFinite(p))
@@ -260,11 +308,13 @@ function notebook(side=book.side===1?1:0){
     const wrongPlan=readings.findIndex(([p],i)=>p!==reference[i])
     const check=readings.findIndex(([,m],i)=>m!==observed[i])
     const ask=side?'Les largeurs du haut et du bas racontent-elles la même chose ?':'Si les deux largeurs sont égales, quelle autre mesure permet de situer l’ouverture ?'
+    book['ok'+side]=check===-1&&wrongPlan===-1
+    $('#follow').hidden=!(book.ok0&&book.ok1&&book.dim0ok&&book.dim1ok)
     const target=$('.deduce')
     const row=i=>'« '+rows[i]+' »'
     $('.drill').replaceChildren()
     if(bad!==-1)target.textContent='Commence par la colonne Plan. Pour '+row(bad)+', suis les deux traits de cote depuis les points choisis. Le dessin donne la même largeur de référence pour le bas et le haut.'
-    else if(wrongPlan!==-1)target.textContent='Revois la cote du plan pour '+row(wrongPlan)+'. '+(wrongPlan===2?'Pars de l’angle de la dalle jusqu’au premier bord de l’ouverture.':'Suis les deux traits qui encadrent la baie. Les cotes sont en centimètres.')
+    else if(wrongPlan!==-1)target.textContent='Reprends la cote lue ou calculée pour '+row(wrongPlan)+'. '+(wrongPlan===2?'Pars de l’angle de la dalle jusqu’au premier bord de l’ouverture.':'Suis les deux traits qui encadrent la baie. Les cotes sont en centimètres.')
     else if(entry!==-1)target.textContent='Demande au collègue de préciser ses repères pour '+row(entry)+' et note la mesure annoncée. '+ask
     else if(check!==-1)target.textContent='À reprendre ensemble pour '+row(check)+' sur cette maquette. '+(check===2?'Vérifiez que le ruban part de la mire et s’arrête au premier bord.':'Vérifiez la façade et la hauteur des deux points. Une diagonale ne donne pas la largeur.')+' Répétez la mesure avant de modifier la fiche.'
     else {
@@ -280,20 +330,23 @@ function notebook(side=book.side===1?1:0){
   root.querySelectorAll('.tabs button').forEach((b,i)=>b.onclick=()=>notebook(i))
   $('#swap').onclick=()=>notebook(1-side)
   const dialog=$('#erase')
-  $('#empty').onclick=()=>dialog.showModal()
+  $('#empty').onclick=()=>{dialog.returnValue='';dialog.showModal()}
   dialog.onclose=()=>{if(dialog.returnValue==='reset'){book={};notebook(0)}}
   update()
 }
 function render(){
   const route=location.hash.slice(1)
-  if(route==='rue'){location.replace('visite.html?v=11#rue');return}
-  const id=/^mission-0[1-8]$/.test(route)?Number(route.slice(-1)):0
+  if(route==='rue'){location.replace('visite.html?v=12#rue');return}
+  const atelier=/^atelier-0[1-4]$/.test(route)
+  const id=atelier?Number(route.slice(-1))+4:/^mission-0[1-8]$/.test(route)?Number(route.slice(-1)):0
   if(route==='prise')practice()
-  else if(route==='binome')notebook()
-  else if(id===3)measure()
-  else if(id)task(id,id===2&&new URLSearchParams(location.search).get("etape")==="1"?1:0)
+  else if(route==='binome')companion()
+  else if(route==='documents')documents()
+  else if(route==='plan')notebook()
+  else if(id&&id<5)brief(id===1?1:2)
+  else if(id)task(id)
   else home()
-  const section=['binome','prise'].includes(route)?route:'missions'
+  const section=route==='prise'?route:['plan','documents','binome'].includes(route)?'binome':'missions'
   document.querySelectorAll('.mast a').forEach(a=>{
     if(a.hash==='#'+section)a.setAttribute('aria-current','page')
     else a.removeAttribute('aria-current')

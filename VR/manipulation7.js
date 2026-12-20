@@ -1,4 +1,5 @@
-import {loadGround} from './sol.js?v=11'
+import {landmark} from './poste.js?v=12'
+import {loadGround} from './sol.js?v=12'
 import {workshop} from './atelier7.js'
 import * as T from './three.js'
 import {buildScene} from './model.js?v=8'
@@ -26,6 +27,7 @@ async function init(){
   buildScene(scene,renderer,{bake:daylight('eclairage-visite')})
  ])
  ground=map
+  landmark(scene,ground)
  scene.traverse(o=>{
   const m=o.material
   if(m?.isMeshStandardMaterial){
@@ -40,7 +42,7 @@ async function init(){
 function retry(message){
  start.disabled=false;status.textContent=message
 }
-import {enter} from './session7.js?v=11'
+import {enter} from './session7.js?v=12'
 start.onclick=async()=>{
  if(active||start.disabled)return
  start.disabled=true

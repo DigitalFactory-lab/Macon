@@ -89,7 +89,7 @@ export async function enter({renderer,scene,camera,bench,activity,session,done,i
     head.copy(pose.transform.position).applyMatrix4(matrix)
     const ready=performance.now()>=readyAt
     const wasAiming=nav?.active
-    const action=nav?.tick(time,frame,space,head,ready&&!bench?.held&&!bench?.busy)
+    const action=nav?.tick(time,frame,space,head,ready&&!bench?.held&&!bench?.busy&&!activity?.held)
     if(action){
      relocate(matrix,head,action,floor)
      space=offsetSpace(base,matrix)
