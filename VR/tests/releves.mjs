@@ -94,8 +94,9 @@ async function testXR(sites,autonomous=false) {
   const frame = {session, getPose:space=>space.matrix ? {transform:space} : null}
   const tick = (enabled=true)=>controller.tick(frame,{},enabled)
   const fire = (inputSource,name)=>session.dispatchEvent(Object.assign(new Event(name),{inputSource}))
+  let lateral=0
   const aim = (src,point)=>{
-    const from = new T.Vector3(seat.site.center,1.53,seat.site.distance+.138)
+    const from = new T.Vector3(seat.site.center+lateral,1.53,seat.site.distance+.138)
     const target = new T.Vector3(point.x,point.y,point.z || 0)
     const local = new T.Matrix4().lookAt(from,target,new T.Vector3(0,1,0)).setPosition(from)
     src.targetRaySpace.matrix = seat.world.clone().multiply(local).elements
@@ -142,8 +143,20 @@ async function testXR(sites,autonomous=false) {
   tick()
   click(R,b)
   assert.equal(seat.meter.state().hook,b)
+  // La visée du déplacement ne valide pas de point. Après le changement
+  // de repère, le crochet reste sur la première arête de la baie.
+  aim(L,c)
+  fire(L,'selectstart')
+  fire(L,'selectend')
+  controller.tick(frame,{},false,null,true)
+  controller.suspend()
+  lateral=.7
+  tick(false)
+  assert.equal(seat.meter.state().hook,b)
+  assert.equal(seat.meter.state().end,null)
   click(L,c)
   assert.equal(seat.meter.state().recorded.bas,300)
+  lateral=0
   click(L,a)
   aim(L,b)
   fire(L,'selectstart')

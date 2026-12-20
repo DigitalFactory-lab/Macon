@@ -7,7 +7,7 @@ export function cast(site, ray, inVR, radius = .14) {
   const { direction, origin } = ray
   if (direction.z >= -.01 || origin.z <= 0) return null
   const onPlane = z => ray.at((z-origin.z)/direction.z, new T.Vector3())
-  if (inVR) {
+  if (inVR && origin.z > board.z) {
     const hit = onPlane(board.z)
     const v = (board.y-hit.y)/board.height + .5
     if (Math.abs(hit.x-site.center) <= board.width/2 && v >= 0 && v <= 1) {
@@ -67,20 +67,27 @@ export function immersiveMeter(app) {
     states.clear()
     app.hidePointers()
   }
-  function tick(frame, space, enabled) {
+  function tick(frame, space, enabled, head, moving=false) {
     ready = enabled
+    app.hidePointers()
+    // Changer d'outil au voisinage de l'autre façade, sans déplacer la vue.
+    const near = app.locate?.(head,moving) ?? true
     const station = app.current()
     let focus = null, command = null
-    app.hidePointers()
     for (const input of frame.session.inputSources) {
       if (!input.targetRaySpace) continue
       const action = actionOf(input,stateFor(input),ready)
+      if (moving) continue
+      if (!near) {
+        if (action === 'switch') command={input,action}
+        continue
+      }
       const pose = frame.getPose(input.targetRaySpace,space)
       if (!pose) continue
       transform.fromArray(pose.transform.matrix).premultiply(station.inverse)
       ray.origin.setFromMatrixPosition(transform)
       ray.direction.set(0,0,-1).transformDirection(transform)
-      const target = cast(station.site,ray,true)
+      const target = cast(station.site,ray,station.screen?.panel.visible ?? true)
       const hand = input.handedness === 'left' ? 0 : 1
       station.pointers[hand](ray.origin,target?.hit)
       if (action && !command) {

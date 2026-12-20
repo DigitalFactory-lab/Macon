@@ -1,3 +1,4 @@
+import {loadGround} from './sol.js?v=11'
 import {workshop} from './atelier7.js'
 import * as T from './three.js'
 import {buildScene} from './model.js?v=8'
@@ -5,7 +6,7 @@ import {daylight} from './lumiere.js?v=9'
 const start=document.querySelector('#start'),status=document.querySelector('#status')
 const scene=new T.Scene(),rig=new T.Group(),camera=new T.PerspectiveCamera(70,1,.045,110)
 // No parent transform on the tracked XR camera.
-let renderer,active,bench
+let renderer,active,ground,bench
 async function init(){
  if(!navigator.xr||!await navigator.xr.isSessionSupported('immersive-vr')){
   start.hidden=true
@@ -20,7 +21,11 @@ async function init(){
  const sun=new T.DirectionalLight(0xffebce,3.25)
  sun.position.set(17,16.3,-10);sun.target.position.set(5,0,-5)
  scene.add(sun,sun.target,new T.HemisphereLight(0xe4f3ff,0xd3bea6,1.77))
-await buildScene(scene,renderer,{bake:daylight('eclairage-visite')})
+ const [map]=await Promise.all([
+  loadGround('visite'),
+  buildScene(scene,renderer,{bake:daylight('eclairage-visite')})
+ ])
+ ground=map
  scene.traverse(o=>{
   const m=o.material
   if(m?.isMeshStandardMaterial){
@@ -35,7 +40,7 @@ await buildScene(scene,renderer,{bake:daylight('eclairage-visite')})
 function retry(message){
  start.disabled=false;status.textContent=message
 }
-import {enter} from './session7.js?v=8'
+import {enter} from './session7.js?v=11'
 start.onclick=async()=>{
  if(active||start.disabled)return
  start.disabled=true
@@ -43,7 +48,7 @@ start.onclick=async()=>{
  try{
   const session=await navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor']})
   active=session
-  await enter({renderer,scene,camera,bench:bench,session,done(message){active=null;retry(message);status.scrollIntoView({block:"nearest"})}})
+  await enter({renderer,scene,camera,ground,bench:bench,session,done(message){active=null;retry(message);status.scrollIntoView({block:"nearest"})}})
  }catch(e){
   active=null
   retry('Démarrage VR impossible ('+e.name+'). '+e.message)

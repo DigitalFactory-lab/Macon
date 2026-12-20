@@ -12,9 +12,9 @@ function note(t,ms=0){
 }
 if(new URLSearchParams(location.search).get('depuis')==='02'){
  const step=new URLSearchParams(location.search).get('etape')==='1'?'1':'0'
- $('#return').href='./?v=10&etape='+step+'#mission-02'
+ $('#return').href='./?v=11&etape='+step+'#mission-02'
  $('#return small').textContent='Mission 02'
- $('#xrLink').href='visite-simple.html?v=10&depuis=02&etape='+step
+ $('#xrLink').href='visite-simple.html?v=11&depuis=02&etape='+step
 }
 function selected(){[...nav.children].forEach((el,i)=>el.setAttribute('aria-pressed',String(index[mode]===i)))}
 async function jump(i,tips=false){

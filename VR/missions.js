@@ -63,7 +63,7 @@ function home(){
     <div class="copy"><small>Maçonnerie &nbsp; / &nbsp; Formation en binôme</small>
     <h1>Déclic <span>Chantier VR</span></h1>
     <p>Observez le chantier à deux. Comparez vos mesures au plan, puis expliquez ce que vous feriez vérifier.</p>
-    <div class="actions"><a class="button" href="#mission-01">Commencer par les EPI ${arrow}</a><a class="button alt" href="visite-simple.html?v=10">${vr} Visite en VR</a></div></div>
+    <div class="actions"><a class="button" href="#mission-01">Commencer par les EPI ${arrow}</a><a class="button alt" href="visite-simple.html?v=11">${vr} Visite en VR</a></div></div>
     <figure><img src="baie.webp" fetchpriority="high" alt="Baie du séjour en construction, bétonnière et palettes côté jardin"></figure>
   </section>
   <section id="missions"><div class="row"><h2>Choisir une <span>mission</span></h2><span>Des indices pour avancer à votre rythme</span></div>
@@ -75,16 +75,16 @@ function home(){
 function practice(){
   root.innerHTML=`<div class="page">${back}${entry('Prise en main','Découvrir le','chantier','Choisis ton support pour te familiariser avec les commandes avant la première mission.')}
     <div class="pair"><article class="box"><img src="portail.webp" alt="Accès du chantier depuis la rue">
-    <h2>Se déplacer et observer</h2><p>Sur écran, fais glisser la vue et utilise le disque pour avancer. Dans le casque, les gâchettes permettent de passer d’un point de vue au suivant.</p>
-    <div class="actions"><a class="button" href="visite.html?v=10">${screen} Sur écran</a><a class="button alt" href="visite-simple.html?v=10">${vr} Dans le casque</a></div></article>
+    <h2>Se déplacer et observer</h2><p>Sur écran, fais glisser la vue et utilise le disque pour avancer. Dans le casque, pousse le joystick gauche, vise le sol et relâche sur le cercle vert. Le joystick droit te fait tourner par pas de 30°.</p>
+    <div class="actions"><a class="button" href="visite.html?v=11">${screen} Sur écran</a><a class="button alt" href="visite-simple.html?v=11">${vr} Dans le casque</a></div></article>
     <article class="box"><img src="joints.webp" alt="Bloc et niveau contre un mur en construction"><h2>Manipuler un bloc</h2><p>Saisis le bloc sur la palette, tourne-le puis relâche-le sur le muret. Recommence librement pour trouver une position stable.</p>
-    <div class="actions"><a class="button" href="pc.html?v=10">${screen} Sur écran</a><a class="button alt" href="vr.html?v=10">${vr} Dans le casque</a></div></article></div></div>`
+    <div class="actions"><a class="button" href="pc.html?v=10">${screen} Sur écran</a><a class="button alt" href="vr.html?v=11">${vr} Dans le casque</a></div></article></div></div>`
 }
 function measure(){
   root.innerHTML=`<div class="page">${back}${entry('Mission 03   /   Écran ou VR','Contrôler les','dimensions','Le chef d’équipe vous demande de vérifier si les ouvertures correspondent au plan. Commencez côté jardin et échangez les rôles pour le garage côté rue.')}
     <div class="pair"><article class="panel"><h2>Sur le chantier</h2><p>Choisis les contrôles utiles avec ton collègue. En autonomie, les cibles disparaissent. Annonce les deux points choisis et la mesure, puis explique ce que tu as vérifié.</p>
-    <p>Sur écran, clique sur le mur. Dans le casque, choisis « Entrer en VR » et valide les points à la gâchette. Pour découvrir le mètre avec les cibles, commence par l’essai guidé.</p>
-    <details class="clue"><summary>Un indice pour avancer</summary><p>Une largeur se prend entre deux bords. Pour savoir où se trouve la baie, il faut aussi un point fixe extérieur à l’ouverture. Repère la mire rouge et blanche.</p></details><div class="actions"><a class="button" href="mesure.html?v=10">Contrôle autonome ${arrow}</a><a class="button alt" href="mesure.html?v=10&amp;mode=guide">Essai guidé</a></div></article>
+    <p>Sur écran, clique sur le mur. Dans le casque, pousse le joystick gauche vers l’avant, vise le sol et relâche pour te déplacer. Valide les mesures à la gâchette. Pour découvrir le mètre avec les cibles, commence par l’essai guidé.</p>
+    <details class="clue"><summary>Un indice pour avancer</summary><p>Une largeur se prend entre deux bords. Pour savoir où se trouve la baie, il faut aussi un point fixe extérieur à l’ouverture. Repère la mire rouge et blanche.</p></details><div class="actions"><a class="button" href="mesure.html?v=11">Contrôle autonome ${arrow}</a><a class="button alt" href="mesure.html?v=11&amp;mode=guide">Essai guidé</a></div></article>
     <article class="box"><h2>Avec le plan</h2><p>Sur ta tablette, scanne ce code. Guide ton collègue sans annoncer les cotes, puis saisis ses relevés. Les deux appareils fonctionnent indépendamment.</p>
     <a class="button alt" href="#binome">Ouvrir l’espace binôme ${arrow}</a><img class="qr" src="binome.png" alt="Accès direct à l’espace binôme sur tablette"></article></div></div>`
 }
@@ -95,7 +95,7 @@ function task(id,step=0){
   const prefix=`Mission ${code(id)} &nbsp; / &nbsp; ${id===1?'Équipements de protection individuelle':modes[id]}`
   const movable=id===7&&step===1
   const split=titles[id].indexOf(' ')
-  const extra=id===2?`<a class="button alt" href="visite.html?v=10&amp;depuis=02&amp;etape=${step}#rue">Rue sur écran</a><a href="visite-simple.html?v=10&amp;depuis=02&amp;etape=${step}" class="button alt">${vr} Rue en VR</a>`:id===7?'<a class="button alt" href="#prise">Manipuler le bloc</a>':''
+  const extra=id===2?`<a class="button alt" href="visite.html?v=11&amp;depuis=02&amp;etape=${step}#rue">Rue sur écran</a><a href="visite-simple.html?v=11&amp;depuis=02&amp;etape=${step}" class="button alt">${vr} Rue en VR</a>`:id===7?'<a class="button alt" href="#prise">Manipuler le bloc</a>':''
   const note=id===1?`<section class="draft"><label>Quelle information faut-il vérifier ?<textarea rows="2" maxlength="350" placeholder="Note ton hypothèse ou explique-la à ton binôme."></textarea></label>
     <p>Ton collègue demande une justification. Comparez ensuite les trois propositions.</p>
     <button class="button" type="button" id="compare">Examiner les propositions ${arrow}</button></section>`:id===8?`<section class="draft"><label>Ton message au chef d’équipe<textarea rows="3" maxlength="510" placeholder="Formule d’abord ton propre constat."></textarea></label><p>Tu peux aussi le dire à ton collègue. Après la comparaison, reprends ton message si nécessaire.</p>
@@ -286,7 +286,7 @@ function notebook(side=book.side===1?1:0){
 }
 function render(){
   const route=location.hash.slice(1)
-  if(route==='rue'){location.replace('visite.html?v=10#rue');return}
+  if(route==='rue'){location.replace('visite.html?v=11#rue');return}
   const id=/^mission-0[1-8]$/.test(route)?Number(route.slice(-1)):0
   if(route==='prise')practice()
   else if(route==='binome')notebook()

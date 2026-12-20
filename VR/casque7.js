@@ -1,3 +1,4 @@
+import {loadGround} from './sol.js?v=11'
 import * as T from './three.js'
 import {buildScene} from './model.js?v=8'
 import {daylight} from './lumiere.js?v=9'
@@ -7,14 +8,17 @@ const orientation=params.get('depuis')==='02'
 if(orientation){
  const step=params.get('etape')==='1'?'1':'0'
  const back=document.querySelector('.back')
- back.href='./?v=10&etape='+step+'#mission-02'
+ back.href='./?v=11&etape='+step+'#mission-02'
  back.textContent='‹ Retour à la mission 02'
  document.querySelector('h1').innerHTML='Se repérer <span>depuis la rue</span>'
- document.querySelector('.box p').textContent='Reste sur place. Depuis la rue, repère la porte d’entrée et le garage en suivant les indications de ton collègue. Avant de changer de point de vue, décris-lui ce qui te permet de les distinguer.'
- document.querySelector('.actions a').href='visite.html?v=10&depuis=02&etape='+step+'#rue'
+ const preview=document.querySelector('.panel img')
+ preview.src='pointeur-rue.webp'
+ preview.alt='Le pointeur indique une destination depuis le trottoir face au portail.'
+ document.querySelector('.box p').textContent='Tu démarres face au chantier, côté rue. Repère le portail avec ton collègue, puis rejoins la maison en suivant ses indications.'
+ document.querySelector('.actions a').href='visite.html?v=11&depuis=02&etape='+step+'#rue'
 }
 const scene=new T.Scene(),rig=new T.Group(),camera=new T.PerspectiveCamera(70,1,.045,110)
-let renderer,active
+let renderer,active,ground
 async function init(){
  if(!navigator.xr||!await navigator.xr.isSessionSupported('immersive-vr')){
   start.hidden=true
@@ -29,14 +33,18 @@ async function init(){
  const sun=new T.DirectionalLight(0xffebce,3.25)
  sun.position.set(17,16.3,-10);sun.target.position.set(5,0,-5)
  scene.add(sun,sun.target,new T.HemisphereLight(0xe4f3ff,0xd3bea6,1.77))
-await buildScene(scene,renderer,{bake:daylight('eclairage-visite')})
+ const [map]=await Promise.all([
+  loadGround('visite'),
+  buildScene(scene,renderer,{bake:daylight('eclairage-visite')})
+ ])
+ ground=map
  
  start.disabled=false;status.textContent='Chantier prêt. Autorise la réalité virtuelle si le casque le demande.'
 }
 function retry(message){
  start.disabled=false;status.textContent=message
 }
-import {enter} from './session7.js?v=10'
+import {enter} from './session7.js?v=11'
 start.onclick=async()=>{
  if(active||start.disabled)return
  start.disabled=true
@@ -44,7 +52,7 @@ start.onclick=async()=>{
  try{
   const session=await navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor']})
   active=session
-  await enter({initialStop:orientation?5:0,renderer,scene,camera,bench:null,session,done(message){active=null;retry(message);status.scrollIntoView({block:"nearest"})}})
+  await enter({initialStop:orientation?5:0,renderer,scene,camera,ground,bench:null,session,done(message){active=null;retry(message);status.scrollIntoView({block:"nearest"})}})
  }catch(e){
   active=null
   retry('Démarrage VR impossible ('+e.name+'). '+e.message)

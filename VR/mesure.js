@@ -1,10 +1,11 @@
 import * as T from './three.js'
 import { buildScene } from './model.js?v=8'
 import { daylight } from './lumiere.js?v=9'
-import { enter } from './session7.js?v=8'
+import { enter } from './session7.js?v=11'
+import { loadGround } from './sol.js?v=11'
 import { surveys, makeMeter, formatCM } from './releves.js?v=10'
 import { equipment, display, pointer } from './ruban.js?v=10'
-import { cast, immersiveMeter } from './vr-mesure.js?v=10'
+import { cast, immersiveMeter } from './vr-mesure.js?v=11'
 
 const el = id => document.getElementById(id)
 const canvas = el('scene'), guide = el('guide'), start = el('vr')
@@ -13,7 +14,7 @@ const camera = new T.PerspectiveCamera(54,1,.04,110)
 const trackedCamera = new T.PerspectiveCamera(70,1,.045,110)
 const raycaster = new T.Raycaster()
 const slots = ['bas','haut','angle']
-let renderer, current, sites, inVR = false, opening = false, supported = false
+let renderer, current, sites, ground, inVR = false, opening = false, supported = false
 let frame = 0, cachedLabel = '', notification
 const nextSite = () => sites.find(s => s !== current)
 
@@ -36,7 +37,7 @@ if(autonomous){
 }else{
   document.querySelector('.identity small').textContent='03 · Guidé'
   el('modeLink').textContent='Passer en autonomie'
-  el('modeLink').href='mesure.html?v=10'
+  el('modeLink').href='mesure.html?v=11'
 }
 function createStation(site) {
   site.autonomous=autonomous
@@ -50,6 +51,7 @@ function createStation(site) {
 }
 
 function hintFor(state) {
+  if (supported && !state.hook && !state.count) return 'En VR, pousse le joystick gauche, vise le sol et relâche. Tourne avec le droit.'
   if(autonomous)return 'Les trois dernières mesures sont conservées dans l’ordre de prise.'
   if (state.complete && state.last) return current.site.id==='jardin'
     ? 'Les largeurs suffisent-elles pour situer la baie ? Discutez du retrait.'
@@ -142,6 +144,16 @@ function controller() {
   const app = {
     current: () => current,
     change: () => useSite(nextSite()),
+    locate(head,moving) {
+      const near = sites.find(({site})=>{
+        const depth = (head.z-site.planeZ)*site.direction
+        return depth > .08 && depth < 5.45 && Math.abs(head.x-site.station[0]) < 4.6
+      })
+      if (near && near !== current) useSite(near)
+      current.group.visible = !!near
+      current.screen.panel.visible = !!near && !moving && Math.abs(head.z-current.site.planeZ) > .6
+      return !!near
+    },
     draw,
     hidePointers() {
       for (const show of current.pointers) show(null,null)
@@ -154,6 +166,7 @@ function controller() {
     },
     endVR() {
       inVR = false
+      current.group.visible = true
       current.screen.panel.visible = false
       current.meter.point(null)
       resize()
@@ -174,7 +187,7 @@ async function startVR() {
   try {
     const session = await navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor']})
     await enter({
-      renderer, scene, camera:trackedCamera, session, activity:controller(),
+      renderer, scene, camera:trackedCamera, session, ground, activity:controller(),
       done(text) {
         opening = false
         start.disabled = false
@@ -247,13 +260,19 @@ async function init() {
   renderer.xr.enabled = true
   renderer.xr.setFramebufferScaleFactor(.72)
   lights()
-  await Promise.all([buildScene(scene,renderer,{asset:'releve',version:8,bake:daylight()}),document.fonts.load('700 36px Poppins').catch(()=>{})])
+  const [map] = await Promise.all([
+    supported ? loadGround('releve') : null,
+    buildScene(scene,renderer,{asset:'releve',version:8,bake:daylight()}),
+    document.fonts.load('700 36px Poppins').catch(()=>{})
+  ])
+  ground=map
   if (supported) {
     start.querySelector('span').textContent = 'Entrer en VR'
     start.setAttribute('aria-label','Entrer en VR')
   }
   const geometry = name => scene.getObjectByName(name).geometry.attributes.position.array
   sites = surveys(geometry('dalle'),geometry('bloc')).map(createStation)
+  for (const {site} of sites) ground?.pole(site)
   useSite(location.hash === '#rue' ? sites[1] : sites[0])
   enableInput()
   indicate('')

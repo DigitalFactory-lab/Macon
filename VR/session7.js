@@ -1,9 +1,14 @@
-import {anchor,controls} from './tracking7.js?v=8'
+import {Matrix4,Vector3} from './three.js'
+import {anchor,controls,offsetSpace} from './tracking7.js?v=11'
+import {navigation,relocate} from './navigation.js?v=11'
 import {stops} from './stations.js?v=8'
-export async function enter({renderer,scene,camera,bench,activity,session,done,initialStop=0}){
+export async function enter({renderer,scene,camera,bench,activity,session,done,initialStop=0,ground}){
  let ended=false,closing=false,reason='',space=null,point=bench?2:initialStop
  let good=0,badSince=null,shown=false,readyAt=Infinity,started=performance.now()
- let resets=0,misses=0
+ let resets=0,misses=0,blackUntil=0
+ const matrix=new Matrix4(),head=new Vector3()
+ const nav=ground?navigation(scene,ground):null
+ if(bench)ground?.workshop(bench)
  function end(message){
   if(ended||closing)return
   closing=true;reason=message
@@ -17,6 +22,7 @@ export async function enter({renderer,scene,camera,bench,activity,session,done,i
   ended=true
   renderer.setAnimationLoop(null)
   renderer.xr.setReferenceSpace(null)
+  nav?.dispose()
   bench?.reset()
   activity?.finish()
   const seconds=((performance.now()-started)/1000).toFixed(1)
@@ -38,6 +44,7 @@ export async function enter({renderer,scene,camera,bench,activity,session,done,i
    reanchor()
   }):null
   function pause(){
+   nav?.cancel()
    activity?.suspend()
    good=0;badSince=null;readyAt=Infinity
   }
@@ -50,19 +57,20 @@ export async function enter({renderer,scene,camera,bench,activity,session,done,i
   session.addEventListener('visibilitychange',pause)
   if(!bench&&!activity){
    session.addEventListener('select',e=>{
-    if(performance.now()<readyAt||!space)return
+    if(performance.now()<readyAt||!space||nav?.active)return
     point=(point+stops.length+(e.inputSource.handedness==='left'?-1:1))%stops.length
     reanchor()
    })
-   session.addEventListener('squeeze',()=>{if(performance.now()>=readyAt)end('Visite quittée avec la poignée.')})
+   session.addEventListener('squeeze',()=>{if(!nav?.active&&performance.now()>=readyAt)end('Visite quittée avec la poignée.')})
   }
   renderer.setAnimationLoop((time,frame)=>{
    if(!frame||ended||closing)return
    try{
     if(session.visibilityState==='hidden'){pause();return}
     if(session.visibilityState==='visible-blurred'){pause();clear();return}
-    const pose=frame.getViewerPose(space||base)
+    const pose=frame.getViewerPose(base)
     if(!pose||pose.emulatedPosition){
+     nav?.cancel()
      activity?.suspend()
      good=0;readyAt=Infinity;misses++
      if(badSince===null)badSince=time
@@ -73,12 +81,34 @@ export async function enter({renderer,scene,camera,bench,activity,session,done,i
     if(++good<5){clear();return}
     badSince=null
     if(!space){
-     space=anchor(base,activity?.station ?? point,pose,floor)
+     space=anchor(base,activity?.station ?? point,pose,floor,matrix)
      renderer.xr.setReferenceSpace(space)
      clear();return
     }
-    if(bench){bench.tick(time,frame,space,point);poll();if(!space){clear();return}}
-    if(activity?.tick(frame,space,performance.now()>=readyAt)){
+    if(time<blackUntil){clear();return}
+    head.copy(pose.transform.position).applyMatrix4(matrix)
+    const ready=performance.now()>=readyAt
+    const wasAiming=nav?.active
+    const action=nav?.tick(time,frame,space,head,ready&&!bench?.held&&!bench?.busy)
+    if(action){
+     relocate(matrix,head,action,floor)
+     space=offsetSpace(base,matrix)
+     renderer.xr.setReferenceSpace(space)
+     nav.cancel()
+     activity?.suspend()
+     // Ne jamais afficher une image avec les yeux dans l'ancien repère.
+     blackUntil=time+(action.to?100:70)
+     readyAt=performance.now()+165
+     clear();return
+    }
+    const moving=!!(wasAiming||nav?.active)
+    if(bench){
+     // La distance main/bloc détermine la prise, quel que soit le trajet.
+     bench.tick(time,frame,space,nav?2:point)
+     poll(!moving&&ready)
+     if(!space){clear();return}
+    }
+    if(activity?.tick(frame,space,ready&&!moving,head,moving)){
      reanchor();clear();return
     }
     renderer.render(scene,camera)
