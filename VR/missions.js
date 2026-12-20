@@ -57,8 +57,19 @@ function home(){
  ].map(([src,alt,body,tools],i)=>`<a class="feature" href="#mission-0${i+1}">
  <div class="photo"><img src="${src}?v=12" alt="${alt}"><small>Mission 0${i+1}</small></div>
  <div class="story"><h3>${titles[i+1]}</h3><p>${body}</p><div class="equipment"><span>${vr} Casque VR</span><span>${screen} ${tools}</span><b>${arrow}</b></div></div></a>`).join('')}
- </div><details class="other"><summary>Ateliers complémentaires sur écran <span>Livraison, mortier, implantation et contrôle qualité</span></summary>
- <div class="tiles">${[5,6,7,8].map(id=>`<a class="tile" href="#atelier-${code(id-4)}">${symbol(id)}<span class="unit">ATELIER ${code(id-4)}</span><h3>${titles[id]}</h3><span class="mode">${screen} ${modes[id]}</span>${arrow}</a>`).join('')}</div></details>
+ </div>
+ <section class="future" aria-labelledby="upcoming"><h2 id="upcoming">Les prochaines missions</h2>
+ <div class="upcoming">${[
+  [5,'Réceptionner les matériaux','Comparer les matériaux livrés au bon de commande et signaler les écarts.'],
+  [6,'Préparer le mortier','Calculer les quantités à partir de la fiche de dosage et choisir les outils de mesure.'],
+  [7,'Implanter un mur','Reporter les cotes du plan sur la dalle et vérifier l’équerrage.'],
+  [0,'Réaliser un premier rang','Répartir les blocs et les joints, puis contrôler le niveau et l’alignement au cordeau.'],
+  [8,'Contrôler la qualité du travail','Repérer un défaut, mesurer l’écart et expliquer le contrôle à effectuer.']
+ ].map(([pic,title,goal],i)=>`<article aria-disabled="true">
+ <div>${pic?symbol(pic,42):icon('M2 5h20v14H2zM2 12h20M12 5v7M7 12v7m10-7v7')}<small>Mission 0${i+3}</small></div>
+ <h3>${title}</h3><p>${goal}</p>
+ <span>${icon('M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3M12 14v3')} En construction</span></article>`).join('')}</div>
+ </section>
  </section>`
 }
 function companion(){
