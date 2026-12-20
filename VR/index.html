@@ -3,7 +3,25 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#071c3b"><title>Déclic Chantier VR · Digital Factory</title>
 <link rel="stylesheet" href="visite.css?v=7">
-<style>@media(max-width:600px){#xrLink{position:fixed;top:82px;right:5vw}}@media(max-height:500px) and (max-width:600px){#xrLink{top:60px}}@media(max-width:780px){#pcLink{position:fixed;top:82px;left:5vw}}@media(max-height:500px) and (max-width:780px){#pcLink{top:60px}}</style></head>
+<style>
+.missions{display:flex;align-items:center;gap:8px}
+.missions a{pointer-events:auto;background:var(--glass);border:1px solid #ffffff50;color:white;font:bold .9rem Mont,Arial;text-decoration:none;padding:13px 15px;border-radius:30px;white-space:nowrap}
+.missions a:hover,.missions a:focus-visible{outline:2px solid white;outline-offset:2px}
+#xrLink{background:var(--cyan);color:var(--ink)}
+#measureLink{display:flex;align-items:center;gap:8px}
+#measureLink svg{width:20px;height:18px;stroke:#ffc555}
+@media(max-width:910px){
+ .missions{position:fixed;top:calc(var(--top) + 64px);left:2vw;right:2vw;justify-content:center;gap:clamp(4px,1.7vw,8px)}
+ .missions a{font-size:clamp(.68rem,3.35vw,.9rem);padding:13px clamp(8px,2.65vw,15px)}
+ #notice{top:calc(var(--top) + 120px)}
+}
+@media(max-width:390px){#measureLink svg{display:none}}
+@media(max-height:500px) and (max-width:910px) and (orientation:landscape){
+ .missions{top:60px}
+ .missions a{padding:9px 13px;font-size:.81rem}
+ #notice{top:106px}
+}
+</style></head>
 <body>
 <main id="viewer" data-mode="pano">
 <canvas id="pano" aria-label="Panorama du chantier à 360 degrés"></canvas>
@@ -18,8 +36,11 @@
 </div>
 <header><div class="identity"><small>DIGITAL FACTORY</small><h1>Déclic Chantier VR</h1></div>
 <div class="tools">
-<a id="pcLink" href="pc.html?v=7" style="pointer-events:auto;background:#071c3be8;border:1px solid #ffffff50;color:white;font:bold .9rem Mont,Arial;text-decoration:none;padding:13px 15px;border-radius:30px">Poser un bloc</a>
-<a href="vr.html?v=7" style="pointer-events:auto;background:#a7efff;color:#071c3b;font:bold .9rem Mont,Arial;text-decoration:none;padding:14px 17px;border-radius:30px" id="xrLink">Casque VR</a>
+<div class="missions">
+ <a id="pcLink" href="pc.html?v=7">Poser un bloc</a>
+ <a id="measureLink" href="mesure.html?v=8"><svg aria-hidden="true" viewBox="0 0 24 20"><path d="M1 4h22v12H1ZM5 4v5m4-5v3m3-3v5m3-5v3m4-3v5"/></svg>Mesurer</a>
+ <a id="xrLink" href="vr.html?v=8">Casque VR</a>
+</div>
 <button id="sound" aria-label="Activer l’ambiance sonore" title="Ambiance sonore" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path class="off" d="m16 10 5 5m0-5-5 5"/><path class="on" d="M16 9q3 3 0 6M19 5q6 7 0 14"/></svg></button>
 <button id="help" aria-label="Aide" title="Commandes"><svg viewBox="0 0 24 24"><path d="M8 8a4.1 4.1 0 1 1 6 3.5q-2 1-2 3M12 18v.5"/></svg></button>
 </div>
@@ -39,7 +60,8 @@
 <p><b>Panorama à 360°</b>Fais glisser la vue pour regarder autour de toi. Pince avec deux doigts pour zoomer. Choisis le jardin, le seuil ou la rue.</p>
 <p><b>Visite libre</b>Utilise le disque pour marcher et glisse sur la scène pour tourner. Sur ordinateur, les flèches ou ZQSD permettent de marcher. Depuis la rue, avance face au portail pour entrer sur le chantier. La vue d’ensemble tourne autour de la maison.</p>
 <p><b>Vues HD</b>Choisis « Avant / après » et déplace le curseur pour comparer les deux versions de la baie. Pour voir plus de détails, tourne ton téléphone à l’horizontale.</p>
-<p class="fine">Maquette pédagogique à valider avec Construform. Les outils sont encore statiques.</p>
+<p><b>Mesurer en binôme</b>Un stagiaire contrôle les ouvertures avec le mètre sur écran ou dans le casque. L’autre compare les relevés au plan A3. Échangez les rôles entre le jardin et la rue.</p>
+<p class="fine">Maquette pédagogique à valider avec Construform.</p>
 </dialog>
 </main><script type="module" src="visite.js?v=7"></script>
 </body></html>

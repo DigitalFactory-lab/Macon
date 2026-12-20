@@ -1,0 +1,235 @@
+import * as T from './three.js'
+import { formatCM } from './releves.js'
+
+const ink = '#071c3b'
+const cyan = '#8bedff'
+const amber = '#ffc24a'
+const basic = color => new T.MeshBasicMaterial({ color })
+const unit = new T.BoxGeometry()
+function part(parent, geometry, material, x=0, y=0, z=0) {
+  const mesh = new T.Mesh(geometry, material)
+  mesh.position.set(x,y,z)
+  parent.add(mesh)
+  return mesh
+}
+function box(parent, material, x,y,z, w,h,d) {
+  const mesh = part(parent, unit, material, x,y,z)
+  mesh.scale.set(w,h,d)
+  return mesh
+}
+function canvasMap(width, height) {
+  const canvas = document.createElement('canvas')
+  canvas.width = width
+  canvas.height = height
+  const texture = new T.CanvasTexture(canvas)
+  texture.colorSpace = T.SRGBColorSpace
+  texture.anisotropy = 2
+  return { texture, ctx:canvas.getContext('2d') }
+}
+function label(ctx, string, x, y, size, color, align='center') {
+  ctx.textAlign = align
+  ctx.textBaseline = 'middle'
+  ctx.font = 'bold ' + size + 'px Arial, sans-serif'
+  ctx.fillStyle = color
+  ctx.fillText(string, x, y)
+}
+
+function graduations(reverse) {
+  const {texture, ctx} = canvasMap(4000, 64)
+  ctx.fillStyle = '#ffcb35'
+  ctx.fillRect(0,0,4000,64)
+  for (let cm=0; cm<=500; cm++) {
+    const x = cm * 8
+    const major = cm % 10 === 0
+    const long = cm % 5 === 0
+    ctx.fillStyle = '#211c18'
+    ctx.fillRect(x,0,major ? 3 : 1.7,major ? 26 : long ? 18 : 10)
+    ctx.fillRect(x,55,1.7,9)
+    if (!major) continue
+    ctx.save()
+    ctx.translate(x,40)
+    if (reverse) ctx.scale(-1,1)
+    label(ctx,String(cm),0,0,22,cm%100 === 0 ? '#ae251c' : '#251b04')
+    ctx.restore()
+  }
+  return texture
+}
+
+function tape(parent) {
+  const hook = new T.Group(), body = new T.Group()
+  parent.add(hook, body)
+  const steel = new T.MeshLambertMaterial({color:0xc9d2d6})
+  const rubber = new T.MeshLambertMaterial({color:0x202935})
+  const yellow = new T.MeshLambertMaterial({color:0xffaf14})
+  box(hook,steel,0,0,0,.026,.097,.022)
+  box(hook,steel,0,0,-.021,.009,.098,.045)
+  box(hook,rubber,0,0,.014,.013,.043,.005)
+  const shape = new T.Shape()
+  shape.moveTo(-.067,-.062)
+  shape.lineTo(.055,-.062)
+  shape.quadraticCurveTo(.075,-.061,.075,-.033)
+  shape.lineTo(.075,.029)
+  shape.bezierCurveTo(.075,.111,-.053,.111,-.053,.037)
+  shape.lineTo(-.053,-.017)
+  shape.lineTo(-.067,-.021)
+  shape.closePath()
+  const shell = new T.ExtrudeGeometry(shape, {depth:.048, bevelSize:.006, bevelThickness:.006, bevelSegments:2, curveSegments:12})
+  part(body,shell,rubber,0,0,-.024)
+  const face = part(body,shell,yellow,0,.003,.012)
+  face.scale.set(.90,.86,.92)
+  part(body,new T.CircleGeometry(.039,32),rubber,.01,.017,.041)
+  part(body,new T.RingGeometry(.029,.031,32),steel,.01,.017,.042)
+  box(body,yellow,.01,.017,.043,.032,.009,.003)
+  box(body,rubber,-.05,.045,.009,.025,.023,.064).rotation.z = -.45
+  box(body,steel,.052,-.066,0,.014,.025,.039)
+  const scales = [graduations(false), graduations(true)]
+  const ribbon = part(parent,new T.PlaneGeometry(1,.073),new T.MeshBasicMaterial({map:scales[0],side:T.DoubleSide}))
+  return function draw(a, b) {
+    hook.visible = !!a
+    const length = a && b ? Math.hypot(b.x-a.x,b.y-a.y) : 0
+    ribbon.visible = body.visible = length > .022
+    if (a) hook.position.set(a.x,a.y,.045)
+    if (!ribbon.visible) return
+    const reverse = b.x < a.x
+    const angle = Math.atan2(b.y-a.y,b.x-a.x) - (reverse ? Math.PI : 0)
+    const map = scales[Number(reverse)]
+    map.repeat.x = (reverse ? -1 : 1) * length / 5
+    map.offset.x = reverse ? length / 5 : 0
+    ribbon.material.map = map
+    ribbon.position.set((a.x+b.x)/2,(a.y+b.y)/2,.038)
+    ribbon.scale.x = length
+    ribbon.rotation.z = hook.rotation.z = angle
+    body.position.set(b.x, b.y, .061)
+    body.rotation.set(0,0,angle)
+    body.translateX(reverse ? -.064 : .064)
+    body.scale.x = reverse ? -1 : 1
+  }
+}
+
+function referencePole(group) {
+  const metal = new T.MeshLambertMaterial({color:0x76808a})
+  const red = basic(0xc03c27)
+  const white = basic(0xfaf5e9)
+  box(group,metal,.05,.01,.06,.18,.02,.22)
+  box(group,metal,0,.67,-.029,.074,1.34,.039)
+  for (let i=0; i<13; i++) box(group,i%2 ? red : white,0,i*.1+.05,-.005,.064,.1,.009)
+  const {texture,ctx} = canvasMap(384,88)
+  ctx.fillStyle=ink
+  ctx.fillRect(0,0,384,88)
+  label(ctx,'ANGLE DE DALLE',192,46,38,'white')
+  part(group,new T.PlaneGeometry(.58,.133),new T.MeshBasicMaterial({map:texture}),0,1.395,.018)
+}
+
+function targets(group, marks) {
+  const dark = basic(ink)
+  const white = basic(0xffffff)
+  const idle = basic(cyan)
+  const hot = basic(amber)
+  const outer = new T.CircleGeometry(.066,40)
+  const rim = new T.RingGeometry(.043,.058,40)
+  const center = new T.CircleGeometry(.013,24)
+  const dots = marks.map(p => {
+    const point = new T.Group()
+    group.add(point)
+    point.position.set(p.x,p.y,.009)
+    part(point,outer,dark)
+    const ring = part(point,rim,idle,0,0,.002)
+    part(point,center,white,0,0,.003)
+    return { point, ring, p }
+  })
+  const free = part(group,new T.RingGeometry(.018,.029,24),idle)
+  return function update({hook, end, hover}) {
+    for (const {point,ring,p} of dots) {
+      const current = hover === p
+      const chosen = hook === p || end === p
+      ring.material = chosen || current ? hot : idle
+      point.scale.setScalar(current ? 1.24 : 1)
+    }
+    free.visible = !!hover && !hover.edge && !hover.gap
+    if (free.visible) free.position.set(hover.x,hover.y,.03)
+  }
+}
+
+export function equipment(scene, site) {
+  const group = new T.Group()
+  group.position.set(site.origin,0,site.planeZ)
+  group.rotation.y = site.direction === 1 ? 0 : Math.PI
+  scene.add(group)
+  group.updateMatrixWorld(true)
+  referencePole(group)
+  const updateMarks = targets(group,site.marks)
+  const drawTape = tape(group)
+  return {
+    group,
+    draw(state) {
+      updateMarks(state)
+      drawTape(state.hook, state.end || state.hover)
+    }
+  }
+}
+
+// Le cadran est fixé à la façade. Il sert également de commande pour les
+// manettes qui ne transmettent que l'événement de sélection WebXR.
+export const board = { y:1.885, z:.09, width:2.06, height:.858, buttonLine:410/500 }
+export function display(group, site) {
+  const {texture,ctx} = canvasMap(1200,500)
+  texture.generateMipmaps = false
+  texture.minFilter = T.LinearFilter
+  texture.anisotropy = 1
+  const panel = part(group,new T.PlaneGeometry(board.width,board.height),
+    new T.MeshBasicMaterial({map:texture,transparent:true}),site.center,board.y,board.z)
+  let previous = '', nextPaint = 0
+  function draw(state, control) {
+    const {instruction,length,recorded} = state
+    const key = [instruction,length,recorded.bas,recorded.haut,recorded.angle,control].join('/')
+    if (key === previous) return
+    // Le ruban suit la manette à chaque image. Limiter les envois de texture
+    // pendant le déroulement libre, sans retarder les mesures confirmées.
+    const now = performance.now()
+    if (state.hook && !state.end && state.hover && !state.hover.edge && now < nextPaint) return
+    nextPaint = now + 60
+    previous = key
+    ctx.clearRect(0,0,1200,500)
+    ctx.fillStyle = ink
+    ctx.beginPath()
+    if (ctx.roundRect) ctx.roundRect(0,0,1200,500,30)
+    else ctx.rect(0,0,1200,500)
+    ctx.fill()
+    label(ctx,site.name.toUpperCase()+'    /    '+site.room.toUpperCase(),600,43,33,cyan)
+    label(ctx,length === null ? 'Mètre ruban' : formatCM(length),600,135,90,amber)
+    const text = !state.hook && instruction === 'Choisis le premier point'
+      ? 'Vise un repère et appuie sur la gâchette' : instruction
+    label(ctx,text,600,219,43,'white')
+    ctx.fillStyle='#284463'
+    ctx.fillRect(45,268,1110,2)
+    for (const [i,k] of ['bas','haut','angle'].entries()) {
+      label(ctx,['BAS','HAUT','DEPUIS L’ANGLE'][i],200+400*i,309,29,cyan)
+      label(ctx,formatCM(recorded[k]),200+400*i,365,48,'white')
+    }
+    for (const [i,action] of ['clear','switch'].entries()) {
+      ctx.fillStyle = control===action ? amber : '#163659'
+      ctx.fillRect(2+600*i,board.buttonLine*500,596,90)
+      label(ctx,i ? 'B / Y    Autre façade' : 'A / X    Rembobiner',300+600*i,455,37,control===action ? ink : 'white')
+    }
+    texture.needsUpdate = true
+  }
+  return {panel,draw}
+}
+
+export function pointer(group, color) {
+  const laser = basic(color)
+  const ray = part(group,new T.CylinderGeometry(.0025,.0016,1,6),laser)
+  const spot = part(group,new T.SphereGeometry(.012,10,8),laser)
+  const up = new T.Vector3(0,1,0)
+  const delta = new T.Vector3()
+  ray.visible = spot.visible = false
+  return (origin, hit) => {
+    ray.visible = spot.visible = !!hit
+    if (!hit) return
+    delta.subVectors(hit,origin)
+    ray.scale.y = delta.length()
+    ray.position.lerpVectors(origin,hit,.5)
+    ray.quaternion.setFromUnitVectors(up,delta.normalize())
+    spot.position.copy(hit)
+  }
+}

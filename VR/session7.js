@@ -1,6 +1,6 @@
-import {anchor,controls} from './tracking7.js'
-import {stops} from './stations.js?v=7'
-export async function enter({renderer,scene,camera,bench,session,done}){
+import {anchor,controls} from './tracking7.js?v=8'
+import {stops} from './stations.js?v=8'
+export async function enter({renderer,scene,camera,bench,activity,session,done}){
  let ended=false,closing=false,reason='',space=null,point=bench?2:0
  let good=0,badSince=null,shown=false,readyAt=Infinity,started=performance.now()
  let resets=0,misses=0
@@ -18,6 +18,7 @@ export async function enter({renderer,scene,camera,bench,session,done}){
   renderer.setAnimationLoop(null)
   renderer.xr.setReferenceSpace(null)
   bench?.reset()
+  activity?.finish()
   const seconds=((performance.now()-started)/1000).toFixed(1)
   done((reason||('Session terminée par le casque ou le navigateur '+(shown?'après affichage':'avant affichage')+'.'))+' Durée '+seconds+' s · Recentrages '+resets+' · Images sans suivi '+misses+'.')
  },{once:true})
@@ -29,6 +30,7 @@ export async function enter({renderer,scene,camera,bench,session,done}){
   await renderer.xr.setSession(session)
   if(ended)return
   const base=renderer.xr.getReferenceSpace()
+  activity?.connect(session)
   // En poste de travail, B/Y fait le tour des points fixes, sans travelling.
   const poll=bench?controls(session,bench,()=>{
    if(!space||performance.now()<readyAt)return
@@ -36,6 +38,7 @@ export async function enter({renderer,scene,camera,bench,session,done}){
    reanchor()
   }):null
   function pause(){
+   activity?.suspend()
    good=0;badSince=null;readyAt=Infinity
   }
   function reanchor(){
@@ -45,7 +48,7 @@ export async function enter({renderer,scene,camera,bench,session,done}){
   }
   base.addEventListener('reset',()=>{resets++;reanchor()})
   session.addEventListener('visibilitychange',pause)
-  if(!bench){
+  if(!bench&&!activity){
    session.addEventListener('select',e=>{
     if(performance.now()<readyAt||!space)return
     point=(point+stops.length+(e.inputSource.handedness==='left'?-1:1))%stops.length
@@ -60,6 +63,7 @@ export async function enter({renderer,scene,camera,bench,session,done}){
     if(session.visibilityState==='visible-blurred'){pause();clear();return}
     const pose=frame.getViewerPose(space||base)
     if(!pose||pose.emulatedPosition){
+     activity?.suspend()
      good=0;readyAt=Infinity;misses++
      if(badSince===null)badSince=time
      clear()
@@ -69,11 +73,14 @@ export async function enter({renderer,scene,camera,bench,session,done}){
     if(++good<5){clear();return}
     badSince=null
     if(!space){
-     space=anchor(base,point,pose,floor)
+     space=anchor(base,activity?.station ?? point,pose,floor)
      renderer.xr.setReferenceSpace(space)
      clear();return
     }
     if(bench){bench.tick(time,frame,space,point);poll();if(!space){clear();return}}
+    if(activity?.tick(frame,space,performance.now()>=readyAt)){
+     reanchor();clear();return
+    }
     renderer.render(scene,camera)
     shown=true
     if(readyAt===Infinity)readyAt=performance.now()+1200

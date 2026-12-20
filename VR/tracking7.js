@@ -1,5 +1,5 @@
 import * as T from './three.js'
-import {positionRig} from './stations.js?v=7'
+import {positionRig} from './stations.js?v=8'
 // The renderer and both controller poses use the same fixed XR reference space.
 export function anchor(base,point,pose,floor){
  const rig=new T.Group()

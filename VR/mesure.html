@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#071c3b">
+  <title>Contrôle des baies · Déclic Chantier VR</title>
+  <link rel="preload" href="fonts/bebas.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="mesure.css?v=8">
+</head>
+<body>
+  <canvas id="scene" aria-label="Mètre virtuel, viser les repères sur la façade"></canvas>
+  <div id="effects"></div>
+  <header>
+    <div class="identity">
+      <a class="circle" href="./?v=8" title="Retour au chantier" aria-label="Retour au chantier">
+        <svg viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg>
+      </a>
+      <div>
+        <small>Déclic chantier VR</small>
+        <h1>Contrôle des baies</h1>
+      </div>
+    </div>
+    <nav aria-label="Façade à contrôler">
+      <button id="jardin" aria-pressed="true" disabled>Jardin</button>
+      <button id="rue" aria-pressed="false" disabled>Rue</button>
+    </nav>
+    <div class="links">
+      <a class="plan" href="Declic-Chantier-VR-RDC.pdf" target="_blank" rel="noopener" aria-label="Plan coté au format PDF">
+        <svg viewBox="0 0 24 24"><path d="M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2zm6-2v16m6-14v16"/></svg><span>Plan A3</span>
+      </a>
+      <button id="help" class="circle" aria-label="Consignes de la mission" title="Consignes de la mission">
+        <svg viewBox="0 0 24 24"><path d="M7.5 8a4.5 4.5 0 1 1 7 3.7C12.8 12.8 12 13 12 15m0 4h.01"/></svg>
+      </button>
+      <button id="vr" class="primary" aria-label="Casque VR" disabled>
+        <svg viewBox="0 0 24 24"><path d="M3 6h18l1 10a2 2 0 0 1-2 2h-4l-3-3h-2l-3 3H4a2 2 0 0 1-2-2Z"/><circle cx="7" cy="11.5" r="1"/><circle cx="17" cy="11.5" r="1"/></svg>
+        <span>Casque VR</span>
+      </button>
+    </div>
+  </header>
+  <div id="loading" role="status">Préparation du chantier…</div>
+  <section id="meter" aria-label="Relevés du binôme" hidden>
+    <div id="readout">
+      <div class="dial">
+        <small id="where">Jardin · Séjour</small>
+        <output id="value" aria-live="off">— cm</output>
+      </div>
+      <div class="work">
+        <strong id="step" role="status">Choisis le premier point</strong>
+        <span id="hint">Vise les deux bords de l’ouverture, à la même hauteur.</span>
+      </div>
+      <button id="clear" class="circle" title="Rembobiner le mètre" aria-label="Rembobiner le mètre">
+        <svg viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 2.4 8.3M3 4v6h6"/></svg>
+      </button>
+    </div>
+    <dl id="record">
+      <div><dt>Largeur en bas</dt><dd id="bas">—</dd></div>
+      <div><dt>Largeur en haut</dt><dd id="haut">—</dd></div>
+      <div><dt>Depuis l’angle</dt><dd id="angle">—</dd></div>
+    </dl>
+  </section>
+  <dialog id="guide" aria-labelledby="guide-title">
+    <form method="dialog"><button class="circle close" aria-label="Fermer">×</button></form>
+    <small>Mission 01 · En binôme</small>
+    <h2 id="guide-title">Contrôle avant reprise</h2>
+    <p id="device" hidden>Pour entrer en immersion, ouvre cette page dans le navigateur du casque et choisis « Entrer en VR ».</p>
+    <p><b>Avec le plan</b> Repère la façade et l’angle de dalle le plus proche de la baie. Guide ton collègue sans lui donner les cotes. Note ses mesures en centimètres.</p>
+    <p><b>Sur le chantier</b> Vise un repère puis valide avec la gâchette. Recommence sur le bord opposé, à la même hauteur. Sur écran, touche ou clique sur les repères.</p>
+    <ul>
+      <li>Mesure la largeur en bas puis en haut.</li>
+      <li>Mesure de l’angle de dalle jusqu’au bord le plus proche.</li>
+      <li>Annonce chaque valeur et précise tes points de départ et d’arrivée.</li>
+    </ul>
+    <p><b>À deux</b> Comparez les trois relevés au plan. Que signaleriez-vous au chef d’équipe ? Échangez les rôles pour l’autre façade.</p>
+    <p class="controls"><b>A ou X</b> rembobine le ruban. <b>B ou Y</b> change de façade. Tu peux aussi viser les boutons du cadran. Reste sur place et quitte la VR en cas de gêne.</p>
+    <div class="actions">
+      <a class="primary" href="Declic-Chantier-VR-RDC.pdf" target="_blank" rel="noopener">Ouvrir le plan A3</a>
+      <button id="reset">Effacer les relevés</button>
+    </div>
+  </dialog>
+  <script type="module" src="mesure.js?v=8"></script>
+</body>
+</html>

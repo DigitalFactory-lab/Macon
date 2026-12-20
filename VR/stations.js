@@ -9,8 +9,8 @@ export const stops=[
  [7.8,-14.36,-.09,7.3,1]
 ]
 const dir=new T.Vector3(),offset=new T.Vector3(),q=new T.Quaternion()
-export function positionRig(rig,i,pose,floor){
- const [x,y,h,tx,ty]=stops[i]
+export function positionRig(rig,station,pose,floor){
+ const [x,y,h,tx,ty]=Array.isArray(station) ? station : stops[station]
  dir.set(0,0,-1).applyQuaternion(q.copy(pose.orientation))
  const angle=Math.atan2(x-tx,ty-y)-Math.atan2(-dir.x,-dir.z)
  rig.rotation.y=angle
