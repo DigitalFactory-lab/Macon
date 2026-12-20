@@ -1,8 +1,8 @@
 import * as T from './three.js'
 import { formatCM } from './releves.js'
 
-const ink = '#071c3b'
-const cyan = '#8bedff'
+const ink = '#2f3a48'
+const lavender = '#e1d6f7'
 const amber = '#ffc24a'
 const basic = color => new T.MeshBasicMaterial({ color })
 const unit = new T.BoxGeometry()
@@ -29,9 +29,9 @@ function canvasMap(width, height) {
 function label(ctx, string, x, y, size, color, align='center') {
   ctx.textAlign = align
   ctx.textBaseline = 'middle'
-  ctx.font = 'bold ' + size + 'px Arial, sans-serif'
+  ctx.font = 'bold ' + size + 'px Poppins, sans-serif'
   ctx.fillStyle = color
-  ctx.fillText(string, x, y)
+  ctx.fillText(string, x, y, ctx.canvas.width === 1200 && y===455 ? 565 : ctx.canvas.width-20)
 }
 
 function graduations(reverse) {
@@ -123,7 +123,7 @@ function referencePole(group) {
 function targets(group, marks) {
   const dark = basic(ink)
   const white = basic(0xffffff)
-  const idle = basic(cyan)
+  const idle = basic(lavender)
   const hot = basic(amber)
   const outer = new T.CircleGeometry(.066,40)
   const rim = new T.RingGeometry(.043,.058,40)
@@ -195,19 +195,23 @@ export function display(group, site) {
     if (ctx.roundRect) ctx.roundRect(0,0,1200,500,30)
     else ctx.rect(0,0,1200,500)
     ctx.fill()
-    label(ctx,site.name.toUpperCase()+'    /    '+site.room.toUpperCase(),600,43,33,cyan)
+    label(ctx,site.name.toUpperCase()+'    /    '+site.room.toUpperCase(),600,43,33,lavender)
     label(ctx,length === null ? 'Mètre ruban' : formatCM(length),600,135,90,amber)
-    const text = !state.hook && instruction === 'Choisis le premier point'
+    let text = !state.hook && instruction === 'Choisis le premier point'
       ? 'Vise un repère et appuie sur la gâchette' : instruction
+    if (state.complete && state.last) text = site.id==='jardin'?'La largeur suffit-elle à situer la baie ?':'Que révèle l’écart entre haut et bas ?'
+    else if (state.last && recorded.bas!=null && recorded.haut!=null) text='Du repère de dalle au bord le plus proche'
+    else if (state.last && recorded.bas==null) text='Annonce la cote, puis contrôle le bas'
+    else if (state.last && recorded.haut==null) text='Annonce la cote, puis contrôle le haut'
     label(ctx,text,600,219,43,'white')
-    ctx.fillStyle='#284463'
+    ctx.fillStyle='#474e62'
     ctx.fillRect(45,268,1110,2)
     for (const [i,k] of ['bas','haut','angle'].entries()) {
-      label(ctx,['BAS','HAUT','DEPUIS L’ANGLE'][i],200+400*i,309,29,cyan)
+      label(ctx,['BAS','HAUT','DEPUIS L’ANGLE'][i],200+400*i,309,29,lavender)
       label(ctx,formatCM(recorded[k]),200+400*i,365,48,'white')
     }
     for (const [i,action] of ['clear','switch'].entries()) {
-      ctx.fillStyle = control===action ? amber : '#163659'
+      ctx.fillStyle = control===action ? amber : '#5b60a8'
       ctx.fillRect(2+600*i,board.buttonLine*500,596,90)
       label(ctx,i ? 'B / Y    Autre façade' : 'A / X    Rembobiner',300+600*i,455,37,control===action ? ink : 'white')
     }

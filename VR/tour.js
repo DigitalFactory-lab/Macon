@@ -1,6 +1,7 @@
 import * as T from './three.js'
 import {free} from './obstacles.js?v=7'
-import {buildScene} from './model.js?v=7'
+import {buildScene} from './model.js?v=8'
+import {daylight} from './lumiere.js?v=9'
 const $=q=>document.querySelector(q),canvas=$('#live'),pad=$('#pad'),stick=$('#stick')
 export async function tour(){
 const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:false}),scene=new T.Scene(),cam=new T.PerspectiveCamera(67,1,.04,110)
@@ -13,8 +14,7 @@ function resize(){
 window.addEventListener('resize',resize)
 scene.background=new T.Color(0xabdaef);scene.fog=new T.FogExp2(0xcde1ed,.0135)
 const sun=new T.DirectionalLight(0xffebce,3.25);sun.position.set(17,16.3,-10);sun.target.position.set(5,0,-5);scene.add(sun,sun.target,new T.HemisphereLight(0xe4f3ff,0xd3bea6,1.77))
-renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFShadowMap;sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-14,right:14,top:14,bottom:-14,near:.5,far:48});sun.shadow.camera.updateProjectionMatrix();sun.shadow.normalBias=.009;sun.shadow.bias=-.00015
-await buildScene(scene,renderer)
+await buildScene(scene,renderer,{bake:daylight('eclairage-visite')})
 function reset(){keys={};vx=vy=0;stick.style.transform='none';id=look=null}
 function goto(i){
  current=i;[x,y,yaw,pitch]=[[10.75,13.14,-2.42,-.19],[9.65,1.3,-.415,-.12],[4.6,-2.05,0,-.12],[14,-16,-.397,-.714],[7.8,-14.36,-.033,-.074]][i]
@@ -44,7 +44,7 @@ function frame(now){
  cam.position.set(x,1.535+curb+.115*ramp(Math.min(x,11-x,y,9-y),-.25,.25),-y)
  }
  if(!changed)return
- cam.rotation.set(pitch,-yaw,0,'YXZ');renderer.render(scene,cam);renderer.shadowMap.autoUpdate=false;changed=false
+ cam.rotation.set(pitch,-yaw,0,'YXZ');renderer.render(scene,cam);changed=false
 }
 goto(0);requestAnimationFrame(frame)
 return {goto,reset,heading:()=>yaw}

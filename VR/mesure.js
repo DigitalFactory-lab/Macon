@@ -1,10 +1,10 @@
 import * as T from './three.js'
 import { buildScene } from './model.js?v=8'
-import { daylight } from './lumiere.js'
+import { daylight } from './lumiere.js?v=9'
 import { enter } from './session7.js?v=8'
 import { surveys, makeMeter, formatCM } from './releves.js'
-import { equipment, display, pointer } from './ruban.js'
-import { cast, immersiveMeter } from './vr-mesure.js'
+import { equipment, display, pointer } from './ruban.js?v=9'
+import { cast, immersiveMeter } from './vr-mesure.js?v=9'
 
 const el = id => document.getElementById(id)
 const canvas = el('scene'), guide = el('guide'), start = el('vr')
@@ -31,26 +31,32 @@ function createStation(site) {
   const group = view.group
   const screen = display(group,site)
   screen.panel.visible = false
-  const pointers = [pointer(group,0x86eeff), pointer(group,0xffcb65)]
+  const pointers = [pointer(group,0xdcd3ee), pointer(group,0xffcb65)]
   const inverse = group.matrixWorld.clone().invert()
   return {site, view, group, screen, pointers, inverse, meter:makeMeter()}
 }
 
 function hintFor(state) {
-  if (state.complete && state.end) return 'Signalez les écarts puis échangez les rôles sur l’autre façade.'
+  if (state.complete && state.last) return current.site.id==='jardin'
+    ? 'Les largeurs suffisent-elles pour situer la baie ? Discutez du retrait.'
+    : 'Comparez le haut et le bas. Quel contrôle faut-il demander ?'
   if (state.hook && !state.end) return 'Déroule le ruban et valide le point d’arrivée.'
-  if (state.end && !state.last) return 'Pour un relevé, relie deux repères de même hauteur.'
+  if (state.end && !state.last) {
+    if (Math.abs(state.hook.y-state.end.y)>.005) return 'Une diagonale allonge le trajet. Relie deux points à la même hauteur.'
+    if ([state.hook,state.end].some(p=>p.edge==='angle')) return 'Le retrait se prend entre la mire et le bord le plus proche.'
+    return 'Pour enregistrer une largeur, vise les deux repères en face à face.'
+  }
   const {bas, haut, angle} = state.recorded
   if (bas == null || haut == null) {
     if (bas == null && haut == null) return 'Relie les deux bords de l’ouverture, à la même hauteur.'
     return bas == null ? 'Reprends la largeur sur les deux repères du bas.' : 'Reprends la largeur sur les deux repères du haut.'
   }
-  if (angle == null) return 'Pars de la mire rouge et blanche jusqu’au bord le plus proche.'
+  if (angle == null) return 'Pour situer la baie, relie la mire rouge et blanche au bord le plus proche.'
   return 'Comparez les trois relevés au plan en centimètres.'
 }
 
 function refreshPanel(state) {
-  const key = [state.instruction, state.length, state.last, ...Object.values(state.recorded)].join('/')
+  const key = [state.instruction, state.length, state.last, state.hook?.edge, state.end?.edge, ...Object.values(state.recorded)].join('/')
   if (cachedLabel === key) return
   cachedLabel = key
   el('value').textContent = state.length === null ? '— cm' : formatCM(state.length)
@@ -225,7 +231,7 @@ async function init() {
   renderer.xr.enabled = true
   renderer.xr.setFramebufferScaleFactor(.72)
   lights()
-  await buildScene(scene,renderer,{asset:'releve',version:8,bake:daylight()})
+  await Promise.all([buildScene(scene,renderer,{asset:'releve',version:8,bake:daylight()}),document.fonts.load('700 36px Poppins').catch(()=>{})])
   if (supported) {
     start.querySelector('span').textContent = 'Entrer en VR'
     start.setAttribute('aria-label','Entrer en VR')

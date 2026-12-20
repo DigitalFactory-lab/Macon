@@ -1,33 +1,20 @@
 <!doctype html>
 <html lang="fr"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Casque VR · Déclic Chantier</title>
-<link rel="stylesheet" href="visite.css?v=7">
-<style>
-body{overflow:auto;background:linear-gradient(95deg,#031631fa 5%,#031631df 40%,#03163140),url(baie.webp?v=7) center/cover fixed;min-height:100svh;height:auto;display:grid;align-items:center}
-article{width:min(590px,90vw);margin:30px auto;line-height:1.55;text-shadow:0 1px 5px #031631}
-h1{font-size:clamp(3rem,6vw,5.4rem);margin:20px 0}
-b,a{color:var(--cyan)}section b{display:inline;margin:0}a{display:inline-block;padding:12px 0}
-section{background:#031631db;padding:16px 21px;border-radius:16px;border:1px solid #fff3}
-button{color:var(--ink);background:var(--cyan);font-size:1.05rem;padding:16px 26px;margin:18px 0 8px}
-button:disabled{opacity:.7}
-#status{max-width:46ch}
-.task{display:flex;justify-content:space-between;align-items:center;padding:12px 17px;border:1px solid #a7efff66;border-radius:14px;background:#071c3be8;margin-top:12px;font:bold .93rem Mont,Arial;text-decoration:none;gap:8px}
-.task:hover{border-color:var(--cyan)}
-.task span{color:white;font:normal .94rem Arial}
-</style></head>
-<body><article>
-<small>DIGITAL FACTORY &nbsp; / &nbsp; DÉCLIC CHANTIER VR</small>
-<a href="mesure.html?v=8" class="task"><span>Mission en binôme</span> Mesurer une baie →</a>
-<h1>Pose libre du bloc</h1>
-<section>Reste sur place. Vérifie que le muret reste fixe quand tu tournes la tête. Quitte la VR en cas de gêne.<br><br>
-<b>Saisir</b> · Approche une main. Quand le bloc devient bleu, maintiens la gâchette ou la poignée.<br>
-<b>Poser</b> · Lève le bloc, oriente-le avec le poignet et relâche à l’endroit choisi. Un bloc mal appuyé peut basculer.<br><br>
-<b>A ou X</b> · Remettre le bloc sur la palette.<br>
-<b>B ou Y</b> · Une fois le bloc posé, passer du muret au portail, puis à la rue et revenir au muret.</section>
-
-<div>Si le suivi s’interrompt, la vue s’assombrit. Pour quitter, utilise le menu du casque.</div><button id="start" disabled>Entrer en VR</button>
-<p id="status" role="status" style="overflow-wrap:anywhere">Vérification de WebXR…</p>
-<a href="pc.html?v=7">Essayer sur PC</a> &nbsp; · &nbsp; <a href="visite-simple.html?v=7">Visite VR sans manipulation</a> &nbsp; · &nbsp; <a href="./?v=8">Visite sur écran</a>
-</article><script type="module" src="manipulation7.js"></script></body></html>
-
+<title>Manipuler un bloc · Déclic Chantier VR</title>
+<link rel="stylesheet" href="df.css?v=9"><link rel="stylesheet" href="missions.css?v=9">
+<style>.mast .wrap{flex-wrap:nowrap}.mast small{text-align:right}.box p{margin:8px 0}.box b{color:var(--blue)}#status{overflow-wrap:anywhere}.page header{margin-top:24px}.panel img{width:100%;height:164px;border-radius:11px;object-fit:cover;margin-bottom:16px}.actions a{font-size:.86rem}</style>
+</head><body>
+<header class="mast"><div class="wrap"><a class="brand" href="./?v=9"><img src="df-logo.png" alt="Digital Factory by Forem"></a><small>Déclic Chantier VR</small></div></header>
+<main class="wrap"><div class="page"><a class="back" href="./?v=9#missions">‹ &nbsp; Toutes les missions</a>
+<header><small>Casque VR &nbsp; / &nbsp; Commandes</small><h1>Manipuler un <span>bloc</span></h1></header>
+<div class="pair"><section class="box"><p>Reste sur place. Vérifie que le muret reste fixe quand tu tournes la tête. Quitte la VR en cas de gêne.</p><p>
+<b>Saisir</b> · Approche une main. Quand le bloc devient bleu, maintiens la gâchette ou la poignée.</p><p>
+<b>Poser</b> · Lève le bloc, oriente-le avec le poignet et relâche à l’endroit choisi. Un bloc mal appuyé peut basculer.</p><p>
+<b>A ou X</b> · Remettre le bloc sur la palette.</p><p>
+<b>B ou Y</b> · Une fois le bloc posé, passer du muret au portail, puis à la rue et revenir au muret.</p><p>Si le suivi s’interrompt, la vue s’assombrit. Quitte la VR en cas de gêne.</p></section>
+<section class="panel"><img src="joints.webp" alt="Chantier de maçonnerie">
+<button class="button" id="start" disabled>Entrer en VR</button>
+<p id="status" role="status">Vérification du casque…</p>
+<div class="actions"><a href="pc.html?v=9">Essayer sur écran</a><a href="mesure.html?v=9">Mesurer une baie</a></div></section>
+</div></div></main><script type="module" src="manipulation7.js?v=9"></script></body></html>

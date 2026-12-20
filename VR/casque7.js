@@ -1,5 +1,6 @@
 import * as T from './three.js'
-import {buildScene} from './model.js?v=7'
+import {buildScene} from './model.js?v=8'
+import {daylight} from './lumiere.js?v=9'
 const start=document.querySelector('#start'),status=document.querySelector('#status')
 const scene=new T.Scene(),rig=new T.Group(),camera=new T.PerspectiveCamera(70,1,.045,110)
 let renderer,active
@@ -17,18 +18,14 @@ async function init(){
  const sun=new T.DirectionalLight(0xffebce,3.25)
  sun.position.set(17,16.3,-10);sun.target.position.set(5,0,-5)
  scene.add(sun,sun.target,new T.HemisphereLight(0xe4f3ff,0xd3bea6,1.77))
- renderer.shadowMap.enabled=false;renderer.shadowMap.type=T.PCFShadowMap
- sun.castShadow=true;sun.shadow.mapSize.set(1024,1024)
- Object.assign(sun.shadow.camera,{left:-14,right:14,top:14,bottom:-14,near:.5,far:48})
- sun.shadow.camera.updateProjectionMatrix();sun.shadow.normalBias=.009;sun.shadow.bias=-.00015
- await buildScene(scene,renderer)
- renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true
+await buildScene(scene,renderer,{bake:daylight('eclairage-visite')})
+ 
  start.disabled=false;status.textContent='Chantier prêt. Autorise la réalité virtuelle si le casque le demande.'
 }
 function retry(message){
  start.disabled=false;status.textContent=message
 }
-import {enter} from './session7.js'
+import {enter} from './session7.js?v=8'
 start.onclick=async()=>{
  if(active||start.disabled)return
  start.disabled=true

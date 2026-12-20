@@ -85,3 +85,13 @@ for test in VR/tests/*.mjs; do node "$test" || exit 1; done
 ```
 
 Les essais sur écran couvrent les six relevés, les mesures en biais, les deux sens de lecture, la remise à zéro, les commandes tactiles simulées et la comparaison avant/après. Le suivi et les manettes ont été simulés. Il reste à vérifier la fluidité, la taille du texte, la stabilité de la visée, le changement de façade et le retour au menu sur Quest 3 et VIVE Focus Vision. L’application autonome sous Unreal reste à développer.
+
+## 20 décembre 2026 · V9 · Huit missions en binôme
+
+L’[accueil](https://digitalfactory-lab.github.io/Macon/VR/?v=9) regroupe les missions, la visite et la prise en main. La mission 03 donne accès au mètre sur écran et en WebXR. Les autres missions se travaillent sur écran et en discussion à deux. Les commandes de manipulation restent accessibles dans la prise en main.
+
+- Chaque situation propose une piste, une relance liée au choix ou au calcul, un nouvel essai et une démarche expliquée. Une question invite le binôme à reformuler ce qu’il a compris. La mission 07 propose un premier rang à déplacer sur un schéma coté. La mission 08 invite à préparer un message avant d’examiner les exemples.
+- L’[espace binôme](https://digitalfactory-lab.github.io/Macon/VR/?v=9#binome) affiche le plan A3 à l’indice B. Les mesures sont annoncées oralement et saisies sur tablette. Elles restent dans l’onglet du navigateur. Les deux appareils fonctionnent indépendamment. Effacer les relevés avant de changer de binôme.
+- Les consignes sur le ciment s’appuient sur la [fiche Holcim Belgique du 1er septembre 2025](https://www.holcim.be/sites/belgium/files/2023-01/sds-cement-holcim-belgique-v3.0-fr.pdf). Les dimensions, livraisons et calculs des exercices sont des cas pédagogiques.
+- La visite et la manipulation emploient désormais leur propre éclairage précalculé sur la géométrie de visite. Pour le reconstruire, exécuter `DF_SCENE=visite python VR/sources/lumiere.py`. Le mètre conserve la géométrie et les écarts de l’exercice.
+- La version est prévue pour un navigateur. Les essais sur ordinateur et les simulations des commandes doivent encore être complétés sur Quest 3 et VIVE Focus Vision.

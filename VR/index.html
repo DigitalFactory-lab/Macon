@@ -1,69 +1,27 @@
 <!doctype html>
-<html lang="fr"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#071c3b"><title>Déclic Chantier VR · Digital Factory</title>
-<link rel="stylesheet" href="visite.css?v=7">
-<style>
-.missions{display:flex;align-items:center;gap:8px}
-.missions a{pointer-events:auto;background:var(--glass);border:1px solid #ffffff50;color:white;font:bold .9rem Mont,Arial;text-decoration:none;padding:13px 15px;border-radius:30px;white-space:nowrap}
-.missions a:hover,.missions a:focus-visible{outline:2px solid white;outline-offset:2px}
-#xrLink{background:var(--cyan);color:var(--ink)}
-#measureLink{display:flex;align-items:center;gap:8px}
-#measureLink svg{width:20px;height:18px;stroke:#ffc555}
-@media(max-width:910px){
- .missions{position:fixed;top:calc(var(--top) + 64px);left:2vw;right:2vw;justify-content:center;gap:clamp(4px,1.7vw,8px)}
- .missions a{font-size:clamp(.68rem,3.35vw,.9rem);padding:13px clamp(8px,2.65vw,15px)}
- #notice{top:calc(var(--top) + 120px)}
-}
-@media(max-width:390px){#measureLink svg{display:none}}
-@media(max-width:370px){header h1{font-size:7.7vw}header small{font-size:.645rem}.tools{gap:5px}}
-@media(max-height:500px) and (max-width:910px) and (orientation:landscape){
- .missions{top:60px}
- .missions a{padding:9px 13px;font-size:.81rem}
- #notice{top:106px}
-}
-</style></head>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#8C4292">
+  <title>Déclic Chantier VR · Digital Factory by Forem</title>
+  <link rel="icon" href="pictos/01.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="df.css?v=9">
+  <link rel="stylesheet" href="missions.css?v=9">
+</head>
 <body>
-<main id="viewer" data-mode="pano">
-<canvas id="pano" aria-label="Panorama du chantier à 360 degrés"></canvas>
-<canvas hidden id="live" aria-label="Visite libre en 3D"></canvas>
-<div id="photo" hidden>
- <div id="cadre">
-  <div id="photoCaption" aria-live="polite"></div><div id="photoGuide"></div>
-  <img id="apres" alt="Maquette détaillée du chantier">
-  <div id="compare"><img src="avant.webp" alt="Première maquette de la baie"><div class="badge left">Avant</div><div class="badge right">Après</div><div id="rail"><span></span></div>
-  <input id="reveal" type="range" min="0" max="100" value="34" aria-label="Part de la première version visible"></div>
- </div>
-</div>
-<header><div class="identity"><small>DIGITAL FACTORY</small><h1>Déclic Chantier VR</h1></div>
-<div class="tools">
-<div class="missions">
- <a id="pcLink" href="pc.html?v=7">Poser un bloc</a>
- <a id="measureLink" href="mesure.html?v=8"><svg aria-hidden="true" viewBox="0 0 24 20"><path d="M1 4h22v12H1ZM5 4v5m4-5v3m3-3v5m3-5v3m4-3v5"/></svg>Mesurer</a>
- <a id="xrLink" href="vr.html?v=8">Casque VR</a>
-</div>
-<button id="sound" aria-label="Activer l’ambiance sonore" title="Ambiance sonore" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path class="off" d="m16 10 5 5m0-5-5 5"/><path class="on" d="M16 9q3 3 0 6M19 5q6 7 0 14"/></svg></button>
-<button id="help" aria-label="Aide" title="Commandes"><svg viewBox="0 0 24 24"><path d="M8 8a4.1 4.1 0 1 1 6 3.5q-2 1-2 3M12 18v.5"/></svg></button>
-</div>
-</header>
-<div id="notice" role="status">Ouverture du chantier…</div>
-<div id="pad" aria-label="Joystick pour marcher" hidden><div id="stick"></div></div>
-<footer>
-<div id="angles" role="group" aria-label="Choisir le point de vue"></div>
-<nav aria-label="Mode de visite">
-<button data-go="pano" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M19 16c2-1 3-2.2 3-4 0-3.1-4-5.5-10-5.5S2 8.9 2 12s4 5.5 10 5.5h2m-2.5-2.6L14 17.5 11.5 20"/><circle cx="18.8" cy="5.6" r="2.1" fill="#071c3b"/></svg>360°</button>
-<button data-go="live" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7ZM3 7l9 5 9-5M12 12v10"/></svg>Visite libre</button>
-<button data-go="photo" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M9 5H3v14h6m6 0h6V5h-6M12 2v20M3 16l5-5 1 1m6 1 2-2 4 5"/></svg>Vues HD</button>
-</nav>
-</footer>
-<dialog id="aide"><form method="dialog"><button class="dismiss" aria-label="Fermer">×</button></form>
-<small>DIGITAL FACTORY</small><h2>Explorer le chantier</h2>
-<p><b>Panorama à 360°</b>Fais glisser la vue pour regarder autour de toi. Pince avec deux doigts pour zoomer. Choisis le jardin, le seuil ou la rue.</p>
-<p><b>Visite libre</b>Utilise le disque pour marcher et glisse sur la scène pour tourner. Sur ordinateur, les flèches ou ZQSD permettent de marcher. Depuis la rue, avance face au portail pour entrer sur le chantier. La vue d’ensemble tourne autour de la maison.</p>
-<p><b>Vues HD</b>Choisis « Avant / après » et déplace le curseur pour comparer les deux versions de la baie. Pour voir plus de détails, tourne ton téléphone à l’horizontale.</p>
-<p><b>Mesurer en binôme</b>Un stagiaire contrôle les ouvertures avec le mètre sur écran ou dans le casque. L’autre compare les relevés au plan A3. Échangez les rôles entre le jardin et la rue.</p>
-<p class="fine">Maquette pédagogique à valider avec Construform. <a style="color:var(--cyan)" href="rendu.html?v=8">Comparer les rendus avant et après</a></p>
-</dialog>
-</main><script type="module" src="visite.js?v=7"></script>
+  <header class="mast"><div class="wrap">
+    <a class="brand" href="#accueil" aria-label="Déclic Chantier VR, accueil"><img src="df-logo.png" alt="Digital Factory by Forem" width="158" height="47"></a>
+    <nav aria-label="Navigation principale">
+      <a href="#missions">Missions</a>
+      <a href="visite.html?v=9">Visite libre</a>
+      <a href="#prise">Prise en main</a>
+    </nav>
+    <a href="#binome" class="button soft" id="partners"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2 20v-1a7 6 0 0 1 14 0v1M16 5a3 3 0 0 1 0 6m2 3a5 5 0 0 1 4 5v1"/></svg>Espace binôme</a>
+  </div></header>
+  <main class="wrap" id="app" tabindex="-1">
+    <noscript>Active JavaScript pour ouvrir les missions. <a href="Declic-Chantier-VR-RDC.pdf">Consulter le plan A3</a></noscript>
+  </main>
+  <footer class="wrap"><span>Digital Factory by Forem</span><a href="Declic-Chantier-VR-RDC.pdf" target="_blank" rel="noopener">Plan du rez-de-chaussée · PDF A3</a></footer>
+  <script type="module" src="missions.js?v=9"></script>
 </body></html>
-

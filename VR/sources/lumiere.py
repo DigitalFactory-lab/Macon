@@ -1,6 +1,7 @@
 """Lumière du chantier, à calculer hors ligne depuis la racine du dépôt.
 
 python VR/sources/lumiere.py
+DF_SCENE=visite python VR/sources/lumiere.py
 Python avec NumPy, SciPy et Pillow. Blender fournit le lancer de rayons.
 Les ombres restent fixées au bâti. Le mètre et le cadran sont éclairés à part.
 """
@@ -16,6 +17,8 @@ from concurrent.futures import ThreadPoolExecutor
 import numpy as np
 
 ROOT = Path('VR')
+SOURCE = os.environ.get('DF_SCENE', 'releve')
+OUTPUT = {'visite': 'eclairage-visite', 'releve': 'lumiere'}[SOURCE]
 SIZE = 2048
 # Repère Blender, en mètres. Teinte du soleil et de la lumière diffuse en linéaire.
 SUN = np.array([.78, .62, .92])
@@ -25,7 +28,7 @@ DIRECT = np.array([1.62, 1.43, 1.22])
 RANGE = 2.25
 
 def triangles():
-    data = gzip.decompress((ROOT/'releve.dat').read_bytes())
+    data = gzip.decompress((ROOT/(SOURCE+'.dat')).read_bytes())
     dtype = [('pts', '<i2', (3,3)), ('tint', 'u1', 3), ('scale', 'u1')]
     return np.frombuffer(data, dtype=dtype)['pts'].astype('f') * .001
 
@@ -80,7 +83,7 @@ def bake():
     center = p.mean(axis=1)
     n = np.cross(p[:,1]-p[:,0],p[:,2]-p[:,0])
     n /= np.maximum(np.linalg.norm(n,axis=1,keepdims=True),1.e-8)
-    groups = json.loads((ROOT/'releve.json').read_text())['groups']
+    groups = json.loads((ROOT/(SOURCE+'.json')).read_text())['groups']
     mat = np.repeat(*zip(*groups))
     wall = np.isin(mat,['bloc','joint'])
     charts = []
@@ -184,9 +187,9 @@ def bake():
     rgb = lighting(ambient,direct,normal[:,2],normal@SUN)
     tint[ids] = np.clip(np.rint(rgb*255/RANGE),0,255)
     atlas[:24,:24] = RANGE
-    Image.fromarray(np.clip(np.rint(atlas*255/RANGE),0,255).astype('u1')).save(ROOT/'lumiere.webp',quality=94,method=5)
+    Image.fromarray(np.clip(np.rint(atlas*255/RANGE),0,255).astype('u1')).save(ROOT/(OUTPUT+'.webp'),quality=94,method=5)
     data = np.column_stack((uv.view('u1').reshape(len(p),12),tint))
-    with gzip.GzipFile(ROOT/'lumiere.dat','wb',compresslevel=7,mtime=0) as f:
+    with gzip.GzipFile(ROOT/(OUTPUT+'.dat'),'wb',compresslevel=7,mtime=0) as f:
         f.write(data.tobytes())
     print('Éclairage des',len(p),'triangles enregistré')
 

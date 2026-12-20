@@ -1,6 +1,6 @@
 import * as T from './three.js'
 import { aim } from './releves.js'
-import { board } from './ruban.js'
+import { board } from './ruban.js?v=9'
 
 // Même plan de mesure à la souris et avec le rayon de chaque manette.
 export function cast(site, ray, inVR, radius = .14) {

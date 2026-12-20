@@ -1,5 +1,6 @@
 import * as T from './three.js'
-import {buildScene} from './model.js?v=7'
+import {buildScene} from './model.js?v=8'
+import {daylight} from './lumiere.js?v=9'
 import {station} from './pc-mode.js?v=7'
 const $=q=>document.querySelector(q),canvas=$('canvas'),msg=$('#msg'),hint=$('#hint'),action=$('#action')
 async function start(){
@@ -8,11 +9,7 @@ async function start(){
  const sun=new T.DirectionalLight(0xffebce,3.25)
  sun.position.set(17,16.3,-10);sun.target.position.set(5,0,-5)
  scene.add(sun,sun.target,new T.HemisphereLight(0xe4f3ff,0xd3bea6,1.77))
- renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFShadowMap
- sun.castShadow=true;sun.shadow.mapSize.set(2048,2048)
- Object.assign(sun.shadow.camera,{left:-14,right:14,top:14,bottom:-14,near:.5,far:48})
- sun.shadow.camera.updateProjectionMatrix();sun.shadow.normalBias=.009;sun.shadow.bias=-.00015
- await buildScene(scene,renderer)
+await buildScene(scene,renderer,{bake:daylight('eclairage-visite')})
  const s=station(scene)
  let down=null,dirty=true,last=0,mode=''
  function resize(){
@@ -67,7 +64,7 @@ async function start(){
     hint.textContent=s.held?'Molette ou R · Flèches par 1 cm · Maj pour affiner':'Glisse le bloc ou utilise Saisir, les flèches et Déposer.'
     canvas.style.cursor=s.held?'grabbing':'default'
    }
-   renderer.render(scene,s.camera);renderer.shadowMap.autoUpdate=false;dirty=false
+   renderer.render(scene,s.camera);dirty=false
   }
   last=now;requestAnimationFrame(render)
  }

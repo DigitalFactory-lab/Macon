@@ -4,9 +4,9 @@ import { concrete, facades } from './matieres.js'
 
 // Un seul échantillon de la texture d'éclairage par pixel, partagé par les yeux.
 // Les objets mobiles et le mètre restent indépendants de cet éclairage statique.
-export async function daylight() {
+export async function daylight(asset='lumiere') {
   const [lightMap, data] = await Promise.all([
-    new T.TextureLoader().loadAsync('lumiere.webp?v=8'), geom('lumiere.dat?v=8')
+    new T.TextureLoader().loadAsync(asset+'.webp?v=9'), geom(asset+'.dat?v=9')
   ])
   lightMap.flipY = false
   lightMap.channel = 1
