@@ -69,14 +69,14 @@ assert.equal(exercise[1].rows.length, 7)
 // Projeter les rayons dans les deux sens du chantier depuis une pose XR simulée.
 // Chaque opération doit compter une seule fois même si le navigateur expose
 // à la fois un événement WebXR et le bouton correspondant.
-async function testXR(sites) {
+async function testXR(sites,autonomous=false) {
   const T = await import('../three.js')
   const { immersiveMeter } = await import('../vr-mesure.js')
   const { board } = await import('../ruban.js')
   const seats = sites.map(site => {
     const world = new T.Matrix4().makeRotationY(site.direction === 1 ? 0 : Math.PI)
                           .setPosition(site.origin,0,site.planeZ)
-    return {site, inverse:world.clone().invert(), world, meter:makeMeter(), pointers:[()=>{},()=>{}]}
+    return {site, inverse:world.clone().invert(), world, meter:makeMeter(autonomous), pointers:[()=>{},()=>{}]}
   })
   let seat = seats[0], inVR = false
   const app = {
@@ -114,6 +114,25 @@ async function testXR(sites) {
   controller.connect(session)
   assert(inVR)
   const [a,b,c,d,e,f] = seat.site.marks
+  if(autonomous){
+    tick()
+    // Les arêtes restent mesurables à des hauteurs libres, sans points précalculés.
+    for(const [hand,p] of [[R,a],[R,b],[L,b],[L,c],[R,e],[R,f]]){
+      click(hand,{x:p.x,y:p.y+.051})
+    }
+    const m=seat.meter.state()
+    assert.equal(m.count,3)
+    assert.deepEqual(Object.values(m.recorded),[84,300,300])
+    assert(Math.abs(m.end.y-1.151)<.001)
+    click(R,b);click(R,f)
+    assert(seat.meter.state().length>300)
+    assert.equal(seat.meter.state().count,4)
+    seat.meter.reset()
+    assert.equal(seat.meter.state().count,0)
+    controller.finish()
+    console.log('Mesure autonome en VR simulée OK')
+    return
+  }
   aim(R,b)
   R.gamepad.buttons[0].pressed=true
   tick(false)
@@ -167,3 +186,5 @@ async function testXR(sites) {
   console.log('Manettes simulées OK · gâchettes, poignée, touches, cadran et deux façades')
 }
 await testXR(exercise)
+
+await testXR(exercise.map(site=>({...site,marks:site.marks,autonomous:true})),true)

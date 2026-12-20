@@ -2,23 +2,47 @@
 // La discussion appartient au binôme, elle ne reçoit ni score ni étiquette.
 export const methodes = {
   1: [
-    { but:'Choisir la consigne qui s’applique au produit présent sur le chantier.',
-      piste:'Cherche d’abord la référence exacte du sac. Quel document décrit précisément ce produit et ses risques ?',
-      relances:['Le collègue connaît son métier. Comment vérifier que le ciment et ses conditions d’emploi sont les mêmes que sur son chantier précédent ?',null,'Le guide traite de plusieurs produits. Où vérifier les dangers de celui que tu as en main aujourd’hui ?'],
-      oral:'Si la référence du sac change demain, quelles informations vérifierez-vous de nouveau ?' },
-    { but:'Vérifier si la protection reste efficace pendant toute la tâche.',
-      piste:'Compare la fonction attendue du gant et ce qu’il se passe au niveau du doigt déchiré.',
-      relances:[null,'Même pendant une courte gâchée, où le mortier pourrait-il atteindre la peau ?','Que deviendrait le tissu au contact du mortier humide ? Quelle propriété manque-t-il au gant ?'],
-      oral:'Montre à ton collègue ce que tu contrôlerais sur la paire de remplacement.' },
-    { but:'Choisir une protection compatible avec la correction visuelle du collègue.',
-      piste:'Distingue les poussières au départ et les projections lors du mélange. La protection doit couvrir les deux phases.',
-      relances:['Mieux voir et se protéger contre les projections sont deux fonctions différentes. Comment vérifier la seconde ?','Avant même d’ajouter l’eau, à quel risque les yeux sont-ils exposés ?',null],
-      oral:'À quel moment devez-vous être protégés si l’ouverture du sac précède le mélange ?' },
-    { but:'Limiter l’exposition de toutes les personnes présentes.',
-      piste:'Imagine le trajet de la poussière avec chaque méthode. Est-elle recueillie ou remise dans l’air ?',
-      relances:['Le souffle déplace la poussière. Que devient celle qui reste en suspension ?',null,'Le balayage peut remettre des particules en suspension. Qui peut encore les respirer ?'],
-      oral:'Explique la différence entre capter la poussière et protéger la personne qui intervient.' }
-  ],
+  {
+    "but": "Identifier le document applicable à la livraison.",
+    "piste": "Une fiche peut être récente et concerner une autre référence. Quelles informations doivent coïncider ?",
+    "relances": [
+      "La classe de résistance décrit une caractéristique du ciment. Où est indiqué le champ d’application de la fiche ?",
+      null,
+      "Des pictogrammes identiques garantissent-ils que les consignes sont identiques pour les deux produits ?"
+    ],
+    "oral": "Montre au collègue où tu chercherais les dangers et les protections dans la FDS."
+  },
+  {
+    "but": "Croiser les exigences du poste et les notices des gants.",
+    "piste": "Distingue l’entrée de liquide, l’usure mécanique et le contact avec un produit alcalin.",
+    "relances": [
+      null,
+      "La tenue aux huiles est précisée. Quelle famille de produits reste à vérifier pour ce mortier ?",
+      "La paume est protégée. Que se passe-t-il si le dos de la main entre en contact avec le mortier ?"
+    ],
+    "oral": "Si tu découvres une déchirure en cours de travail, que faut-il faire avant de reprendre ?"
+  },
+  {
+    "but": "Vérifier la protection sur l’ensemble de la tâche.",
+    "piste": "Décompose le travail en deux moments. Qu’est-ce qui pourrait atteindre les yeux à chaque étape ?",
+    "relances": [
+      "Cette notice couvre l’ouverture du sac. Quelle information manque pour le mélange humide ?",
+      "Cette notice décrit le mélange humide. Que peut-il se passer à l’ouverture du sac ?",
+      null
+    ],
+    "oral": "Si le modèle se soulève au contact des branches de lunettes, quelle vérification refaire ?"
+  },
+  {
+    "but": "Choisir une méthode qui limite la dispersion des poussières.",
+    "piste": "Que faut-il savoir sur l’air rejeté par l’appareil après aspiration ?",
+    "relances": [
+      "Le débit renseigne sur l’air aspiré. Quelle mention indique les particules retenues ?",
+      null,
+      "Le décolmatage aide à entretenir le filtre. Quel renseignement manque sur son efficacité ?"
+    ],
+    "oral": "Explique la différence entre retenir les poussières à la source et protéger la personne exposée."
+  }
+],
   2: [
     { but:'Travailler à deux avec la même version du dessin.',
       piste:'La référence identifie le plan. L’indice distingue ses révisions. Ouvre le plan A3 et regarde son cartouche en haut à droite.',

@@ -82,6 +82,17 @@ export function surveys(slab, blocks) {
 
 export function aim(site, x, y, radius = .14) {
   if (!Number.isFinite(x+y)) return null
+  if (site.autonomous) {
+    // Capture latérale du bord réel du rang visé. Aucune hauteur prédéfinie.
+    const row=site.rows[Math.floor(y/.2)]
+    if(!row || x < -radius || x>row.far+1) return null
+    const band=Math.min(.11,radius*.72)
+    if(Math.abs(x)<=band && y<=1.32) return {x:0,y,edge:'angle'}
+    if(Math.abs(x-row.near)<=band) return {x:row.near,y,edge:'proche'}
+    if(Math.abs(x-row.far)<=band) return {x:row.far,y,edge:'loin'}
+    if(x<row.inset)return null
+    return {x,y,gap:x>row.near && x<row.far}
+  }
   const mark = site.marks.find(p => Math.hypot(p.x-x, p.y-y) <= radius)
   if (mark) return mark
   const row = site.rows[Math.floor(y/.2)]
@@ -101,25 +112,35 @@ function target(a, b) {
   return edges.includes('angle') ? 'angle' : a.level
 }
 
-export function makeMeter() {
+export function makeMeter(autonomous=false) {
+  function level(p){
+    // Tolérance de visée uniquement. Ne pas déplacer la mesure sur un autre rang.
+    if(!autonomous || !p || !hook || end || !hook.edge || !p.edge ||
+       p.edge===hook.edge || Math.abs(hook.y-p.y)>.08 ||
+       Math.floor(hook.y/.2)!==Math.floor(p.y/.2))return p
+    return {...p,y:hook.y}
+  }
+  let count=0
   let hook = null, end = null, hover = null, flash = '', last = null
   const recorded = { bas: null, haut: null, angle: null }
   function point(p) {
     if (hover !== p) flash = ''
-    hover = p
+    hover = level(p)
   }
   function clear() {
     hook = end = hover = last = null
     flash = ''
   }
   function reset() {
+    count=0
     clear()
     for (const key of Object.keys(recorded)) recorded[key] = null
   }
   function press(p) {
     point(p)
+    p=hover
     if (!p || p.gap) {
-      flash = 'Vise un repère ou le mur'
+      flash = autonomous?'Point hors du mur':'Vise un repère ou le mur'
       return false
     }
     if (!hook || end) {
@@ -131,7 +152,14 @@ export function makeMeter() {
         return false
       }
       end = p
-      last = target(hook, end)
+      if(autonomous){
+        if(count>=3){
+          recorded.bas=recorded.haut
+          recorded.haut=recorded.angle
+        }
+        recorded[['bas','haut','angle'][Math.min(count++,2)]]=lengthCM(hook,end)
+      }
+      last = autonomous?null:target(hook, end)
       if (last) recorded[last] = lengthCM(hook, end)
     }
     flash = ''
@@ -149,7 +177,8 @@ export function makeMeter() {
       else instruction = 'Mesure libre · vise les repères pour la noter'
     }
     if (!end && hover?.gap) instruction = 'Vise le bord de l’ouverture'
-    return { hook, end, hover, length, recorded, last, complete, instruction: flash || instruction }
+    if(autonomous)instruction=end?'Mesure relevée':hook?'Point d’arrivée':'Point de départ'
+    return { hook, end, hover, length, recorded, last, complete, count, autonomous, instruction: flash || instruction }
   }
   return { point, press, state, clear, reset }
 }

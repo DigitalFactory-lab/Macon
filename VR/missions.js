@@ -1,5 +1,5 @@
-import {methodes} from './demarche.js?v=9'
-import { epi } from './epi.js?v=9'
+import {methodes} from './demarche.js?v=10'
+import { epi } from './epi.js?v=10'
 const $ = s=>document.querySelector(s)
 const root = $('#app')
 const icon = path=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg>`
@@ -7,11 +7,11 @@ const arrow = icon('M4 12h16m-7-7 7 7-7 7')
 const vr = icon('M3 6h18l1 10-1 2h-5l-3-3h-2l-3 3H3l-1-2zM7 11h1m8 0h1')
 const screen = icon('M3 4h18v13H3zM8 21h8m-4-4v4')
 const back = `<a class="back" href="#missions">${icon('M20 12H4m7-7-7 7 7 7')}Toutes les missions</a>`
-const plan = 'Declic-Chantier-VR-RDC.pdf?v=9'
+const plan = 'Declic-Chantier-VR-RDC.pdf?v=10'
 const link = (url,txt)=>`<a href="${url}" target="_blank" rel="noopener">${txt}</a>`
 const code = id=>String(id).padStart(2,'0')
 const titles = ['','S’équiper avant d’intervenir','Se repérer sur le chantier','Contrôler les dimensions','Lire et interpréter un plan','Réceptionner les matériaux','Préparer le mortier','Préparer l’implantation d’un mur','Contrôler la qualité du travail']
-const modes = ['','Choix des EPI','Plan et visite','Écran ou VR','Plan coté','Bon de livraison','Calcul de volume','Calcul du rang','Compte rendu']
+const modes = ['','Choix des EPI','Observation en VR ou sur écran','Écran ou casque VR','Plan coté','Bon de livraison','Calcul de volume','Calcul du rang','Compte rendu']
 const symbol = (id,size=54)=>`<img src="pictos/${code(id)}.svg" alt="" width="${size}" height="${size}">`
 const entry = (kicker,part,accent,intro='')=>`<header><small>${kicker}</small><h1>${part} <span>${accent}</span></h1>${intro?`<p>${intro}</p>`:''}</header>`
 const planImage = `<button type="button" class="zoom" aria-label="Agrandir le plan du rez-de-chaussée"><img src="plan-rdc.webp" alt="Plan coté du rez-de-chaussée. Jardin en haut, rue en bas. Les cotes extérieures sont en centimètres."></button>`
@@ -63,28 +63,28 @@ function home(){
     <div class="copy"><small>Maçonnerie &nbsp; / &nbsp; Formation en binôme</small>
     <h1>Déclic <span>Chantier VR</span></h1>
     <p>Observez le chantier à deux. Comparez vos mesures au plan, puis expliquez ce que vous feriez vérifier.</p>
-    <div class="actions"><a class="button" href="#mission-01">Commencer par les EPI ${arrow}</a><a class="button alt" href="visite-simple.html?v=9">${vr} Visite en VR</a></div></div>
+    <div class="actions"><a class="button" href="#mission-01">Commencer par les EPI ${arrow}</a><a class="button alt" href="visite-simple.html?v=10">${vr} Visite en VR</a></div></div>
     <figure><img src="baie.webp" fetchpriority="high" alt="Baie du séjour en construction, bétonnière et palettes côté jardin"></figure>
   </section>
   <section id="missions"><div class="row"><h2>Choisir une <span>mission</span></h2><span>Des indices pour avancer à votre rythme</span></div>
   <div class="tiles">${titles.slice(1).map((text,i)=>{
     const id=i+1
-    return `<a class="tile" href="#mission-${code(id)}">${symbol(id)}<span class="unit">MISSION ${code(id)}</span><h3>${text}</h3><span class="mode">${id===3?vr:screen}${modes[id]}</span>${arrow}</a>`
+    return `<a class="tile" href="#mission-${code(id)}">${symbol(id)}<span class="unit">MISSION ${code(id)}</span><h3>${text}</h3><span class="mode">${id===3||id===2?vr:screen}${modes[id]}</span>${arrow}</a>`
   }).join('')}</div></section>`
 }
 function practice(){
   root.innerHTML=`<div class="page">${back}${entry('Prise en main','Découvrir le','chantier','Choisis ton support pour te familiariser avec les commandes avant la première mission.')}
     <div class="pair"><article class="box"><img src="portail.webp" alt="Accès du chantier depuis la rue">
     <h2>Se déplacer et observer</h2><p>Sur écran, fais glisser la vue et utilise le disque pour avancer. Dans le casque, les gâchettes permettent de passer d’un point de vue au suivant.</p>
-    <div class="actions"><a class="button" href="visite.html?v=9">${screen} Sur écran</a><a class="button alt" href="visite-simple.html?v=9">${vr} Dans le casque</a></div></article>
+    <div class="actions"><a class="button" href="visite.html?v=10">${screen} Sur écran</a><a class="button alt" href="visite-simple.html?v=10">${vr} Dans le casque</a></div></article>
     <article class="box"><img src="joints.webp" alt="Bloc et niveau contre un mur en construction"><h2>Manipuler un bloc</h2><p>Saisis le bloc sur la palette, tourne-le puis relâche-le sur le muret. Recommence librement pour trouver une position stable.</p>
-    <div class="actions"><a class="button" href="pc.html?v=9">${screen} Sur écran</a><a class="button alt" href="vr.html?v=9">${vr} Dans le casque</a></div></article></div></div>`
+    <div class="actions"><a class="button" href="pc.html?v=10">${screen} Sur écran</a><a class="button alt" href="vr.html?v=10">${vr} Dans le casque</a></div></article></div></div>`
 }
 function measure(){
-  root.innerHTML=`<div class="page">${back}${entry('Mission 03   /   Écran ou VR','Contrôler les','dimensions','Une ouverture peut-elle avoir la bonne largeur et être mal placée ? Faites une hypothèse, puis vérifiez-la côté jardin. Échangez les rôles pour le garage côté rue.')}
-    <div class="pair"><article class="panel"><h2>Sur le chantier</h2><p>Mesure la largeur en bas, puis en haut. Relève ensuite la distance depuis l’angle de dalle. Annonce à ton collègue les deux points et la valeur en centimètres.</p>
-    <p>Sur écran, sélectionne les deux points. Dans le navigateur du casque, ouvre le mètre et choisis « Entrer en VR ».</p>
-    <details class="clue"><summary>Un indice pour avancer</summary><p>Une largeur se prend entre deux bords. Pour savoir où se trouve la baie, il faut aussi un point fixe extérieur à l’ouverture. Repère la mire rouge et blanche.</p></details><div class="actions"><a class="button" href="mesure.html?v=9">Ouvrir le mètre ${arrow}</a>${link(plan,'Plan coté A3')}</div></article>
+  root.innerHTML=`<div class="page">${back}${entry('Mission 03   /   Écran ou VR','Contrôler les','dimensions','Le chef d’équipe vous demande de vérifier si les ouvertures correspondent au plan. Commencez côté jardin et échangez les rôles pour le garage côté rue.')}
+    <div class="pair"><article class="panel"><h2>Sur le chantier</h2><p>Choisis les contrôles utiles avec ton collègue. En autonomie, les cibles disparaissent. Annonce les deux points choisis et la mesure, puis explique ce que tu as vérifié.</p>
+    <p>Sur écran, clique sur le mur. Dans le casque, choisis « Entrer en VR » et valide les points à la gâchette. Pour découvrir le mètre avec les cibles, commence par l’essai guidé.</p>
+    <details class="clue"><summary>Un indice pour avancer</summary><p>Une largeur se prend entre deux bords. Pour savoir où se trouve la baie, il faut aussi un point fixe extérieur à l’ouverture. Repère la mire rouge et blanche.</p></details><div class="actions"><a class="button" href="mesure.html?v=10">Contrôle autonome ${arrow}</a><a class="button alt" href="mesure.html?v=10&amp;mode=guide">Essai guidé</a></div></article>
     <article class="box"><h2>Avec le plan</h2><p>Sur ta tablette, scanne ce code. Guide ton collègue sans annoncer les cotes, puis saisis ses relevés. Les deux appareils fonctionnent indépendamment.</p>
     <a class="button alt" href="#binome">Ouvrir l’espace binôme ${arrow}</a><img class="qr" src="binome.png" alt="Accès direct à l’espace binôme sur tablette"></article></div></div>`
 }
@@ -95,8 +95,10 @@ function task(id,step=0){
   const prefix=`Mission ${code(id)} &nbsp; / &nbsp; ${id===1?'Équipements de protection individuelle':modes[id]}`
   const movable=id===7&&step===1
   const split=titles[id].indexOf(' ')
-  const extra=id===2?`<a class="button alt" href="visite.html?v=9&amp;depuis=02&amp;etape=${step}#rue">Observer depuis la rue</a>`:id===7?'<a class="button alt" href="#prise">Manipuler le bloc</a>':''
-  const note=id===8?`<section class="draft"><label>Ton message au chef d’équipe<textarea rows="3" maxlength="510" placeholder="Formule d’abord ton propre constat."></textarea></label><p>Tu peux aussi le dire à ton collègue. Après la comparaison, reprends ton message si nécessaire.</p>
+  const extra=id===2?`<a class="button alt" href="visite.html?v=10&amp;depuis=02&amp;etape=${step}#rue">Rue sur écran</a><a href="visite-simple.html?v=10&amp;depuis=02&amp;etape=${step}" class="button alt">${vr} Rue en VR</a>`:id===7?'<a class="button alt" href="#prise">Manipuler le bloc</a>':''
+  const note=id===1?`<section class="draft"><label>Quelle information faut-il vérifier ?<textarea rows="2" maxlength="350" placeholder="Note ton hypothèse ou explique-la à ton binôme."></textarea></label>
+    <p>Ton collègue demande une justification. Comparez ensuite les trois propositions.</p>
+    <button class="button" type="button" id="compare">Examiner les propositions ${arrow}</button></section>`:id===8?`<section class="draft"><label>Ton message au chef d’équipe<textarea rows="3" maxlength="510" placeholder="Formule d’abord ton propre constat."></textarea></label><p>Tu peux aussi le dire à ton collègue. Après la comparaison, reprends ton message si nécessaire.</p>
     <button class="button" type="button" id="compare">Comparer les formulations ${arrow}</button></section>`:''
   const question=movable?`<div class="align">
     <div id="trace">${layout(9)}</div>
@@ -107,12 +109,12 @@ function task(id,step=0){
   root.innerHTML=`<div class="quiz">${back}${entry(prefix,titles[id].slice(0,split),titles[id].slice(split+1))}
     <form class="panel"><div class="tasktitle">${symbol(id)}<div><small>${list.length>1?`Situation ${step+1} sur ${list.length}`:'Situation de chantier'}</small><h2>${q.title}</h2></div></div>
     <div class="goal">${support.but}</div>
-    <p>${q.ask}</p>${q.extra||''}${note}
+    ${id===2?'<div class="actions">'+extra+'</div>':''}<p>${q.ask}</p>${q.extra||''}${note}
     <div class="workarea" ${note?'hidden':''}>
     ${id===8?'<p>Quelle formulation est la plus utile au chef d’équipe ?</p>':''}${question}
     <details class="clue"><summary>Un indice pour avancer</summary><p>${support.piste}</p></details>
     <div class="feedback" aria-live="polite" tabindex="-1" hidden></div>
-    <div class="actions"><button type="submit" class="button" ${q.values||movable?'':'disabled'}>${movable?'Contrôler la position':'Vérifier mon raisonnement'}</button>${extra}</div>
+    <div class="actions"><button type="submit" class="button" ${q.values||movable?'':'disabled'}>${movable?'Contrôler la position':'Vérifier mon raisonnement'}</button>${id===2?'':extra}</div>
     </div></form><div class="ref">${refs[id]}</div></div>`
   let selected=-1,done=false
   const options=[...root.querySelectorAll('.option')],inputs=[...root.querySelectorAll('.workarea input')]
@@ -162,7 +164,7 @@ function task(id,step=0){
       <div class="oral"><b>À expliquer au binôme</b>${support.oral}${id===1&&step===1?' Inversez les rôles pour les deux situations suivantes.':''}</div>`
     const again=`<button class="button alt" id="again" type="button">${guided?'Refaire cet essai':'Reprendre la mission'}</button>`
     $('.quiz .actions').innerHTML=last?
-      `<a class="button" href="${id===8?'#missions':'#mission-'+code(id+1)}">${id===8?'Toutes les missions':'Mission '+code(id+1)} ${arrow}</a>${extra}${again}`:
+      `<a class="button" href="${id===8?'#missions':'#mission-'+code(id+1)}">${id===8?'Toutes les missions':'Mission '+code(id+1)} ${arrow}</a>${id===2?'':extra}${again}`:
       `<button type="button" class="button" id="next">Situation suivante ${arrow}</button>${guided?again:''}`
     const go=k=>{task(id,k);window.scrollTo(0,0);root.focus({preventScroll:true})}
     if($('#next'))$('#next').onclick=()=>go(step+1)
@@ -284,7 +286,7 @@ function notebook(side=book.side===1?1:0){
 }
 function render(){
   const route=location.hash.slice(1)
-  if(route==='rue'){location.replace('visite.html?v=9#rue');return}
+  if(route==='rue'){location.replace('visite.html?v=10#rue');return}
   const id=/^mission-0[1-8]$/.test(route)?Number(route.slice(-1)):0
   if(route==='prise')practice()
   else if(route==='binome')notebook()

@@ -2,9 +2,9 @@ import * as T from './three.js'
 import { buildScene } from './model.js?v=8'
 import { daylight } from './lumiere.js?v=9'
 import { enter } from './session7.js?v=8'
-import { surveys, makeMeter, formatCM } from './releves.js'
-import { equipment, display, pointer } from './ruban.js?v=9'
-import { cast, immersiveMeter } from './vr-mesure.js?v=9'
+import { surveys, makeMeter, formatCM } from './releves.js?v=10'
+import { equipment, display, pointer } from './ruban.js?v=10'
+import { cast, immersiveMeter } from './vr-mesure.js?v=10'
 
 const el = id => document.getElementById(id)
 const canvas = el('scene'), guide = el('guide'), start = el('vr')
@@ -26,17 +26,31 @@ function lights() {
   scene.add(sun,sun.target,new T.HemisphereLight(0xe4f3ff,0xd3bea6,1.77))
 }
 
+const autonomous = new URLSearchParams(location.search).get('mode')!=='guide'
+if(autonomous){
+  document.querySelector('.identity small').textContent='03 · Autonomie'
+
+  el('record').setAttribute('aria-label','Trois dernières mesures dans l’ordre chronologique')
+  el('guide-title').textContent='Contrôle en autonomie'
+  el('explain').innerHTML='<p>Décidez ensemble des contrôles utiles. Vise deux points sur le mur ou la mire. Le cadran conserve les trois dernières distances dans l’ordre de prise, y compris les diagonales.</p><p>Annonce les points choisis et la mesure. Le collègue vérifie la pertinence du relevé avec le plan. Recommence si nécessaire.</p>'
+}else{
+  document.querySelector('.identity small').textContent='03 · Guidé'
+  el('modeLink').textContent='Passer en autonomie'
+  el('modeLink').href='mesure.html?v=10'
+}
 function createStation(site) {
+  site.autonomous=autonomous
   const view = equipment(scene,site)
   const group = view.group
   const screen = display(group,site)
   screen.panel.visible = false
   const pointers = [pointer(group,0xdcd3ee), pointer(group,0xffcb65)]
   const inverse = group.matrixWorld.clone().invert()
-  return {site, view, group, screen, pointers, inverse, meter:makeMeter()}
+  return {site, view, group, screen, pointers, inverse, meter:makeMeter(autonomous)}
 }
 
 function hintFor(state) {
+  if(autonomous)return 'Les trois dernières mesures sont conservées dans l’ordre de prise.'
   if (state.complete && state.last) return current.site.id==='jardin'
     ? 'Les largeurs suffisent-elles pour situer la baie ? Discutez du retrait.'
     : 'Comparez le haut et le bas. Quel contrôle faut-il demander ?'
@@ -56,12 +70,13 @@ function hintFor(state) {
 }
 
 function refreshPanel(state) {
-  const key = [state.instruction, state.length, state.last, state.hook?.edge, state.end?.edge, ...Object.values(state.recorded)].join('/')
+  const key = [state.count,state.instruction, state.length, state.last, state.hook?.edge, state.end?.edge, ...Object.values(state.recorded)].join('/')
   if (cachedLabel === key) return
   cachedLabel = key
   el('value').textContent = state.length === null ? '— cm' : formatCM(state.length)
   el('step').textContent = state.instruction
   el('hint').textContent = hintFor(state)
+  if(autonomous)document.querySelectorAll('#record dt').forEach((dt,i)=>dt.textContent='Prise '+(1+i+Math.max(0,state.count-3)))
   for (const slot of slots) {
     el(slot).textContent = formatCM(state.recorded[slot])
     el(slot).parentElement.classList.toggle('recent',slot === state.last)
@@ -104,6 +119,7 @@ function resize() {
 function useSite(next) {
   current?.meter.clear()
   current = next
+  el('modeLink').hash=next.site.id
   for (const item of sites) {
     item.group.visible = item === current
     item.screen.panel.visible = inVR && item === current

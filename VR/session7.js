@@ -1,7 +1,7 @@
 import {anchor,controls} from './tracking7.js?v=8'
 import {stops} from './stations.js?v=8'
-export async function enter({renderer,scene,camera,bench,activity,session,done}){
- let ended=false,closing=false,reason='',space=null,point=bench?2:0
+export async function enter({renderer,scene,camera,bench,activity,session,done,initialStop=0}){
+ let ended=false,closing=false,reason='',space=null,point=bench?2:initialStop
  let good=0,badSince=null,shown=false,readyAt=Infinity,started=performance.now()
  let resets=0,misses=0
  function end(message){

@@ -106,13 +106,14 @@ function tape(parent) {
   }
 }
 
-function referencePole(group) {
+function referencePole(group,autonomous) {
   const metal = new T.MeshLambertMaterial({color:0x76808a})
   const red = basic(0xc03c27)
   const white = basic(0xfaf5e9)
   box(group,metal,.05,.01,.06,.18,.02,.22)
   box(group,metal,0,.67,-.029,.074,1.34,.039)
   for (let i=0; i<13; i++) box(group,i%2 ? red : white,0,i*.1+.05,-.005,.064,.1,.009)
+  if(autonomous)return
   const {texture,ctx} = canvasMap(384,88)
   ctx.fillStyle=ink
   ctx.fillRect(0,0,384,88)
@@ -145,7 +146,7 @@ function targets(group, marks) {
       ring.material = chosen || current ? hot : idle
       point.scale.setScalar(current ? 1.24 : 1)
     }
-    free.visible = !!hover && !hover.edge && !hover.gap
+    free.visible = !!hover && (!hover.edge || dots.length===0) && !hover.gap
     if (free.visible) free.position.set(hover.x,hover.y,.03)
   }
 }
@@ -156,8 +157,8 @@ export function equipment(scene, site) {
   group.rotation.y = site.direction === 1 ? 0 : Math.PI
   scene.add(group)
   group.updateMatrixWorld(true)
-  referencePole(group)
-  const updateMarks = targets(group,site.marks)
+  referencePole(group,site.autonomous)
+  const updateMarks = targets(group,site.autonomous?[]:site.marks)
   const drawTape = tape(group)
   return {
     group,
@@ -181,7 +182,7 @@ export function display(group, site) {
   let previous = '', nextPaint = 0
   function draw(state, control) {
     const {instruction,length,recorded} = state
-    const key = [instruction,length,recorded.bas,recorded.haut,recorded.angle,control].join('/')
+    const key = [state.count,instruction,length,recorded.bas,recorded.haut,recorded.angle,control].join('/')
     if (key === previous) return
     // Le ruban suit la manette à chaque image. Limiter les envois de texture
     // pendant le déroulement libre, sans retarder les mesures confirmées.
@@ -203,11 +204,12 @@ export function display(group, site) {
     else if (state.last && recorded.bas!=null && recorded.haut!=null) text='Du repère de dalle au bord le plus proche'
     else if (state.last && recorded.bas==null) text='Annonce la cote, puis contrôle le bas'
     else if (state.last && recorded.haut==null) text='Annonce la cote, puis contrôle le haut'
+    if(state.autonomous)text=instruction
     label(ctx,text,600,219,43,'white')
     ctx.fillStyle='#474e62'
     ctx.fillRect(45,268,1110,2)
     for (const [i,k] of ['bas','haut','angle'].entries()) {
-      label(ctx,['BAS','HAUT','DEPUIS L’ANGLE'][i],200+400*i,309,29,lavender)
+      label(ctx,(state.autonomous?'PRISE '+(1+i+Math.max(0,state.count-3)):['BAS','HAUT','DEPUIS L’ANGLE'][i]),200+400*i,309,29,lavender)
       label(ctx,formatCM(recorded[k]),200+400*i,365,48,'white')
     }
     for (const [i,action] of ['clear','switch'].entries()) {
