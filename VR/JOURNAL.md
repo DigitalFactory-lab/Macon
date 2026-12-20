@@ -47,3 +47,41 @@ node VR/tests/session.mjs
 La visite, la souris, la mise en page mobile et le chargement des deux pages VR ont également été vérifiés dans Chromium. Les tests de suivi et des manettes sont simulés.
 
 **Prochaine vérification sur casque** — sur Quest 3, contrôler le confort du suivi, poser à plusieurs endroits du muret dont un bloc décalé, faire tomber le bloc, le rappeler puis aller au portail et revenir. Répéter sur VIVE Focus Vision et vérifier les boutons reconnus par son navigateur.
+
+## 20 décembre 2026 · V8 · Contrôle des baies en binôme
+
+[Essayer le mètre](https://digitalfactory-lab.github.io/Macon/VR/mesure.html?v=8) · [Plan de référence A3](https://digitalfactory-lab.github.io/Macon/VR/Declic-Chantier-VR-RDC.pdf) · [Comparer les rendus](https://digitalfactory-lab.github.io/Macon/VR/rendu.html?v=8)
+
+La mission reprend le plan pédagogique du rez-de-chaussée de 11 × 9 m. Imprimer le plan à 100 % sur A3 pour conserver l’échelle 1/50. Le stagiaire avec le plan identifie la façade et l’angle, puis guide son collègue sans annoncer les cotes. Celui qui porte le casque mesure l’ouverture en bas et en haut puis le retrait depuis la mire rouge et blanche. À chaque fois, il annonce ses deux points et la distance en centimètres. Les deux stagiaires comparent les relevés au plan et expliquent ce qu’ils signaleraient au chef d’équipe. Ils échangent les rôles pour le garage.
+
+- Dans le navigateur du casque, sélectionner « Entrer en VR ». Une pression sur la gâchette fixe le crochet. Une deuxième pression arrête le ruban. Viser les deux cercles de même hauteur pour inscrire le relevé. A ou X et la poignée rembobinent le mètre. B ou Y change de façade. Les deux boutons du cadran fonctionnent aussi à la gâchette.
+- À la souris ou au toucher, sélectionner les deux points. Les onglets « Jardin » et « Rue » conservent les relevés de chaque façade tant que la page reste ouverte. Le bouton « ? » permet de remettre les deux fiches à zéro pour le groupe suivant.
+- La mesure libre est limitée au plan de chaque baie. Les repères se trouvent à 30 et 110 cm au-dessus de la dalle. Le mètre s’accroche aux arêtes de la géométrie exportée. La mire prolonge l’angle de dalle dans le plan de mesure. Le cadran est fixé à la façade.
+- Les écarts sont propres à la mission. La visite et la pose du bloc gardent la géométrie V7. Les améliorations d’éclairage et de matières de cette étape concernent les deux postes du mètre.
+
+<details>
+<summary>Corrigé pour le formateur</summary>
+
+| Ouverture et repère sur le plan, côté rue en bas | Plan | Mesures du chantier V8 | Constat |
+| --- | --- | --- | --- |
+| Séjour, angle supérieur droit | Baie de 300 cm à 80 cm de l’angle | Bas 300 cm, haut 300 cm, retrait 84 cm | Les deux tableaux sont déplacés de 4 cm vers la cuisine. La largeur seule ne révèle pas l’écart. |
+| Garage, angle inférieur gauche | Baie de 250 cm à 60 cm de l’angle | Bas 250 cm, haut 247 cm, retrait 60 cm | Les trois rangs supérieurs du tableau droit réduisent l’ouverture de 3 cm. |
+
+Les deux décalages ont été créés pour l’exercice. Les mesurer ne permet pas de conclure à une tolérance d’exécution. Faire préciser ce qui doit être contrôlé sur place et à qui transmettre l’écart. Ce support pédagogique reste à valider avec Construform.
+
+</details>
+
+### Reprise du projet et essais
+
+- [Dernière version V7](https://github.com/DigitalFactory-lab/Macon/tree/668135aef6dcd5c2dcf233971a3eb099b99aaea4/VR) · [Variante de la maquette et plan](https://github.com/DigitalFactory-lab/Macon/commit/a055fc792ae0b87301bf3ca3de78c8cd3d37ee96) · [Mètre et commandes](https://github.com/DigitalFactory-lab/Macon/commit/966fb81054deef0572b666190366f55c94f6c7a4).
+- `releves.js` lit les triangles de la dalle et des blocs. `ruban.js` dessine l’outil et le cadran. `vr-mesure.js` traite les rayons et les boutons. `session7.js` reste commun aux trois activités VR.
+- `lumiere.py` produit une texture commune d’éclairage et les coordonnées correspondantes. Il calcule la visibilité du soleil et l’occlusion sur la géométrie fixe, avec Blender en arrière-plan. `lumiere.js` et `matieres.js` appliquent ces données à la scène. La comparaison montre trois paires de captures issues du même modèle WebXR, avec la même position de caméra et sans le mètre.
+- Après tout changement de géométrie, régénérer ensemble les fichiers de la mission et de l’éclairage. Les commandes suivantes partent de la racine du dépôt avec le fichier Blender V7, Blender 4.3.2, Python, NumPy, SciPy, Pillow et Node.js 24.
+
+```sh
+blender -b Declic-Chantier-V7.blend -t 4 --python-exit-code 1 -P VR/sources/releve.py
+python VR/sources/lumiere.py
+for test in VR/tests/*.mjs; do node "$test" || exit 1; done
+```
+
+Les essais sur écran couvrent les six relevés, les mesures en biais, les deux sens de lecture, la remise à zéro, les commandes tactiles simulées et la comparaison avant/après. Le suivi et les manettes ont été simulés. Il reste à vérifier la fluidité, la taille du texte, la stabilité de la visée, le changement de façade et le retour au menu sur Quest 3 et VIVE Focus Vision. L’application autonome sous Unreal reste à développer.

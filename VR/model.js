@@ -1,5 +1,5 @@
 import * as T from './three.js'
-async function geom(path){
+export async function geom(path){
  const resp=await fetch(path)
  if(!resp.ok)throw Error('Modèle indisponible')
  const compressed=await resp.arrayBuffer()
@@ -10,20 +10,22 @@ async function geom(path){
  const {gunzipSync}=await import('./inflate.js')
  return gunzipSync(new Uint8Array(compressed)).slice().buffer
 }
-export async function buildScene(scene,renderer,{asset='visite',version=7}={}){
+export async function buildScene(scene,renderer,{asset='visite',version=7,bake=null}={}){
  const loader=new T.TextureLoader()
  async function texture(path,color=true){
   const t=await loader.loadAsync(path);t.colorSpace=color?T.SRGBColorSpace:T.NoColorSpace
   t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());return t
  }
- const [{groups,trees},data]=await Promise.all([
+ const [{groups,trees},data,lighting]=await Promise.all([
   fetch(asset+'.json?v='+version).then(r=>r.json()),
-  geom(asset+'.dat?v='+version)
+  geom(asset+'.dat?v='+version),bake
  ])
  if(data.byteLength!==22*groups.reduce((a,g)=>a+g[1],0))throw Error('Géométrie incomplète')
+ if(lighting && lighting.count!==data.byteLength/22)throw Error('Éclairage incompatible avec le modèle')
  const points=new Int16Array(data),bytes=new Uint8Array(data)
  let p=0
  const materials=groups.map(async ([name,count])=>{
+  const first=p/22
   const n=count*3,pos=new Float32Array(n*3),rgb=new Uint8Array(n*3),uv=new Float32Array(2*n),g=new T.BufferGeometry()
   const withMap=name!=='mat'&&name!=='metallic'
   for(let i=0;i<count;i++,p+=22){
@@ -36,11 +38,16 @@ export async function buildScene(scene,renderer,{asset='visite',version=7}={}){
    for(let k=0;k<3;k++){
     const a=j+k*3,b=i*6+k*2,X=pos[a],Y=pos[a+1],Z=-pos[a+2]
     uv[b]=(nx>ny&&nx>nz?Z:X)*scale;uv[b+1]=(ny>=nx&&ny>=nz?Z:Y)*scale
-    const shade=name==='bloc'||name==='joint'?Math.min(1,.7+Y*.77):1
+    const shade=!lighting&&(name==='bloc'||name==='joint')?Math.min(1,.7+Y*.77):1
     for(let d=0;d<3;d++)rgb[a+d]=Math.round((bytes[p+18+d]**2/255)*shade)
    }
   }
   g.setAttribute('position',new T.BufferAttribute(pos,3));g.setAttribute('color',new T.BufferAttribute(rgb,3,true));g.setAttribute('uv',new T.BufferAttribute(uv,2));g.computeVertexNormals()
+  if(lighting){
+   const map=withMap?await texture('mats/'+name+'.webp'):null
+   const mesh=new T.Mesh(g,lighting.material(name,g,first,map))
+   mesh.name=name;scene.add(mesh);return
+  }
   const opt={side:T.DoubleSide,roughness:.89,vertexColors:true}
   if(withMap){
    const [map,normalMap]=await Promise.all([texture('mats/'+name+'.webp'),texture('mats/'+name+'-n.webp',false)])

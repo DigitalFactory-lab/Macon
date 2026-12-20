@@ -1,5 +1,6 @@
 import * as T from './three.js'
 import { buildScene } from './model.js?v=8'
+import { daylight } from './lumiere.js'
 import { enter } from './session7.js?v=8'
 import { surveys, makeMeter, formatCM } from './releves.js'
 import { equipment, display, pointer } from './ruban.js'
@@ -20,19 +21,9 @@ function lights() {
   scene.background = new T.Color(0xabdaef)
   scene.fog = new T.FogExp2(0xcde1ed,.0135)
   const sun = new T.DirectionalLight(0xffebce,3.25)
-  sun.position.set(17,16.3,-10)
+  sun.position.set(12.8,9.2,-11.2)
   sun.target.position.set(5,0,-5)
   scene.add(sun,sun.target,new T.HemisphereLight(0xe4f3ff,0xd3bea6,1.77))
-  if (!supported) {
-    renderer.shadowMap.enabled = true
-    renderer.shadowMap.type = T.PCFSoftShadowMap
-    sun.castShadow = true
-    sun.shadow.mapSize.set(2048,2048)
-    Object.assign(sun.shadow.camera,{left:-14,right:14,top:14,bottom:-14,near:.5,far:48})
-    sun.shadow.camera.updateProjectionMatrix()
-    sun.shadow.normalBias = .008
-    sun.shadow.bias = -.00015
-  }
 }
 
 function createStation(site) {
@@ -83,7 +74,6 @@ function draw(control) {
     frame = 0
     if (inVR || renderer.xr.isPresenting) return
     renderer.render(scene,camera)
-    renderer.shadowMap.autoUpdate = false
   })
 }
 
@@ -235,15 +225,8 @@ async function init() {
   renderer.xr.enabled = true
   renderer.xr.setFramebufferScaleFactor(.72)
   lights()
-  await buildScene(scene,renderer,{asset:'releve',version:8})
+  await buildScene(scene,renderer,{asset:'releve',version:8,bake:daylight()})
   if (supported) {
-    scene.traverse(mesh=>{
-      const mat = mesh.material
-      if (!mat?.isMeshStandardMaterial) return
-      mesh.material = new T.MeshLambertMaterial({color:mat.color,map:mat.map,vertexColors:mat.vertexColors,side:mat.side})
-      if (mat.map) mat.map.anisotropy = 1
-      mat.dispose()
-    })
     start.querySelector('span').textContent = 'Entrer en VR'
     start.setAttribute('aria-label','Entrer en VR')
   }

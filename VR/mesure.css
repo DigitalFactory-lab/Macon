@@ -105,6 +105,14 @@ dialog b {color:var(--light)}
   dialog small {font-size:.6rem;letter-spacing:.09em}
   .actions button,.actions a {width:100%}
 }
+@media (max-width:350px) {
+  .identity small {display:none}
+  .identity h1 {font-size:18px}
+  #readout {grid-template-columns:78px auto 35px;gap:6px}
+  #value {font-size:1.75rem}
+  #hint {font-size:.73rem}
+  dt {font-size:.69rem}
+}
 @media (max-height:530px) and (orientation:landscape) {
   header {top:8px}
   nav {top:0}
