@@ -5,9 +5,9 @@ import { buildScene } from './model.js?v=8'
 import { daylight } from './lumiere.js?v=9'
 import { enter } from './session7.js?v=14'
 import { loadGround } from './sol.js?v=12'
-import { surveys, makeMeter, formatCM } from './releves.js?v=14'
-import { equipment, display, pointer } from './ruban.js?v=14'
-import { cast, immersiveMeter } from './vr-mesure.js?v=14'
+import { surveys, makeMeter, formatCM } from './releves.js?v=14.2'
+import { equipment, display, pointer } from './ruban.js?v=14.2'
+import { cast, immersiveMeter } from './vr-mesure.js?v=14.2'
 
 const el = id => document.getElementById(id)
 const canvas = el('scene'), guide = el('guide'), start = el('vr')
@@ -40,7 +40,7 @@ if(autonomous){
 }else{
   document.querySelector('.identity small').textContent='02 · Guidé'
   el('modeLink').textContent='Passer en autonomie'
-  el('modeLink').href='mesure.html?v=14.1'
+  el('modeLink').href='mesure.html?v=14.2'
 }
 function createStation(site) {
   site.autonomous=autonomous
@@ -57,7 +57,7 @@ function hintFor(state) {
   if(autonomous) {
     if(state.end)return 'Annonce la distance et les deux points. Vise un nouveau départ pour continuer.'
     if(state.hook)return 'Valide le deuxième point pour ajouter la distance à l’historique.'
-    return 'Vise deux points sur le mur ou la mire. Tu peux reprendre autant de mesures que nécessaire.'
+    return 'Pour mesurer depuis l’angle, vise le trait jaune de la mire puis le bord de baie le plus proche.'
   }
   if (supported && !state.hook && !state.count) return 'En VR, pousse le joystick gauche, vise le sol et relâche. Tourne avec le droit.'
   if (state.complete && state.last) return current.site.id==='jardin'

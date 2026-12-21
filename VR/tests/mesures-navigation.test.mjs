@@ -10,6 +10,7 @@ import {positionRig,stops} from '../stations.js'
 import {exitSign} from '../sortie.js'
 import {cast} from '../vr-mesure.js'
 import {board} from '../ruban.js'
+import {sites as orders} from '../ordre.js'
 
 const file=name=>readFileSync(new URL('../'+name,import.meta.url))
 const data=name=>gunzipSync(file(name+'.dat'))
@@ -69,6 +70,27 @@ test('Cadran · les lignes de résultats ne déclenchent aucune action',()=>{
  assert.equal(point(.4,-.17).control,null)
  assert.equal(point(-.4,-.36).control,'clear')
  assert.equal(point(.4,-.36).control,'switch')
+})
+test('Jardin · viser la mire donne le zéro de la dalle et un relevé de 84 cm',()=>{
+ const garden={...sites[0],autonomous:true}
+ const onWall=(x,y,inVR)=>cast(garden,new Ray(
+  new Vector3(x-.7,y+.19,2),new Vector3(.7,-.19,-2).normalize()
+ ),inVR)
+ for(const inVR of [false,true]){
+  for(const x of [-.032,0,.026]){
+   const meter=makeMeter(true)
+   const start=onWall(x,.43,inVR)
+   const end=onWall(.80,.46,inVR)
+   assert.ok(meter.press(start.point))
+   assert.equal(start.point.edge,'angle')
+   assert.equal(start.hit.x,0)
+   assert.equal(end.point.edge,'proche')
+   assert.equal(meter.preview(end.point).y,start.point.y)
+   assert.ok(meter.press(end.point))
+   assert.equal(meter.state().length,84)
+   assert.equal(meter.state().length-orders[0].value,4)
+  }
+ }
 })
 const pad=handedness=>({handedness,targetRaySpace:{},gamepad:{mapping:'xr-standard',axes:[0,0,0,0],buttons:[{pressed:false}]}})
 function controller(map=terrain){

@@ -1,5 +1,5 @@
 import * as T from './three.js'
-import { formatCM } from './releves.js?v=14'
+import { formatCM } from './releves.js?v=14.2'
 
 const ink = '#2f3a48'
 const lavender = '#e1d6f7'
@@ -106,19 +106,22 @@ function tape(parent) {
   }
 }
 
-function referencePole(group,autonomous) {
+function referencePole(group) {
   const metal = new T.MeshLambertMaterial({color:0x76808a})
   const red = basic(0xc03c27)
   const white = basic(0xfaf5e9)
-  box(group,metal,.05,.01,.06,.18,.02,.22)
-  box(group,metal,0,.67,-.029,.074,1.34,.039)
-  for (let i=0; i<13; i++) box(group,i%2 ? red : white,0,i*.1+.05,-.005,.064,.1,.009)
-  if(autonomous)return
-  const {texture,ctx} = canvasMap(384,88)
+  // Le bord du piquet côté baie matérialise x=0 dans le plan de mesure.
+  box(group,metal,-.06,.01,.06,.18,.02,.22)
+  box(group,metal,-.037,.67,-.029,.074,1.34,.039)
+  for (let i=0; i<13; i++) box(group,i%2 ? red : white,-.032,i*.1+.05,-.005,.064,.1,.009)
+  box(group,basic(ink),0,.66,.003,.022,1.32,.006)
+  box(group,basic(0xffc24a),0,.66,.008,.008,1.32,.005)
+  const {texture,ctx} = canvasMap(640,112)
   ctx.fillStyle=ink
-  ctx.fillRect(0,0,384,88)
-  label(ctx,'ANGLE DE DALLE',192,46,38,'white')
-  part(group,new T.PlaneGeometry(.58,.133),new T.MeshBasicMaterial({map:texture}),0,1.395,.018)
+  ctx.fillRect(0,0,640,112)
+  label(ctx,'ANGLE DE DALLE',320,38,53,'white')
+  label(ctx,'ZÉRO DU RUBAN',320,85,32,amber)
+  part(group,new T.PlaneGeometry(.68,.119),new T.MeshBasicMaterial({map:texture}),0,1.4,.015)
 }
 
 function targets(group, marks) {
@@ -138,7 +141,12 @@ function targets(group, marks) {
     part(point,center,white,0,0,.003)
     return { point, ring, p }
   })
-  const free = part(group,new T.RingGeometry(.018,.029,24),idle)
+  const free = new T.Group()
+  group.add(free)
+  part(free,new T.CircleGeometry(.033,24),dark)
+  part(free,new T.RingGeometry(.020,.028,24),idle,0,0,.001)
+  part(free,new T.CircleGeometry(.006,20),white,0,0,.002)
+  const aimRing=free.children[1]
   return function update({hook, end, hover}) {
     for (const {point,ring,p} of dots) {
       const current = hover === p
@@ -147,7 +155,10 @@ function targets(group, marks) {
       point.scale.setScalar(current ? 1.24 : 1)
     }
     free.visible = !!hover && (!hover.edge || dots.length===0) && !hover.gap
-    if (free.visible) free.position.set(hover.x,hover.y,.03)
+    if (free.visible) {
+      free.position.set(hover.x,hover.y,.033)
+      aimRing.material = hover.edge ? hot : idle
+    }
   }
 }
 
@@ -157,7 +168,7 @@ export function equipment(scene, site) {
   group.rotation.y = site.direction === 1 ? 0 : Math.PI
   scene.add(group)
   group.updateMatrixWorld(true)
-  referencePole(group,site.autonomous)
+  referencePole(group)
   const updateMarks = targets(group,site.autonomous?[]:site.marks)
   const drawTape = tape(group)
   return {

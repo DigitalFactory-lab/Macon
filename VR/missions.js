@@ -87,7 +87,7 @@ function brief(id){
  <details class="clue"><summary>${first?'Comment examiner un EPI ?':'Vocabulaire de chantier'}</summary><p>${first?'Saisis un équipement et tourne-le pour contrôler les deux faces. Lis sa fiche à ton collègue. Dépose-le sur le mannequin puis justifie ce choix.':'Une baie est une ouverture. Ses tableaux sont les faces latérales qui l’encadrent. Une cote hors tout donne la longueur totale. Sur la maquette, la mire rouge et blanche matérialise l’angle de la dalle.'}</p></details>
  </article><aside><div class="box roles"><h2>${vr} Dans le casque</h2>
  <p>${first?'Ouvre le vestiaire, puis choisis « Entrer en VR ». Tu peux aussi manipuler les objets sur écran.':'Ouvre le chantier, puis choisis « Entrer en VR ». Tu démarres dans la rue. Passe le portail et rejoins la baie indiquée. Sur écran, sélectionne la façade. L’historique garde tes trois dernières mesures par façade. En VR, vise « Quitter la VR » et presse la gâchette pour revenir sur écran.'}</p>
- <a class="button" href="${first?'vestiaire.html?v=14.1':'mesure.html?v=14.1&amp;depart=rue'}">${first?'Ouvrir le vestiaire':'Ouvrir le chantier'} ${arrow}</a>
+ <a class="button" href="${first?'vestiaire.html?v=14.1':'mesure.html?v=14.2&amp;depart=rue'}">${first?'Ouvrir le vestiaire':'Ouvrir le chantier'} ${arrow}</a>
  </div><div class="panel partner"><div><h2>${screen} Sur la tablette</h2><p>Scanne le code ou ouvre le lien. Guide ton collègue à voix haute.</p>
  <a class="back" href="#${first?'documents':'plan'}">${label} ${arrow}</a></div>
  <img src="${first?'docs-epi':'binome'}.png?v=12" alt="Code QR vers la fiche du binôme"></div></aside></div>
@@ -264,7 +264,7 @@ function notebook(side=book.side===1?1:0){
       <details><summary>Décomposer le calcul</summary><p>${job.chain} Identifiez chaque terme sur le dessin et expliquez votre démarche avant de continuer.</p></details></details>
     </form>
     <div id="report" hidden>
-      <p class="sub"><strong>Cote ${job.letter} · ${job.value} cm</strong> &nbsp; <button id="review" class="back">Revoir le calcul</button></p>
+      <p class="sub"><strong>Cote ${job.letter} prévue au plan · ${job.value} cm</strong> &nbsp; <button id="review" class="back">Revoir le calcul</button></p>
       <small>2 · Confronter au terrain</small><p class="sub">Faites préciser chaque point de mesure. Le collègue annonce ses relevés à voix haute. Toutes les valeurs sont en cm.</p>
       <table><thead><tr><th>Mesure</th><th>Plan</th><th>Relevé</th><th>Écart</th></tr></thead>
       <tbody>${rows.map((name,i)=>`<tr><td>${name}</td>${['Plan','Relevé'].map((t,j)=>`<td><input inputmode="decimal" maxlength="6" autocomplete="off" name="f${side}${i}${j}" aria-label="${t} · ${name} en cm"></td>`).join('')}<td><output>—</output></td></tr>`).join('')}</tbody></table>
@@ -328,7 +328,7 @@ function notebook(side=book.side===1?1:0){
     if(bad!==-1)target.textContent='Commence par la colonne Plan. Pour '+row(bad)+', suis les deux traits de cote depuis les points choisis. Le dessin donne la même largeur de référence pour le bas et le haut.'
     else if(wrongPlan!==-1)target.textContent='Reprends la cote lue ou calculée pour '+row(wrongPlan)+'. '+(wrongPlan===2?'Pars de l’angle de la dalle jusqu’au premier bord de l’ouverture.':'Suis les deux traits qui encadrent la baie. Les cotes sont en centimètres.')
     else if(entry!==-1)target.textContent='Demande au collègue de préciser ses repères pour '+row(entry)+' et note la mesure annoncée. '+ask
-    else if(check!==-1)target.textContent='À reprendre ensemble pour '+row(check)+' sur cette maquette. '+(check===2?'Vérifiez que le ruban part de la mire et s’arrête au premier bord.':'Vérifiez la façade et la hauteur des deux points. Une diagonale ne donne pas la largeur.')+' Répétez la mesure avant de modifier la fiche.'
+    else if(check!==-1)target.textContent='À reprendre ensemble pour '+row(check)+' sur cette maquette. '+(check===2?'Vérifiez que le ruban part du trait jaune de la mire et s’arrête au bord le plus proche. Notez la distance affichée par le ruban.':'Vérifiez la façade et la hauteur des deux points. Une diagonale ne donne pas la largeur.')+' Répétez la mesure avant de modifier la fiche.'
     else {
       target.textContent=ask+' Expliquez votre hypothèse, puis comparez-la à la démarche proposée.'
       $('.drill').innerHTML='<details><summary>Voir la démarche</summary><p>'+(side?'En bas, 250 − 250 = 0 cm. En haut, 247 − 250 = −3 cm. Les deux largeurs diffèrent. On ne peut pas dire quel bord est en cause avec ces seules mesures. Quels contrôles demander ?':'Les deux largeurs correspondent aux 300 cm du plan. Depuis l’angle, 84 − 80 = +4 cm. Le bord proche est donc 4 cm plus loin de la mire que prévu. Quelle erreur aurait-on manquée en ne mesurant que la largeur ?')+'</p></details>'

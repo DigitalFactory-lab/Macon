@@ -1,6 +1,6 @@
 import * as T from './three.js'
-import { aim } from './releves.js?v=14'
-import { board } from './ruban.js?v=14'
+import { aim } from './releves.js?v=14.2'
+import { board } from './ruban.js?v=14.2'
 
 // Même plan de mesure à la souris et avec le rayon de chaque manette.
 export function cast(site, ray, inVR, radius = .14) {
@@ -88,6 +88,8 @@ export function immersiveMeter(app) {
       ray.origin.setFromMatrixPosition(transform)
       ray.direction.set(0,0,-1).transformDirection(transform)
       const target = cast(station.site,ray,station.screen?.panel.visible ?? true)
+      const preview = station.meter.preview(target?.point)
+      if (preview?.edge) target.hit.y = preview.y
       const hand = input.handedness === 'left' ? 0 : 1
       station.pointers[hand](ray.origin,target?.hit)
       if (action && !command) {

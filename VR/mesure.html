@@ -13,7 +13,7 @@
   <div id="effects"></div>
   <header>
     <div class="identity">
-      <a class="circle" href="./?v=14.1#mission-02" title="Retour à la mission" aria-label="Retour à la mission">
+      <a class="circle" href="./?v=14.2#mission-02" title="Retour à la mission" aria-label="Retour à la mission">
         <svg viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg>
       </a>
       <div>
@@ -73,7 +73,7 @@
     <p><b>Sur le chantier</b> Vise un repère puis valide avec la gâchette. Recommence sur le bord opposé, à la même hauteur. Sur écran, touche ou clique sur les repères.</p>
     <ul>
       <li>Mesure la largeur en bas puis en haut.</li>
-      <li>Mesure de l’angle de dalle jusqu’au bord le plus proche.</li>
+      <li>Vise le trait jaune sur le bord de la mire. Il indique le zéro à l’angle de dalle. Relie ce point au bord de baie le plus proche, à la même hauteur.</li>
       <li>Annonce chaque valeur et précise tes points de départ et d’arrivée.</li>
     </ul>
     <p><b>À deux</b> Comparez les trois relevés au plan. Que signaleriez-vous au chef d’équipe ? Échangez les rôles pour l’autre façade.</p>
@@ -81,13 +81,14 @@
     <div class="controls">
       <p><b>Dans le casque</b> · Pousse le joystick gauche vers l’avant et vise le sol avec cette manette. Relâche sur le cercle vert pour te déplacer. Une croix rouge bloque le déplacement. Tire vers toi pour annuler. Le joystick droit te fait tourner par pas de 30°.</p>
       <p><b>Mesurer</b> · La gâchette valide un point. Le mètre est disponible à l’extérieur, devant le séjour et le garage. Tu peux changer de position entre deux prises sur la même façade.</p>
+      <p><b>Depuis l’angle de dalle</b> · Vise le trait jaune de la mire puis le bord de baie le plus proche, à la même hauteur. Compare la distance relevée à la cote calculée sur le plan.</p>
       <p><b>A ou X</b> rembobine le ruban sans effacer les relevés. <b>B ou Y</b> passe directement à l’autre façade.</p>
       <p><b>Pour sortir</b>, vise « Quitter la VR » en haut à gauche et appuie sur la gâchette. Tu retrouveras tes relevés à l’écran.</p>
     </div>
     <div class="actions">
       <a class="primary" href="Declic-Chantier-VR-RDC.pdf?v=12" target="_blank" rel="noopener">Ouvrir le plan A3</a>
-      <a href="./?v=14.1#plan" target="_blank" rel="noopener">Espace binôme</a>
-      <a id="modeLink" href="mesure.html?v=14.1&amp;mode=guide">Essai guidé</a>
+      <a href="./?v=14.2#plan" target="_blank" rel="noopener">Espace binôme</a>
+      <a id="modeLink" href="mesure.html?v=14.2&amp;mode=guide">Essai guidé</a>
       <button id="reset">Effacer les relevés</button>
     </div>
   </dialog>
@@ -98,9 +99,9 @@
     <p id="travel"></p>
     <form method="dialog" class="actions">
       <button class="primary">Revoir les mesures</button>
-      <a href="./?v=14.1#mission-02">Quitter la mission</a>
+      <a href="./?v=14.2#mission-02">Quitter la mission</a>
     </form>
   </dialog>
-  <script type="module" src="mesure.js?v=14.1"></script>
+  <script type="module" src="mesure.js?v=14.2"></script>
 </body>
 </html>

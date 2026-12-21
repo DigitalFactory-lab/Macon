@@ -112,6 +112,10 @@ function target(a, b) {
   return edges.includes('angle') ? 'angle' : a.level
 }
 
+function measuresFromCorner(a, b) {
+  return (a.edge === 'angle' && b.edge === 'proche') || (a.edge === 'proche' && b.edge === 'angle')
+}
+
 export function makeMeter(autonomous=false) {
   function level(p){
     // Tolérance de visée uniquement. Ne pas déplacer la mesure sur un autre rang.
@@ -178,8 +182,15 @@ export function makeMeter(autonomous=false) {
       else instruction = 'Mesure libre · vise les repères pour la noter'
     }
     if (!end && hover?.gap) instruction = 'Vise le bord de l’ouverture'
-    if(autonomous)instruction=end?'Mesure n° '+count+' enregistrée':hover?.gap?'Vise le bord de l’ouverture':hook?'Vise le point d’arrivée':'Choisis le point de départ'
+    if(autonomous){
+      if(end) instruction = measuresFromCorner(hook,end) && Math.abs(hook.y-end.y) <= .005
+        ? 'N° '+count+' · Angle de dalle → bord proche'
+        : 'Mesure n° '+count+' enregistrée'
+      else if(hover?.edge === 'angle') instruction = 'Accroche sur le zéro de la mire'
+      else if(hover?.gap) instruction = 'Vise le bord de l’ouverture'
+      else instruction = hook ? 'Vise le point d’arrivée' : 'Choisis le point de départ'
+    }
     return { hook, end, hover, length, recorded, history, last, complete, count, autonomous, instruction: flash || instruction }
   }
-  return { point, press, state, clear, reset }
+  return { point, press, state, clear, reset, preview:level }
 }
