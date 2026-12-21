@@ -1,13 +1,13 @@
 import * as T from './three.js'
-import {equipment, kinds} from './equipement.js?v=12'
-import {gear} from './tenue.js?v=12'
-import {cabin} from './cabine.js?v=12'
-import {board,actions} from './panneau.js?v=12'
-import {interactions,vestiaireXR} from './gestes.js?v=12'
+import {equipment, kinds} from './equipement.js?v=14'
+import {gear} from './tenue.js?v=14'
+import {cabin} from './cabine.js?v=14'
+import {board,actions} from './panneau.js?v=14'
+import {interactions,vestiaireXR} from './gestes.js?v=14'
 import {buildScene} from './model.js?v=8'
 import {daylight} from './lumiere.js?v=9'
 import {loadGround} from './sol.js?v=12'
-import {enter} from './session7.js?v=12'
+import {enter} from './session7.js?v=14'
 
 const $=id=>document.getElementById(id)
 const model=equipment(),canvas=$('room'),detail=$('detail')

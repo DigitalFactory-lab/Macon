@@ -1,5 +1,5 @@
 import * as T from './three.js'
-import { formatCM } from './releves.js'
+import { formatCM } from './releves.js?v=14'
 
 const ink = '#2f3a48'
 const lavender = '#e1d6f7'
@@ -208,8 +208,15 @@ export function display(group, site) {
     label(ctx,text,600,219,43,'white')
     ctx.fillStyle='#474e62'
     ctx.fillRect(45,268,1110,2)
-    for (const [i,k] of ['bas','haut','angle'].entries()) {
-      label(ctx,(state.autonomous?'PRISE '+(1+i+Math.max(0,state.count-3)):['BAS','HAUT','DEPUIS L’ANGLE'][i]),200+400*i,309,29,lavender)
+    if (state.autonomous) {
+      label(ctx,'HISTORIQUE   ·   3 DERNIÈRES MESURES',600,302,31,lavender)
+      if (!state.count) label(ctx,'Aucune mesure sur cette façade',600,363,38,'white')
+      state.history.forEach(({number,value},i)=>{
+        const x=600+(i-(state.history.length-1)/2)*388
+        label(ctx,'N° '+number+'   '+formatCM(value),x,363,38,number===state.count?amber:'white')
+      })
+    } else for (const [i,k] of ['bas','haut','angle'].entries()) {
+      label(ctx,['BAS','HAUT','DEPUIS L’ANGLE'][i],200+400*i,309,29,lavender)
       label(ctx,formatCM(recorded[k]),200+400*i,365,48,'white')
     }
     for (const [i,action] of ['clear','switch'].entries()) {

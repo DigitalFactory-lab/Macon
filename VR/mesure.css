@@ -141,3 +141,22 @@ button:not(:disabled):hover:not([aria-pressed=true]),a:hover{background:var(--bl
 @media(max-height:530px) and (orientation:landscape){nav{top:0}.identity{padding:3px 10px 3px 4px}#value{font-size:1.08rem}#readout{grid-template-columns:101px auto 34px}}
 
 #guide-title{padding-right:36px}
+
+#history{display:flex;align-items:center;gap:14px;background:var(--tint);border-top:var(--hair);padding:10px 20px;font-size:.81rem}
+#history strong{font-weight:600;line-height:1.28}
+#history strong span{display:block;color:var(--grey);font-size:.73rem;font-weight:400}
+#history ol{display:flex;align-items:center;justify-content:flex-end;flex:1;list-style:none;padding:0;margin:0;gap:15px;color:var(--grey)}
+#history li{white-space:nowrap;display:flex;align-items:center;gap:6px}
+#history b{font-size:.89rem;font-weight:600;color:var(--ink)}
+#history li:last-child b{color:var(--purple)}
+@media(max-width:680px){
+ #history{padding:9px 12px;gap:8px;font-size:.73rem}
+ #history ol{gap:12px}
+ #history li:not(.empty){flex-direction:column;gap:0;align-items:flex-start}
+ #history b{font-size:.79rem}
+}
+@media(max-width:440px){
+ #history{display:block}
+ #history strong{display:flex;justify-content:space-between}
+ #history ol{justify-content:flex-start;column-gap:5vw;margin-top:5px}
+}

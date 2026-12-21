@@ -1,18 +1,20 @@
 import {Matrix4,Vector3} from './three.js'
 import {anchor,controls,offsetSpace} from './tracking7.js?v=11'
-import {navigation,relocate} from './navigation.js?v=11'
+import {navigation,relocate} from './navigation.js?v=14'
+import {exitSign} from './sortie.js?v=14'
 import {stops} from './stations.js?v=8'
 export async function enter({renderer,scene,camera,bench,activity,session,done,initialStop=0,ground}){
  let ended=false,closing=false,reason='',space=null,point=bench?2:initialStop
  let good=0,badSince=null,shown=false,readyAt=Infinity,started=performance.now()
- let resets=0,misses=0,blackUntil=0
+ let resets=0,misses=0,blackUntil=0,jumps=0,turns=0
  const matrix=new Matrix4(),head=new Vector3()
  const nav=ground?navigation(scene,ground):null
+ const exit=exitSign(scene,session,()=>end('VR quittée.'))
  if(bench)ground?.workshop(bench)
  function end(message){
   if(ended||closing)return
   closing=true;reason=message
-  session.end().catch(()=>{closing=false})
+  session.end().catch(()=>{closing=false;reason=''})
  }
  function clear(){
   renderer.setClearColor(0x10151d,1)
@@ -23,10 +25,15 @@ export async function enter({renderer,scene,camera,bench,activity,session,done,i
   renderer.setAnimationLoop(null)
   renderer.xr.setReferenceSpace(null)
   nav?.dispose()
+  exit.dispose()
   bench?.reset()
-  activity?.finish()
   const seconds=((performance.now()-started)/1000).toFixed(1)
-  done((reason||('Session terminée par le casque ou le navigateur '+(shown?'après affichage':'avant affichage')+'.'))+' Durée '+seconds+' s · Recentrages '+resets+' · Images sans suivi '+misses+'.')
+  // Laisser Three.js restaurer la taille du canevas et le rendu sur écran.
+  setTimeout(()=>{
+   activity?.finish()
+   done((reason||('Session terminée par le casque ou le navigateur '+(shown?'après affichage':'avant affichage')+'.'))+' Durée '+seconds+' s · Recentrages '+resets+' · Images sans suivi '+misses+'.',
+    {jumps,turns,shown,reason})
+  },0)
  },{once:true})
  try{
   let floor=true
@@ -44,6 +51,7 @@ export async function enter({renderer,scene,camera,bench,activity,session,done,i
    reanchor()
   }):null
   function pause(){
+   exit.hide()
    nav?.cancel()
    activity?.suspend()
    good=0;badSince=null;readyAt=Infinity
@@ -57,7 +65,7 @@ export async function enter({renderer,scene,camera,bench,activity,session,done,i
   session.addEventListener('visibilitychange',pause)
   if(!bench&&!activity){
    session.addEventListener('select',e=>{
-    if(performance.now()<readyAt||!space||nav?.active)return
+    if(closing||performance.now()<readyAt||!space||nav?.active)return
     point=(point+stops.length+(e.inputSource.handedness==='left'?-1:1))%stops.length
     reanchor()
    })
@@ -70,6 +78,7 @@ export async function enter({renderer,scene,camera,bench,activity,session,done,i
     if(session.visibilityState==='visible-blurred'){pause();clear();return}
     const pose=frame.getViewerPose(base)
     if(!pose||pose.emulatedPosition){
+     exit.hide()
      nav?.cancel()
      activity?.suspend()
      good=0;readyAt=Infinity;misses++
@@ -88,9 +97,14 @@ export async function enter({renderer,scene,camera,bench,activity,session,done,i
     if(time<blackUntil){clear();return}
     head.copy(pose.transform.position).applyMatrix4(matrix)
     const ready=performance.now()>=readyAt
+    exit.tick(time,frame,space,head,pose.transform.orientation,matrix,ready&&!nav?.active)
+    if(closing||ended)return
     const wasAiming=nav?.active
     const action=nav?.tick(time,frame,space,head,ready&&!bench?.held&&!bench?.busy&&!activity?.held)
     if(action){
+     if(action.to)jumps++
+     else turns++
+     exit.hide()
      relocate(matrix,head,action,floor)
      space=offsetSpace(base,matrix)
      renderer.xr.setReferenceSpace(space)

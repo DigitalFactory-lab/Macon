@@ -1,5 +1,5 @@
 import {methodes} from './demarche.js?v=10'
-import {jobs,sites} from './ordre.js?v=12'
+import {jobs,sites} from './ordre.js?v=14'
 const $ = s=>document.querySelector(s)
 const root = $('#app')
 const icon = path=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg>`
@@ -86,8 +86,8 @@ function brief(id){
  ${list.map((job,i)=>`<div class="step"><b>${i+1}</b><div><h3>${job.title||job.name}</h3><p>${job.brief}</p></div></div>`).join('')}
  <details class="clue"><summary>${first?'Comment examiner un EPI ?':'Vocabulaire de chantier'}</summary><p>${first?'Saisis un équipement et tourne-le pour contrôler les deux faces. Lis sa fiche à ton collègue. Dépose-le sur le mannequin puis justifie ce choix.':'Une baie est une ouverture. Ses tableaux sont les faces latérales qui l’encadrent. Une cote hors tout donne la longueur totale. Sur la maquette, la mire rouge et blanche matérialise l’angle de la dalle.'}</p></details>
  </article><aside><div class="box roles"><h2>${vr} Dans le casque</h2>
- <p>${first?'Ouvre le vestiaire, puis choisis « Entrer en VR ». Tu peux aussi manipuler les objets sur écran.':'Ouvre le chantier, puis choisis « Entrer en VR ». Tu démarres dans la rue. Passe le portail et rejoins la baie indiquée. Sur écran, sélectionne la façade.'}</p>
- <a class="button" href="${first?'vestiaire.html?v=12':'mesure.html?v=12&amp;depart=rue'}">${first?'Ouvrir le vestiaire':'Ouvrir le chantier'} ${arrow}</a>
+ <p>${first?'Ouvre le vestiaire, puis choisis « Entrer en VR ». Tu peux aussi manipuler les objets sur écran.':'Ouvre le chantier, puis choisis « Entrer en VR ». Tu démarres dans la rue. Passe le portail et rejoins la baie indiquée. Sur écran, sélectionne la façade. L’historique garde tes trois dernières mesures par façade. En VR, vise « Quitter la VR » et presse la gâchette pour revenir sur écran.'}</p>
+ <a class="button" href="${first?'vestiaire.html?v=14':'mesure.html?v=14&amp;depart=rue'}">${first?'Ouvrir le vestiaire':'Ouvrir le chantier'} ${arrow}</a>
  </div><div class="panel partner"><div><h2>${screen} Sur la tablette</h2><p>Scanne le code ou ouvre le lien. Guide ton collègue à voix haute.</p>
  <a class="back" href="#${first?'documents':'plan'}">${label} ${arrow}</a></div>
  <img src="${first?'docs-epi':'binome'}.png?v=12" alt="Code QR vers la fiche du binôme"></div></aside></div>
@@ -110,10 +110,10 @@ function documents(index=0){
 function practice(){
   root.innerHTML=`<div class="page">${back}${entry('Prise en main','Découvrir le','chantier','Choisis ton support pour te familiariser avec les commandes avant la première mission.')}
     <div class="pair"><article class="box"><img src="portail.webp" alt="Accès du chantier depuis la rue">
-    <h2>Se déplacer et observer</h2><p>Sur écran, fais glisser la vue et utilise le disque pour avancer. Dans le casque, pousse le joystick gauche, vise le sol et relâche sur le cercle vert. Le joystick droit te fait tourner par pas de 30°.</p>
-    <div class="actions"><a class="button" href="visite.html?v=12">${screen} Sur écran</a><a class="button alt" href="visite-simple.html?v=12">${vr} Dans le casque</a></div></article>
+    <h2>Se déplacer et observer</h2><p>Sur écran, fais glisser la vue et utilise le disque pour avancer. Dans le casque, pousse le joystick gauche, vise le sol et relâche sur le cercle vert. Le joystick droit te fait tourner par pas de 30°. Pour sortir, vise « Quitter la VR » et valide avec la gâchette.</p>
+    <div class="actions"><a class="button" href="visite.html?v=12">${screen} Sur écran</a><a class="button alt" href="visite-simple.html?v=14">${vr} Dans le casque</a></div></article>
     <article class="box"><img src="joints.webp" alt="Bloc et niveau contre un mur en construction"><h2>Manipuler un bloc</h2><p>Saisis le bloc sur la palette, tourne-le puis relâche-le sur le muret. Recommence librement pour trouver une position stable.</p>
-    <div class="actions"><a class="button" href="pc.html?v=12">${screen} Sur écran</a><a class="button alt" href="vr.html?v=12">${vr} Dans le casque</a></div></article></div></div>`
+    <div class="actions"><a class="button" href="pc.html?v=12">${screen} Sur écran</a><a class="button alt" href="vr.html?v=14">${vr} Dans le casque</a></div></article></div></div>`
 }
 function task(id,step=0){
   const list=scenarios[id],q=list[step],last=step===list.length-1
@@ -121,7 +121,7 @@ function task(id,step=0){
   const prefix=`Atelier ${code(id-4)} &nbsp; / &nbsp; ${modes[id]}`
   const movable=id===7&&step===1
   const split=titles[id].indexOf(' ')
-  const extra=id===7?'<a class="button alt" href="vr.html?v=12">Manipuler un bloc</a>':''
+  const extra=id===7?'<a class="button alt" href="vr.html?v=14">Manipuler un bloc</a>':''
   const note=id===8?`<section class="draft"><label>Ton message au chef d’équipe<textarea rows="3" maxlength="510" placeholder="Formule d’abord ton propre constat."></textarea></label><p>Tu peux aussi le dire à ton collègue. Après la comparaison, reprends ton message si nécessaire.</p>
     <button class="button" type="button" id="compare">Examiner les propositions ${arrow}</button></section>`:id===8?`<section class="draft"><label>Ton message au chef d’équipe<textarea rows="3" maxlength="510" placeholder="Formule d’abord ton propre constat."></textarea></label><p>Tu peux aussi le dire à ton collègue. Après la comparaison, reprends ton message si nécessaire.</p>
     <button class="button" type="button" id="compare">Comparer les formulations ${arrow}</button></section>`:''

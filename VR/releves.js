@@ -121,6 +121,9 @@ export function makeMeter(autonomous=false) {
     return {...p,y:hook.y}
   }
   let count=0
+  // En autonomie, les prises sont des distances libres, jamais des réponses
+  // aux trois contrôles du mode guidé. Chaque façade possède son historique.
+  const history=[]
   let hook = null, end = null, hover = null, flash = '', last = null
   const recorded = { bas: null, haut: null, angle: null }
   function point(p) {
@@ -133,6 +136,7 @@ export function makeMeter(autonomous=false) {
   }
   function reset() {
     count=0
+    history.length=0
     clear()
     for (const key of Object.keys(recorded)) recorded[key] = null
   }
@@ -153,11 +157,8 @@ export function makeMeter(autonomous=false) {
       }
       end = p
       if(autonomous){
-        if(count>=3){
-          recorded.bas=recorded.haut
-          recorded.haut=recorded.angle
-        }
-        recorded[['bas','haut','angle'][Math.min(count++,2)]]=lengthCM(hook,end)
+        history.push({number:++count,value:lengthCM(hook,end)})
+        if(history.length>3)history.shift()
       }
       last = autonomous?null:target(hook, end)
       if (last) recorded[last] = lengthCM(hook, end)
@@ -168,7 +169,7 @@ export function makeMeter(autonomous=false) {
   function state() {
     const cursor = end || hover
     const length = hook && cursor ? lengthCM(hook, cursor) : null
-    const complete = Object.values(recorded).every(x => x !== null)
+    const complete = !autonomous && Object.values(recorded).every(x => x !== null)
     let instruction = 'Choisis le premier point'
     if (hook) instruction = 'Vise le second point'
     if (end) {
@@ -177,8 +178,8 @@ export function makeMeter(autonomous=false) {
       else instruction = 'Mesure libre · vise les repères pour la noter'
     }
     if (!end && hover?.gap) instruction = 'Vise le bord de l’ouverture'
-    if(autonomous)instruction=end?'Mesure relevée':hook?'Point d’arrivée':'Point de départ'
-    return { hook, end, hover, length, recorded, last, complete, count, autonomous, instruction: flash || instruction }
+    if(autonomous)instruction=end?'Mesure n° '+count+' enregistrée':hover?.gap?'Vise le bord de l’ouverture':hook?'Vise le point d’arrivée':'Choisis le point de départ'
+    return { hook, end, hover, length, recorded, history, last, complete, count, autonomous, instruction: flash || instruction }
   }
   return { point, press, state, clear, reset }
 }

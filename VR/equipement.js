@@ -1,4 +1,4 @@
-import {jobs} from './ordre.js?v=12'
+import {jobs} from './ordre.js?v=14'
 
 // Les modèles et les exigences locales appartiennent au chantier fictif.
 export const kinds={

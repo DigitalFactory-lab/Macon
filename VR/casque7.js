@@ -1,4 +1,4 @@
-import {landmark} from './poste.js?v=12'
+import {landmark} from './poste.js?v=14'
 import {loadGround} from './sol.js?v=12'
 import * as T from './three.js'
 import {buildScene} from './model.js?v=8'
@@ -9,7 +9,7 @@ const orientation=params.get('depuis')==='02'
 if(orientation){
  const step=params.get('etape')==='1'?'1':'0'
  const back=document.querySelector('.back')
- back.href='./?v=12&etape='+step+'#mission-02'
+ back.href='./?v=14&etape='+step+'#mission-02'
  back.textContent='‹ Retour à la mission 02'
  document.querySelector('h1').innerHTML='Se repérer <span>depuis la rue</span>'
  const preview=document.querySelector('.panel img')
@@ -46,7 +46,7 @@ async function init(){
 function retry(message){
  start.disabled=false;status.textContent=message
 }
-import {enter} from './session7.js?v=12'
+import {enter} from './session7.js?v=14'
 start.onclick=async()=>{
  if(active||start.disabled)return
  start.disabled=true

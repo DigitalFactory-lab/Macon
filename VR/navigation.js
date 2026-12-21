@@ -19,7 +19,10 @@ export function relocate(matrix,head,action,floor){
 function axis(input,component){
   const axes=input?.gamepad?.axes
   if(!axes||axes.length<2)return 0
-  return axes[(axes.length>=4?2:0)+component]||0
+  // WebXR réserve 0/1 à la surface tactile et 2/3 au joystick, même
+  // sans surface tactile. Conserver les manettes à deux axes hors standard.
+  const index=input.gamepad.mapping==='xr-standard'||axes.length>=4?2:0
+  return axes[index+component]||0
 }
 
 export function navigation(scene,ground){
@@ -38,7 +41,8 @@ export function navigation(scene,ground){
     if(!enabled){cancel();return}
     let left,right
     for(const input of frame.session.inputSources){
-      if(!input.targetRaySpace||!input.gamepad?.axes?.length)continue
+      if(!input.targetRaySpace||input.hand||input.gamepad?.connected===false)continue
+      if(!(input.gamepad?.axes?.length >= (input.gamepad?.mapping==='xr-standard'?4:2)))continue
       if(input.handedness==='left')left=input
       if(input.handedness==='right')right=input
     }

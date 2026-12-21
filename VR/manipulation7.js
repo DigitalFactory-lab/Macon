@@ -1,4 +1,4 @@
-import {landmark} from './poste.js?v=12'
+import {landmark} from './poste.js?v=14'
 import {loadGround} from './sol.js?v=12'
 import {workshop} from './atelier7.js'
 import * as T from './three.js'
@@ -42,7 +42,7 @@ async function init(){
 function retry(message){
  start.disabled=false;status.textContent=message
 }
-import {enter} from './session7.js?v=12'
+import {enter} from './session7.js?v=14'
 start.onclick=async()=>{
  if(active||start.disabled)return
  start.disabled=true

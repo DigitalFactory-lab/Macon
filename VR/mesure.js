@@ -1,13 +1,13 @@
-import {sites as orders} from './ordre.js?v=12'
-import {landmark} from './poste.js?v=12'
+import {sites as orders} from './ordre.js?v=14'
+import {landmark} from './poste.js?v=14'
 import * as T from './three.js'
 import { buildScene } from './model.js?v=8'
 import { daylight } from './lumiere.js?v=9'
-import { enter } from './session7.js?v=12'
+import { enter } from './session7.js?v=14'
 import { loadGround } from './sol.js?v=12'
-import { surveys, makeMeter, formatCM } from './releves.js?v=10'
-import { equipment, display, pointer } from './ruban.js?v=10'
-import { cast, immersiveMeter } from './vr-mesure.js?v=12'
+import { surveys, makeMeter, formatCM } from './releves.js?v=14'
+import { equipment, display, pointer } from './ruban.js?v=14'
+import { cast, immersiveMeter } from './vr-mesure.js?v=14'
 
 const el = id => document.getElementById(id)
 const canvas = el('scene'), guide = el('guide'), start = el('vr')
@@ -34,13 +34,13 @@ const streetStart=autonomous&&new URLSearchParams(location.search).get('depart')
 if(autonomous){
   document.querySelector('.identity small').textContent='02 · Autonomie'
 
-  el('record').setAttribute('aria-label','Trois dernières mesures dans l’ordre chronologique')
+  el('record').hidden = true
+  el('history').hidden = false
   el('guide-title').textContent='Contrôle en autonomie'
-  el('explain').innerHTML='<p>Décidez ensemble des contrôles utiles. Vise deux points sur le mur ou la mire. Le cadran conserve les trois dernières distances dans l’ordre de prise, y compris les diagonales.</p><p>Annonce les points choisis et la mesure. Le collègue vérifie la pertinence du relevé avec le plan. Recommence si nécessaire.</p>'
 }else{
   document.querySelector('.identity small').textContent='02 · Guidé'
   el('modeLink').textContent='Passer en autonomie'
-  el('modeLink').href='mesure.html?v=12'
+  el('modeLink').href='mesure.html?v=14'
 }
 function createStation(site) {
   site.autonomous=autonomous
@@ -54,8 +54,12 @@ function createStation(site) {
 }
 
 function hintFor(state) {
+  if(autonomous) {
+    if(state.end)return 'Annonce la distance et les deux points. Vise un nouveau départ pour continuer.'
+    if(state.hook)return 'Valide le deuxième point pour ajouter la distance à l’historique.'
+    return 'Vise deux points sur le mur ou la mire. Tu peux reprendre autant de mesures que nécessaire.'
+  }
   if (supported && !state.hook && !state.count) return 'En VR, pousse le joystick gauche, vise le sol et relâche. Tourne avec le droit.'
-  if(autonomous)return 'Les trois dernières mesures sont conservées dans l’ordre de prise.'
   if (state.complete && state.last) return current.site.id==='jardin'
     ? 'Les largeurs suffisent-elles pour situer la baie ? Discutez du retrait.'
     : 'Comparez le haut et le bas. Quel contrôle faut-il demander ?'
@@ -81,7 +85,13 @@ function refreshPanel(state) {
   el('value').textContent = state.length === null ? '— cm' : formatCM(state.length)
   el('step').textContent = state.instruction
   el('hint').textContent = hintFor(state)
-  if(autonomous)document.querySelectorAll('#record dt').forEach((dt,i)=>dt.textContent='Prise '+(1+i+Math.max(0,state.count-3)))
+  if(autonomous){
+    const list=el('history').querySelector('ol')
+    const entries=state.history.map(({number,value})=>'<li>N° '+number+' <b>'+formatCM(value)+'</b></li>').join('')
+    const content=entries||'<li class="empty">Aucune mesure sur cette façade</li>'
+    if(list.innerHTML!==content)list.innerHTML=content
+    return
+  }
   for (const slot of slots) {
     el(slot).textContent = formatCM(state.recorded[slot])
     el(slot).parentElement.classList.toggle('recent',slot === state.last)
@@ -133,7 +143,7 @@ function useSite(next) {
   el('where').textContent = current.site.name + ' · ' + current.site.room
   if(autonomous){
     const order=orders[next.site.id==='jardin'?0:1]
-    el('explain').innerHTML='<p><b>Consigne commune</b> · '+order.brief+'</p><p>Annonce les points choisis et la mesure. Le cadran conserve tes trois dernières prises, y compris les diagonales. Ton collègue les confronte au plan.</p>'
+    el('explain').innerHTML='<p><b>Consigne commune</b> · '+order.brief+'</p><p>Choisis deux points pour prendre une mesure. Annonce la distance et les repères à ton collègue.</p><p><b>Historique</b> · Chaque façade garde ses trois dernières distances, y compris les diagonales. La plus récente est à droite. À la quatrième prise, la plus ancienne disparaît. Tu peux continuer à mesurer.</p>'
   }
   cachedLabel = ''
   if (inVR) draw()
@@ -207,10 +217,13 @@ async function startVR() {
     const session = await navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor']})
     await enter({
       renderer, scene, camera:trackedCamera, session, ground, activity:controller(),
-      done(text) {
+      done(text,report) {
         opening = false
         start.disabled = false
-        if (!text.startsWith('Session terminée par le casque ou le navigateur après affichage')) indicate(text,9000)
+        if(report.shown && (!report.reason || report.reason==='VR quittée.')){
+          el('travel').textContent='Déplacements par téléportation · '+report.jumps+'   /   Rotations de 30° · '+report.turns
+          el('return').showModal()
+        }else indicate(text,9000)
       }
     })
   } catch (e) {
@@ -263,7 +276,7 @@ function enableInput() {
     draw()
   }
   window.addEventListener('keydown',event=>{
-    if (inVR || guide.open || event.key !== 'Escape') return
+    if (inVR || guide.open || el('return').open || event.key !== 'Escape') return
     current.meter.clear()
     draw()
   })

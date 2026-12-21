@@ -6,14 +6,14 @@
   <meta name="theme-color" content="#8C4292">
   <title>Du plan au chantier · Déclic Chantier VR</title>
   <link rel="preload" href="fonts/poppins-700.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="mesure.css?v=10">
+  <link rel="stylesheet" href="mesure.css?v=14">
 </head>
 <body>
   <canvas id="scene" aria-label="Mètre virtuel, viser les repères sur la façade"></canvas>
   <div id="effects"></div>
   <header>
     <div class="identity">
-      <a class="circle" href="./?v=12#mission-02" title="Retour à la mission" aria-label="Retour à la mission">
+      <a class="circle" href="./?v=14#mission-02" title="Retour à la mission" aria-label="Retour à la mission">
         <svg viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg>
       </a>
       <div>
@@ -53,7 +53,11 @@
         <svg viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 2.4 8.3M3 4v6h6"/></svg>
       </button>
     </div>
-    <dl id="record">
+    <div id="history" hidden>
+      <strong>Historique <span>3 dernières mesures</span></strong>
+      <ol aria-label="Mesures de la façade, de la plus ancienne à la plus récente" aria-live="polite"></ol>
+    </div>
+    <dl id="record" aria-label="Les trois contrôles guidés">
       <div><dt>Largeur en bas</dt><dd id="bas">—</dd></div>
       <div><dt>Largeur en haut</dt><dd id="haut">—</dd></div>
       <div><dt>Depuis l’angle</dt><dd id="angle">—</dd></div>
@@ -77,15 +81,26 @@
     <div class="controls">
       <p><b>Dans le casque</b> · Pousse le joystick gauche vers l’avant et vise le sol avec cette manette. Relâche sur le cercle vert pour te déplacer. Une croix rouge bloque le déplacement. Tire vers toi pour annuler. Le joystick droit te fait tourner par pas de 30°.</p>
       <p><b>Mesurer</b> · La gâchette valide un point. Le mètre est disponible à l’extérieur, devant le séjour et le garage. Tu peux changer de position entre deux prises sur la même façade.</p>
-      <p><b>A ou X</b> rembobine le ruban. <b>B ou Y</b> passe directement à l’autre façade. Quitte la VR en cas de gêne.</p>
+      <p><b>A ou X</b> rembobine le ruban sans effacer les relevés. <b>B ou Y</b> passe directement à l’autre façade.</p>
+      <p><b>Pour sortir</b>, vise « Quitter la VR » en haut à gauche et appuie sur la gâchette. Tu retrouveras tes relevés à l’écran.</p>
     </div>
     <div class="actions">
       <a class="primary" href="Declic-Chantier-VR-RDC.pdf?v=12" target="_blank" rel="noopener">Ouvrir le plan A3</a>
-      <a href="./?v=12#plan" target="_blank" rel="noopener">Espace binôme</a>
-      <a id="modeLink" href="mesure.html?v=12&amp;mode=guide">Essai guidé</a>
+      <a href="./?v=14#plan" target="_blank" rel="noopener">Espace binôme</a>
+      <a id="modeLink" href="mesure.html?v=14&amp;mode=guide">Essai guidé</a>
       <button id="reset">Effacer les relevés</button>
     </div>
   </dialog>
-  <script type="module" src="mesure.js?v=12"></script>
+  <dialog id="return" aria-labelledby="return-title">
+    <small>Mission 02</small>
+    <h2 id="return-title">Retour sur écran</h2>
+    <p>Les relevés restent disponibles sur cette page, façade par façade.</p>
+    <p id="travel"></p>
+    <form method="dialog" class="actions">
+      <button class="primary">Revoir les mesures</button>
+      <a href="./?v=14#mission-02">Quitter la mission</a>
+    </form>
+  </dialog>
+  <script type="module" src="mesure.js?v=14"></script>
 </body>
 </html>
