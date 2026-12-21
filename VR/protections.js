@@ -5,7 +5,7 @@ import {group,profile,box,line,oval,bake} from './formes.js?v=12'
 const dark=0x172734,slate=0x385263,steel=0x84949c,trim=0xb3c6cd,white=0xe6eae9
 const orange=0xff920b,honey=0xdf6308,teal=0x008e91,pair=[-1,1]
 const pi=Math.PI,tau=2*pi
-function grid(parent,tint,n,m,point,loop=false){
+export function grid(parent,tint,n,m,point,loop=false){
  const positions=[],faces=[]
  for(let j=0;j<=m;j++)for(let i=0;i<=(loop?n-1:n);i++){
   positions.push(...point(i/n,j/m))
@@ -21,7 +21,7 @@ function grid(parent,tint,n,m,point,loop=false){
  parent.add(mesh)
  return mesh
 }
-function path(g,c,pts,r){
+export function path(g,c,pts,r){
  for(let i=1;i<pts.length;i++)line(g,c,pts[i-1],pts[i],r)
 }
 function belt(g,c,pts,width,depth=.002){

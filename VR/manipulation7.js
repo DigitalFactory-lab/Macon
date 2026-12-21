@@ -1,4 +1,4 @@
-import {landmark} from './poste.js?v=14'
+import {landmark} from './poste.js?v=14.1'
 import {loadGround} from './sol.js?v=12'
 import {workshop} from './atelier7.js'
 import * as T from './three.js'

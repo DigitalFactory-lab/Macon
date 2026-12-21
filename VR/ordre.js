@@ -1,4 +1,4 @@
-import {postes} from './fiches-epi.js?v=14'
+import {postes} from './fiches-epi.js?v=14.1'
 // Une seule consigne par situation, partagée entre les deux appareils.
 export const sites=[
  {name:'Jardin · Séjour',letter:'A',value:80,
@@ -18,7 +18,7 @@ export const jobs=[
   brief:'Avant de rejoindre la zone de livraison, équipez le mannequin pour circuler sur le chantier. Des objets peuvent tomber des palettes de blocs. Vérifiez le matériel.',
   ask:'Qu’est-ce qui justifie de mettre un équipement de côté même si sa référence convient ?',
   docs:[
-   ['Règlement d’accès · chantier fictif','La zone de livraison des palettes présente un risque de chute d’objets. Le mannequin porte déjà une tenue de travail à manches longues.','Examinez la coque, l’état des bandes réfléchissantes et la liaison entre la semelle et la tige. Dans cet exercice, écartez tout équipement détérioré et signalez-le.'],
+   ['Règlement d’accès · chantier fictif','Des engins circulent entre les palettes et des blocs peuvent tomber. La fiche A-01 impose la haute visibilité et un embout de protection. Le mannequin porte déjà une tenue de travail à manches longues.','Examinez la coque, l’état des bandes réfléchissantes et la liaison entre la semelle et la tige. Dans cet exercice, écartez tout équipement détérioré et signalez-le.'],
    ['Contrôle du casque','Une fissure de la calotte indique que la protection mécanique du casque est dégradée. Une casquette anti-heurt est destinée aux heurts contre des obstacles fixes.','Demande au collègue de faire pivoter le casque et de décrire ce qu’il voit avant de l’équiper.','INRS · Les casques de protection, ED 993, octobre 2023, p. 11 et 15','https://www.inrs.fr/dam/inrs/CataloguePapier/ED/TI-ED-993.pdf#page=11']
   ]},
  {title:'Préparation du mortier',fiche:postes.mortier,
@@ -34,7 +34,7 @@ export const jobs=[
   brief:'Changez de rôle. Préparez une découpe de bloc en béton contenant du quartz. Identifiez les protections à remplacer ou à ajouter avant la mise en route.',
   ask:'Les protections individuelles sont-elles suffisantes si le captage prévu est indisponible ?',
   docs:[
-   ['Bon de travail · cas fictif','Découpeuse K 770 II Dry Cut. Le poste prévu est isolé et équipé d’un captage. Si celui-ci est indisponible, interrompez la préparation et prévenez le responsable.','Pour cet exercice, le lot RP-28 et les coquilles compatibles avec le casque ont été présélectionnés. Les bottes de sécurité et la tenue ajustée sont déjà prévues. Vérifiez aussi l’état des autres protections.'],
+   ['Bon de travail · cas fictif','Découpeuse K 770 II Dry Cut. Le poste prévu est isolé et équipé d’un captage. Si celui-ci est indisponible, interrompez la préparation et prévenez le responsable.','Pour cet exercice, le lot RP-28 et les coquilles à clips compatibles avec le casque ont été présélectionnés. Les bottes de sécurité et la tenue ajustée sont déjà prévues. Vérifiez aussi l’état des autres protections.'],
    ['Notice de la découpeuse · synthèse en français','La notice demande des protections homologuées pour les yeux et l’ouïe, une protection respiratoire adaptée au matériau et des gants robustes. Le vêtement doit être ajusté et compatible avec les risques de la découpe.','Demande à ton collègue de comparer les usages des gants et de vérifier les coussinets des coquilles.','Husqvarna · K 770 II Dry Cut, notice 861-010, 11 mars 2026, p. 6 (anglais)','https://www.husqvarnaconstruction.com/hcp/tdrdownload/pub000105746/doc000264331/659184208?httproute=True#page=6'],
    ['Poussières de quartz','Scier des matériaux de construction peut libérer des poussières de quartz dangereuses pour les poumons. Expliquez pourquoi il faut aussi maîtriser les poussières à la source.','','BeSWIC · Inspection du travail, 26 juin 2023','https://beswic.be/fr/actualites-et-evenements/campagne-dinspection-de-linspection-du-travail-controle-du-bien-etre-au-travail-les-chutes-de-hauteur-restent-le-principal-risque-pour-la-securite-sur-les-chantiers-de-construction']
   ]}

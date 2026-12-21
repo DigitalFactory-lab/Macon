@@ -20,6 +20,7 @@ aside{background:white;padding:22px;border-radius:16px;border:1px solid var(--li
 #notice.review{background:#fff0dd;color:#633f15}
 #items{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));gap:7px;margin:12px 0}
 #items button,#worn button{min-height:39px;border:1px solid var(--line);background:white;border-radius:9px;padding:8px 6px;font-size:.8rem}
+#items button{overflow-wrap:anywhere;line-height:1.35}
 #items button b{color:var(--purple);margin-right:5px}
 #items button:hover,#items button[aria-pressed=true],#worn button:hover{border-color:var(--purple);background:var(--tint)}
 #worn{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}

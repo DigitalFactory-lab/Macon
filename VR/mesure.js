@@ -1,5 +1,5 @@
-import {sites as orders} from './ordre.js?v=14'
-import {landmark} from './poste.js?v=14'
+import {sites as orders} from './ordre.js?v=14.1'
+import {landmark} from './poste.js?v=14.1'
 import * as T from './three.js'
 import { buildScene } from './model.js?v=8'
 import { daylight } from './lumiere.js?v=9'
@@ -40,7 +40,7 @@ if(autonomous){
 }else{
   document.querySelector('.identity small').textContent='02 · Guidé'
   el('modeLink').textContent='Passer en autonomie'
-  el('modeLink').href='mesure.html?v=14'
+  el('modeLink').href='mesure.html?v=14.1'
 }
 function createStation(site) {
   site.autonomous=autonomous

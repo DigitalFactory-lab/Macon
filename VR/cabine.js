@@ -1,6 +1,6 @@
 import * as T from './three.js'
 import {group,bake,box,shade,plaque} from './formes.js?v=12'
-import {mannequin,gear,fitting} from './tenue.js?v=14'
+import {mannequin,gear,fitting} from './tenue.js?v=14.1'
 
 export const origin=[-1.60,-.045,1.55]
 export const departure=[origin[0],-4.04,origin[1],origin[0],-1.7]

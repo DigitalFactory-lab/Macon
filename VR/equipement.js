@@ -1,6 +1,6 @@
-import {jobs} from './ordre.js?v=14'
+import {jobs} from './ordre.js?v=14.1'
 
-import {optionsFor} from './fiches-epi.js?v=14'
+import {optionsFor} from './fiches-epi.js?v=14.1'
 
 export const kinds={casque:'Casque',gilet:'Gilet',bottes:'Bottes',lunettes:'Lunettes',gants:'Gants',masque:'Demi-masque',oreilles:'Coquilles'}
 const damage={
@@ -8,7 +8,7 @@ const damage={
  gilet:['Suis chaque bande réfléchissante sur toute sa longueur.','Une bande est déchirée. Le règlement du chantier demande des bandes intactes.'],
  bottes:['Tourne les bottes et contrôle la jonction des semelles.','Une semelle se décolle. Écartez la paire et demandez son remplacement.'],
  lunettes:['Observe la zone de vision sur les deux côtés.','La zone de vision est fortement rayée. Le poste exige une vision dégagée. Remplacez les lunettes.'],
- gants:['Contrôle la paume et le dos de chaque gant.','Un gant est percé. La peau peut être exposée au ciment humide. Remplacez la paire.'],
+ gants:['Contrôle la paume et le dos de chaque gant.','Un gant est percé au niveau de la paume. Écartez la paire et demandez son remplacement.'],
  masque:['Suis les deux brides qui maintiennent le masque.','Une bride est rompue. Le maintien du masque ne peut pas être assuré.'],
  oreilles:['Retourne les coquilles et examine leurs coussinets.','Un coussinet est fendu. La protection risque de mal s’appliquer autour de l’oreille.']
 }
@@ -44,7 +44,7 @@ export function equipment(rng=Math.random){
    list.push(...choices)
    // Un équipement prescrit abîmé reste à écarter. Les deux références
    // intactes obligent à consulter l'usage ou le lot sur la fiche du poste.
-   if(choices[0].model!=='robustes')list.push({...choices[0],defect:rng()<.5?-1:1,problem:damage[kind]})
+   list.push({...choices[0],defect:rng()<.5?-1:1,problem:damage[kind]})
   }
   stock=shuffle(list,rng)
   if(previous[stage]&&stock.every((p,i)=>previous[stage][i].kind===p.kind&&!!previous[stage][i].problem===!!p.problem))stock.push(stock.shift())

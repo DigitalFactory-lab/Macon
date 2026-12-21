@@ -4,9 +4,9 @@ import {equipment} from '../equipement.js'
 import {postes,optionsFor,inspectionRow} from '../fiches-epi.js'
 import {mannequin,gear,fitting} from '../tenue.js'
 import {board} from '../panneau.js'
-import {cabin} from '../cabine.js'
-import {interactions} from '../gestes.js'
-import {Scene,Box3,Ray,Vector3} from '../three.js'
+import {cabin,origin as roomOrigin} from '../cabine.js'
+import {interactions,vestiaireXR} from '../gestes.js'
+import {Scene,Box3,Ray,Vector3,Matrix4} from '../three.js'
 
 function finish(m){
  for(const [kind,id] of Object.entries(m.state.job.fiche.besoins)){
@@ -29,16 +29,17 @@ test('À chaque poste, refuser le défaut et le modèle intact hors fiche',()=>{
    for(const [kind,id] of Object.entries(fiche.besoins)){
     const choices=m.state.stock.filter(item=>item.kind===kind)
     assert.equal(choices.filter(item=>!item.problem).length,1)
-    if(['casque','lunettes','masque'].includes(kind)){
-     assert.ok(choices.some(item=>!item.defect&&item.model!==id))
-     assert.ok(choices.some(item=>item.defect&&item.model===id))
-    }
+    assert.equal(choices.length,3)
+    assert.equal(choices.filter(item=>!item.defect).length,2)
+    assert.ok(choices.some(item=>!item.defect&&item.model!==id))
+    assert.ok(choices.some(item=>item.defect&&item.model===id))
     for(const item of choices.filter(p=>p.defect||p.model!==id)){
      m.select(item);m.equip()
      assert.equal(m.state.issue,item)
      assert.equal(m.state.fitted[kind],undefined)
      m.hint();m.hint()
      assert.ok(m.state.notice)
+     if(!item.defect)assert.equal(m.state.notice,item.problem[1])
      m.putBack()
     }
    }
@@ -87,22 +88,32 @@ test('Modèles 3D à taille réelle et vues de repli distinctes pour les deux c�
    finish(m);m.next()
   }
  }
- assert.deepEqual([...rows.keys()].sort((a,b)=>a-b),Array.from({length:29},(_,i)=>i))
+ assert.deepEqual([...rows.keys()].sort((a,b)=>a-b),Array.from({length:34},(_,i)=>i))
 })
 
-test('Panneau VR et rayonnage · atteindre les étiquettes et lire sans changer la sélection',()=>{
+function withCanvas(run){
  const previous=globalThis.document
  const ctx=new Proxy({measureText:s=>({width:s.length*18}),createRadialGradient:()=>({addColorStop(){}})},{get:(target,key)=>target[key]||(()=>{})})
  globalThis.document={createElement:()=>({getContext:()=>ctx})}
- try{
+ try{run()}finally{globalThis.document=previous}
+}
+
+test('Panneau VR et rayonnage · atteindre les étiquettes et lire sans changer la sélection',()=>{
+ withCanvas(()=>{
   const c=cabin(new Scene()),p=board(c.root),m=equipment(()=>.33)
   const hit=interactions(c,p)
   const origin=new Vector3(-1.6,1.58,4.04)
   for(let stage=0;stage<3;stage++){
    c.update(m.state);p.draw(m.state)
-   for(const item of c.items){
+   assert.equal(c.items.length,[9,9,12][stage])
+   for(const [i,item] of c.items.entries()){
     const direction=item.label.getWorldPosition(new Vector3()).sub(origin).normalize()
     assert.equal(hit(new Ray(origin,direction),m.state),item.item)
+    const prev=c.items[i-1]
+    if(prev&&prev.center.y===item.center.y){
+     const hand=prev.center.clone().lerp(item.center,.53).add(new Vector3(...roomOrigin))
+     assert.equal(hit(new Ray(),m.state,hand),item.item)
+    }
    }
    const key=m.state.stock[0];m.select(key);p.draw(m.state)
    assert.equal(p.at({x:.5,y:.95}),'sheet')
@@ -116,5 +127,59 @@ test('Panneau VR et rayonnage · atteindre les étiquettes et lire sans changer 
    assert.equal(c.dummy.getObjectByName('bottes').visible,false)
    m.next()
   }
- }finally{globalThis.document=previous}
+ })
+})
+
+test('Manette simulée · prendre, tourner, reposer puis habiller le mannequin sur les trois postes',()=>{
+ withCanvas(()=>{
+  const scene=new Scene(),c=cabin(scene),p=board(c.root),m=equipment(()=>.52)
+  const buttons=Array.from({length:6},()=>({pressed:false}))
+  const src={handedness:'right',targetRaySpace:{},gripSpace:{},gamepad:{buttons}}
+  const session=new EventTarget()
+  session.inputSources=[src]
+  const pose=new Matrix4()
+  const frame={getPose:()=>({transform:{matrix:pose.elements}})}
+  const invoke=action=>{
+   if(typeof action==='object')m.select(action)
+   else if(action==='equip')m.equip()
+   else if(action==='back')m.putBack()
+   else assert.fail(action)
+   c.update(m.state)
+  }
+  const xr=vestiaireXR({cabin:c,board:p,session,scene,model:m,invoke,render(){},inside(){}})
+  function move(point,press=false){
+   pose.makeTranslation(point.clone().add(new Vector3(...roomOrigin)))
+   buttons[0].pressed=press
+   xr.tick(frame,{},true,null,false)
+  }
+  c.update(m.state)
+  xr.connect()
+  try{
+   const body=new Vector3(.61,1.3,.62)
+   for(let stage=0;stage<3;stage++){
+    const example=c.items.find(o=>o.item.defect)
+    move(example.center,true)
+    assert.equal(m.state.selected,example.item)
+    assert.ok(xr.held)
+    const table=new Vector3(1.445,1.1,.9)
+    move(table)
+    assert.ok(!xr.held)
+    buttons[4].pressed=true;move(table);buttons[4].pressed=false
+    assert.equal(scene.children.at(-1).rotation.y,Math.PI/2)
+    buttons[5].pressed=true;move(table);buttons[5].pressed=false;move(table)
+    assert.equal(m.state.selected,null)
+    for(const slot of c.items.filter(o=>!o.item.problem)){
+     move(slot.center,true)
+     assert.equal(m.state.selected,slot.item)
+     move(body)
+     assert.equal(m.state.fitted[slot.item.kind],slot.item)
+    }
+    m.check()
+    assert.ok(m.state.complete)
+    assert.equal(c.worn.size,[3,6,7][stage])
+    m.next();c.update(m.state)
+   }
+  }finally{xr.finish()}
+  assert.deepEqual(scene.children.map(o=>o.name),['Vestiaire'])
+ })
 })

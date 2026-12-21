@@ -1,6 +1,6 @@
 import * as T from './three.js'
-import {gear} from './tenue.js?v=14'
-import {origin,departure} from './cabine.js?v=14'
+import {gear} from './tenue.js?v=14.1'
+import {origin,departure} from './cabine.js?v=14.1'
 
 const v=new T.Vector3()
 export function interactions(cabin,board){
@@ -15,9 +15,14 @@ export function interactions(cabin,board){
   if(hand&&!state.complete){
    v.copy(hand).sub(offset)
    if(state.selected&&onBody.distanceToPoint(v)<.075)return 'equip'
+   // La marge de saisie peut couvrir deux cases adjacentes sur un rayon plein.
+   let closest=null,best=Infinity
    for(const [i,o] of cabin.items.entries()){
-    if(o.slot.visible&&boxes[i].distanceToPoint(v)<.045)return o.item
+    if(!o.slot.visible||boxes[i].distanceToPoint(v)>=.045)continue
+    const distance=o.center.distanceToSquared(v)
+    if(distance<best){closest=o.item;best=distance}
    }
+   if(closest)return closest
   }
   ray.copy(world);ray.origin.sub(offset)
   if(ray.origin.x>2.05||ray.origin.x< -2.05||ray.origin.z<.04||ray.origin.z>3.32)return null
