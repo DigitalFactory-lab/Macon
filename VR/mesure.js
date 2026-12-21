@@ -2,7 +2,8 @@ import {soundControl} from './son.js?v=16'
 import {sites as orders} from './ordre.js?v=14.1'
 import {landmark} from './poste.js?v=15'
 import * as T from './three.js'
-import { buildScene } from './model.js?v=15'
+import { buildScene } from './model.js?v=17'
+import {soigne,echelle} from './qualite.js'
 import { daylight } from './lumiere.js?v=15'
 import { enter } from './session7.js?v=16'
 import { loadGround } from './sol.js?v=15'
@@ -293,9 +294,9 @@ async function init() {
   try {
     supported = !!navigator.xr && await navigator.xr.isSessionSupported('immersive-vr')
   } catch { supported = false }
-  renderer = new T.WebGLRenderer({canvas,antialias:!supported,alpha:false})
+  renderer = new T.WebGLRenderer({canvas,antialias:soigne||!supported,alpha:false})
   renderer.xr.enabled = true
-  renderer.xr.setFramebufferScaleFactor(.72)
+  renderer.xr.setFramebufferScaleFactor(echelle(.72))
   lights()
   const [map] = await Promise.all([
     supported ? loadGround('releve') : null,

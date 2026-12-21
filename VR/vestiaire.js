@@ -7,7 +7,8 @@ import {gear} from './tenue.js?v=15'
 import {cabin} from './cabine.js?v=15'
 import {board,actions} from './panneau.js?v=14'
 import {interactions,vestiaireXR} from './gestes.js?v=15'
-import {buildScene} from './model.js?v=15'
+import {buildScene} from './model.js?v=17'
+import {soigne,echelle} from './qualite.js'
 import {daylight} from './lumiere.js?v=15'
 import {loadGround} from './sol.js?v=15'
 import {enter} from './session7.js?v=16'
@@ -224,9 +225,9 @@ async function init(){
   atlas.onload=()=>draw();atlas.src='inspection.webp?v=14.1'
   $('webhelp').textContent='Mode illustré. La photo est un exemple. Le lot actuel figure sous l’image. Utilise les flèches pour examiner chaque objet.'
  }else{
-  renderer=new T.WebGLRenderer({canvas,antialias:!supported})
+  renderer=new T.WebGLRenderer({canvas,antialias:soigne||!supported})
   renderer.setPixelRatio(pixels());renderer.xr.enabled=true
-  renderer.xr.setFramebufferScaleFactor(.73)
+  renderer.xr.setFramebufferScaleFactor(echelle(.73))
   small=new T.WebGLRenderer({canvas:detail,alpha:true,antialias:true})
   small.setPixelRatio(pixels())
   if(supported)ground=await loadGround('visite')

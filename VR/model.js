@@ -1,4 +1,5 @@
 import * as T from './three.js'
+import {soigne} from './qualite.js'
 export async function geom(path){
  const resp=await fetch(path)
  if(!resp.ok)throw Error('Modèle indisponible')
@@ -83,7 +84,7 @@ export async function buildScene(scene,renderer,{asset='visite',version=7,bake=n
     }`}))
   scene.add(sky)
  })
- const woods=[0,1].map(async id=>{
+ const woods=soigne?[0,1,2,3].map(id=>feuillage(scene,texture,trees,id)):[0,1].map(async id=>{
   const map=await texture('a'+id+'.webp')
   map.wrapS=map.wrapT=T.ClampToEdgeWrapping
   const src=trees.filter(t=>t[0]===id)
@@ -98,3 +99,35 @@ export async function buildScene(scene,renderer,{asset='visite',version=7,bake=n
  await Promise.all([...materials,sky,...woods])
 }
 
+// Quatre arbres, avec une vraie vue par plan : le tronc et les branches se
+// rejoignent au croisement au lieu de se répéter trois fois.
+async function feuillage(scene,texture,trees,id){
+ const map=await texture('feuillage'+id+'.webp')
+ map.wrapS=map.wrapT=T.ClampToEdgeWrapping
+ const src=trees.filter((t,i)=>t[0]*2+i%2===id)
+ const material=new T.MeshBasicMaterial({map,vertexColors:true,side:T.DoubleSide,alphaToCoverage:true})
+ // Bord d'un pixel, réparti sur les échantillons du lissage, et feuillage qui
+ // garde sa densité au loin. Un plan vu par la tranche s'efface : c'est lui qui
+ // étirait les feuilles en rayures. Les deux autres couvrent l'arbre.
+ material.onBeforeCompile=shader=>{
+  shader.vertexShader='varying float vFace;\n'+shader.vertexShader.replace('#include <project_vertex>',`#include <project_vertex>
+   mat4 pose=modelMatrix*instanceMatrix;
+   vec2 vers=normalize(cameraPosition.xz-pose[3].xz);
+   vFace=abs(dot(vers,normalize(pose[2].xz)));`)
+  shader.fragmentShader='varying float vFace;\n'+shader.fragmentShader
+  shader.fragmentShader=shader.fragmentShader.replace('#include <alphatest_fragment>',`
+   vec2 px=vMapUv*vec2(textureSize(map,0));
+   float mip=max(0.,.5*log2(max(dot(dFdx(px),dFdx(px)),dot(dFdy(px),dFdy(px)))));
+   diffuseColor.a*=(1.+mip*.25)*smoothstep(.3,.55,vFace);
+   diffuseColor.a=clamp((diffuseColor.a-.5)/max(fwidth(diffuseColor.a),.0001)+.5,0.,1.);
+   if(diffuseColor.a<.02)discard;`)
+ }
+ for(let k=0;k<3;k++){
+  const plane=new T.PlaneGeometry(7.52,9.4),uv=plane.attributes.uv
+  for(let i=0;i<4;i++)uv.setX(i,(uv.getX(i)+k)/3)
+  plane.setAttribute('color',new T.Float32BufferAttribute([1.12,1.1,1, 1.12,1.1,1, .74,.77,.78, .74,.77,.78],3))
+  const o=new T.InstancedMesh(plane,material,src.length)
+  src.forEach(([,x,y,z,size,rot],i)=>o.setMatrixAt(i,new T.Matrix4().makeRotationY(rot+k*Math.PI/3).scale(new T.Vector3(size,size,size)).setPosition(x,z+4.14*size,-y)))
+  o.castShadow=true;scene.add(o)
+ }
+}

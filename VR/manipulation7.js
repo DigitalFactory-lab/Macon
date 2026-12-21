@@ -4,7 +4,8 @@ import {landmark} from './poste.js?v=15'
 import {loadGround} from './sol.js?v=15'
 import {workshop} from './atelier7.js?v=16'
 import * as T from './three.js'
-import {buildScene} from './model.js?v=15'
+import {buildScene} from './model.js?v=17'
+import {soigne,echelle} from './qualite.js'
 import {daylight} from './lumiere.js?v=15'
 const start=document.querySelector('#start'),status=document.querySelector('#status')
 const scene=new T.Scene(),rig=new T.Group(),camera=new T.PerspectiveCamera(70,1,.045,110)
@@ -17,9 +18,9 @@ async function init(){
   return
  }
  status.textContent='Préparation du chantier en 3D…'
- renderer=new T.WebGLRenderer({antialias:false,alpha:false})
+ renderer=new T.WebGLRenderer({antialias:soigne,alpha:false})
  renderer.xr.enabled=true
- renderer.xr.setFramebufferScaleFactor(.68)
+ renderer.xr.setFramebufferScaleFactor(echelle(.68))
  scene.background=new T.Color(0xabdaef);scene.fog=new T.FogExp2(0xcde1ed,.0135)
  const sun=new T.DirectionalLight(0xffebce,3.25)
  sun.position.set(17,16.3,-10);sun.target.position.set(5,0,-5)

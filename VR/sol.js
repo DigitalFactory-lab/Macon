@@ -1,4 +1,4 @@
-import {geom} from './model.js?v=15'
+import {geom} from './model.js?v=17'
 import {Matrix4,Vector3} from './three.js'
 
 // Même emprise que sources/navigation.py. Le Y du plan correspond à -Z en VR.
