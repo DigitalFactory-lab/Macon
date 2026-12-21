@@ -1,3 +1,4 @@
+import {finishGear} from './finitions.js?v=15'
 import {protection,adult,grid,path} from './protections.js?v=14.1'
 import {group,bake,box,oval,line,profile} from './formes.js?v=12'
 
@@ -259,6 +260,7 @@ export function gear(item,worn=false){
    makers[kind](g,defect,model,worn)
    cache.set(key,bake(g))
   }else cache.set(key,protection(item))
+  finishGear(cache.get(key),kind)
  }
  return cache.get(key).clone()
 }

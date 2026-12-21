@@ -1,6 +1,6 @@
 import * as T from './three.js'
-import {gear} from './tenue.js?v=14.1'
-import {origin,departure} from './cabine.js?v=14.1'
+import {gear} from './tenue.js?v=15'
+import {origin,departure} from './cabine.js?v=15'
 
 const v=new T.Vector3()
 export function interactions(cabin,board){

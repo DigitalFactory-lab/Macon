@@ -1,13 +1,13 @@
 import * as T from './three.js'
 import {equipment} from './equipement.js?v=14.1'
 import {inspectionRow} from './fiches-epi.js?v=14.1'
-import {gear} from './tenue.js?v=14.1'
-import {cabin} from './cabine.js?v=14.1'
+import {gear} from './tenue.js?v=15'
+import {cabin} from './cabine.js?v=15'
 import {board,actions} from './panneau.js?v=14'
-import {interactions,vestiaireXR} from './gestes.js?v=14.1'
-import {buildScene} from './model.js?v=8'
-import {daylight} from './lumiere.js?v=9'
-import {loadGround} from './sol.js?v=12'
+import {interactions,vestiaireXR} from './gestes.js?v=15'
+import {buildScene} from './model.js?v=15'
+import {daylight} from './lumiere.js?v=15'
+import {loadGround} from './sol.js?v=15'
 import {enter} from './session7.js?v=14'
 
 const $=id=>document.getElementById(id)
@@ -212,7 +212,7 @@ async function init(){
  await Promise.all([document.fonts.load('600 30px Poppins'),document.fonts.load('500 30px Poppins')]).catch(()=>{})
  if(!canvas.getContext('webgl2',{antialias:!supported})&&!canvas.getContext('webgl',{antialias:!supported})){
   fallback=true;canvas.hidden=true;$('fallback').hidden=false
-  $('fallback').querySelector('img').src='vestiaire.webp?v=14.1'
+  $('fallback').querySelector('img').src='vestiaire.webp?v=15'
   atlas.onload=()=>draw();atlas.src='inspection.webp?v=14.1'
   $('webhelp').textContent='Mode illustré. La photo est un exemple. Le lot actuel figure sous l’image. Utilise les flèches pour examiner chaque objet.'
  }else{

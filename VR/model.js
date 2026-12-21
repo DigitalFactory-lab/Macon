@@ -44,7 +44,7 @@ export async function buildScene(scene,renderer,{asset='visite',version=7,bake=n
   }
   g.setAttribute('position',new T.BufferAttribute(pos,3));g.setAttribute('color',new T.BufferAttribute(rgb,3,true));g.setAttribute('uv',new T.BufferAttribute(uv,2));g.computeVertexNormals()
   if(lighting){
-   const map=withMap?await texture('mats/'+name+'.webp'):null
+   const map=withMap?await texture('mats/'+name+'.webp?v=15'):null
    const mesh=new T.Mesh(g,lighting.material(name,g,first,map))
    mesh.name=name;scene.add(mesh);return
   }
@@ -64,14 +64,33 @@ export async function buildScene(scene,renderer,{asset='visite',version=7,bake=n
  const sky=texture('mats/nuage.webp',false).then(map=>{
   const sky=new T.Mesh(new T.SphereGeometry(88,40,28),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:{cloud:{value:map}},
   vertexShader:'varying vec3 dir; void main(){dir=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
-  fragmentShader:'varying vec3 dir; uniform sampler2D cloud; void main(){vec3 u=normalize(dir);float h=max(.02,u.y); vec3 raw=mix(vec3(.79,.85,.89),vec3(.29,.57,.82),smoothstep(.0,.56,h));float c=texture2D(cloud,u.xz*.19/max(.07,h)).r;gl_FragColor=vec4(mix(raw,vec3(.98,.97,.94),smoothstep(.48,.78,c)*smoothstep(.025,.15,h)),1.0);}'}))
+  fragmentShader:`
+    varying vec3 dir;
+    uniform sampler2D cloud;
+    void main() {
+      vec3 u=normalize(dir);
+      float h=max(.0,u.y);
+      vec3 sun=normalize(vec3(.78,.92,-.62));
+      float light=max(0.0,dot(u,sun));
+      float sunHaze=light*light*light*light;
+      vec3 air=mix(vec3(.835,.894,.916),vec3(.236,.511,.807),smoothstep(.0,.53,h));
+      air+=vec3(.16,.12,.08)*sunHaze;
+      float c=texture2D(cloud,u.xz*.17/max(.086,h)).r;
+      float veil=smoothstep(.355,.795,c)*smoothstep(.017,.19,h);
+      vec3 vapor=mix(vec3(.755,.818,.864),vec3(.995,.981,.936),smoothstep(.37,.69,c));
+      vec3 sky=mix(air,vapor,veil)+vec3(.31,.28,.22)*pow(light,80.0);
+      gl_FragColor=vec4(sky,1.);
+    }`}))
   scene.add(sky)
  })
  const woods=[0,1].map(async id=>{
   const map=await texture('a'+id+'.webp')
   map.wrapS=map.wrapT=T.ClampToEdgeWrapping
   const src=trees.filter(t=>t[0]===id)
-  const o=new T.InstancedMesh(new T.PlaneGeometry(7.52,9.4),new T.MeshBasicMaterial({map,side:T.DoubleSide,alphaTest:.49}),src.length*3)
+  const crown=new T.PlaneGeometry(7.52,9.4)
+  const tones=[1,.98,.89, .93,.99,.96, .44,.52,.57, .41,.49,.5]
+  crown.setAttribute('color',new T.Float32BufferAttribute(tones,3))
+  const o=new T.InstancedMesh(crown,new T.MeshBasicMaterial({map,vertexColors:true,side:T.DoubleSide,alphaTest:.49}),src.length*3)
   let ii=0
   for(const [,x,y,z,sz,rot] of src)for(let k=0;k<3;k++)o.setMatrixAt(ii++,new T.Matrix4().makeRotationY(rot+k*Math.PI/3).scale(new T.Vector3(sz,sz,sz)).setPosition(x,z+4.14*sz,-y))
   o.castShadow=true;scene.add(o)

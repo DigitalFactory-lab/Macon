@@ -1,10 +1,10 @@
 import {sites as orders} from './ordre.js?v=14.1'
-import {landmark} from './poste.js?v=14.1'
+import {landmark} from './poste.js?v=15'
 import * as T from './three.js'
-import { buildScene } from './model.js?v=8'
-import { daylight } from './lumiere.js?v=9'
+import { buildScene } from './model.js?v=15'
+import { daylight } from './lumiere.js?v=15'
 import { enter } from './session7.js?v=14'
-import { loadGround } from './sol.js?v=12'
+import { loadGround } from './sol.js?v=15'
 import { surveys, makeMeter, formatCM } from './releves.js?v=14.2'
 import { equipment, display, pointer } from './ruban.js?v=14.2'
 import { cast, immersiveMeter } from './vr-mesure.js?v=14.2'
@@ -40,7 +40,7 @@ if(autonomous){
 }else{
   document.querySelector('.identity small').textContent='02 · Guidé'
   el('modeLink').textContent='Passer en autonomie'
-  el('modeLink').href='mesure.html?v=14.2'
+  el('modeLink').href='mesure.html?v=15'
 }
 function createStation(site) {
   site.autonomous=autonomous

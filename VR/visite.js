@@ -12,9 +12,9 @@ function note(t,ms=0){
 }
 if(new URLSearchParams(location.search).get('depuis')==='02'){
  const step=new URLSearchParams(location.search).get('etape')==='1'?'1':'0'
- $('#return').href='./?v=12&etape='+step+'#mission-02'
+ $('#return').href='./?v=15&etape='+step+'#mission-02'
  $('#return small').textContent='Mission 02'
- $('#xrLink').href='visite-simple.html?v=12&depuis=02&etape='+step
+ $('#xrLink').href='visite-simple.html?v=15&depuis=02&etape='+step
 }
 function selected(){[...nav.children].forEach((el,i)=>el.setAttribute('aria-pressed',String(index[mode]===i)))}
 async function jump(i,tips=false){
@@ -48,7 +48,7 @@ async function select(next,tips=true){
    return fallback(token)
   }
   note('Chargement de la visite libre…')
-  try{loading??=import('./tour.js?v=12').then(m=>m.tour());walk=await loading}
+  try{loading??=import('./tour.js?v=15').then(m=>m.tour());walk=await loading}
   catch{loading=null;return fallback(token)}
   if(token!==order){if(mode!=='live')$('#pad').hidden=true;return}
  }

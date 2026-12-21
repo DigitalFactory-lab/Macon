@@ -1,5 +1,6 @@
 import * as T from './three.js'
 import {stops} from './stations.js?v=7'
+import {bench} from './etabli.js?v=15'
 import {simulation,half,readout} from './physique7.js'
 
 const V=T.Vector3
@@ -11,12 +12,6 @@ function box(parent,material,x,y,z,w,h,d){
 }
 function material(color,details={}){
  return new T.MeshStandardMaterial({color,roughness:.92,...details})
-}
-function block(parent,mat){
- const g=new T.Group()
- for(const z of [-.079,.079])box(g,mat,0,0,z,.39,.19,.032)
- for(const x of [-.18,0,.18])box(g,mat,x,0,0,.03,.19,.126)
- parent.add(g);return g
 }
 function controller(scene,color){
  const g=new T.Group(),shell=material(0x243143),accent=new T.MeshBasicMaterial({color})
@@ -33,26 +28,7 @@ export function workshop(scene,rig){
  root.position.set(x,0,-y);root.rotation.y=Math.atan2(x-tx,ty-y)
  scene.add(root);root.updateMatrixWorld(true)
  const inv=root.matrixWorld.clone().invert()
- const mats={}
- scene.traverse(o=>{if(o.material?.map?.image?.src){
-  for(const name of ['bloc','bois'])if(o.material.map.image.src.endsWith('/'+name+'.webp'))mats[name]=o.material
- }})
- const stone=material(0xd0cdc6,{map:mats.bloc?.map||null,normalMap:mats.bloc?.normalMap||null})
- const wood=material(0xc8a479,{map:mats.bois?.map||null})
- const mortar=material(0x9f9e96),edge=material(0x155360)
- // Small raised timber pallet and a short masonry course.
- for(const a of [-.47,-.09])for(const z of [-.71,-.32])box(root,wood,a,.387,z,.072,.774,.072)
- for(const z of [-.71,-.32])box(root,wood,-.28,.738,z,.56,.104,.06)
- for(let i=0;i<6;i++)box(root,wood,-.28,.813,-.745+i*.092,.56,.046,.087)
- for(const z of [-.72,-.31])box(root,edge,-.28,.77,z,.564,.03,.064)
- for(let row=0;row<5;row++){
-  box(root,mortar,.32,.005+.2*row,-.51,.59,.01,.19)
-  const side=row%2?1:-1
-  const brick=block(root,stone);brick.position.set(.32+side*.1,.105+.2*row,-.51)
-  box(root,stone,.32-side*.2,.105+.2*row,-.51,.19,.19,.19)
-  box(root,mortar,.32-side*.1,.105+.2*row,-.51,.01,.19,.188)
- }
- const moving=stone.clone(),piece=block(root,moving)
+ const piece=bench(scene,root),moving=piece.material
  const sim=simulation(piece,root)
  // Ombre projetée à la verticale de la pièce, découpée aux limites des appuis.
  const shade=new T.Mesh(new T.PlaneGeometry(.39,.19),new T.ShaderMaterial({

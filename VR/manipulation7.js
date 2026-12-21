@@ -1,9 +1,9 @@
-import {landmark} from './poste.js?v=14.1'
-import {loadGround} from './sol.js?v=12'
-import {workshop} from './atelier7.js'
+import {landmark} from './poste.js?v=15'
+import {loadGround} from './sol.js?v=15'
+import {workshop} from './atelier7.js?v=15'
 import * as T from './three.js'
-import {buildScene} from './model.js?v=8'
-import {daylight} from './lumiere.js?v=9'
+import {buildScene} from './model.js?v=15'
+import {daylight} from './lumiere.js?v=15'
 const start=document.querySelector('#start'),status=document.querySelector('#status')
 const scene=new T.Scene(),rig=new T.Group(),camera=new T.PerspectiveCamera(70,1,.045,110)
 // No parent transform on the tracked XR camera.

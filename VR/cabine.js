@@ -1,6 +1,7 @@
 import * as T from './three.js'
 import {group,bake,box,shade,plaque} from './formes.js?v=12'
-import {mannequin,gear,fitting} from './tenue.js?v=14.1'
+import {finishRoom} from './finitions.js?v=15'
+import {mannequin,gear,fitting} from './tenue.js?v=15'
 
 export const origin=[-1.60,-.045,1.55]
 export const departure=[origin[0],-4.04,origin[1],origin[0],-1.7]
@@ -10,7 +11,13 @@ const steel=0x536874,deep=0x293f4c,trim=0x829298,wall=0xd5d9d4,wood=0xb98251,
 export function cabin(scene,ground){
  const root=group(scene,...origin),metal=group(root)
  root.name='Vestiaire'
- const part=(...p)=>box(metal,...p)
+ const panels=[]
+ function part(color,...p){
+  const floor=color===0x808689||color===0x858b8e
+  panels.push(color===wood?1:floor?2:color===backboard?3:0)
+  box(metal,color,...p)
+ }
+ const backboard=0x354e5c
  const bounds=[]
  function block(x,z,w,d){
   bounds.push([origin[0]+x-w/2,origin[2]+z-d/2,origin[0]+x+w/2,origin[2]+z+d/2])
@@ -79,13 +86,15 @@ export function cabin(scene,ground){
   part(steel,-.8,y,.367,1.981,.087,.555)
   part(trim,-.8,y+.037,.356,1.934,.012,.54)
  }
- part(steel,-.8,1.21,.098,1.93,1.47,.049)
+ for(const y of [.859,1.522])part(steel,-.8,y,.098,1.93,.665,.049)
  for(const x of [-1.449,-.8,-.151]){
   part(deep,x,.349,.42,.618,.244,.391)
   part(trim,x,.392,.623,.18,.032,.029)
  }
  block(-.8,.37,2,.61)
- part(deep,1.47,1.58,.17,.973,1.288,.199)
+ part(backboard,1.47,1.58,.17,.973,1.288,.199)
+ for(const x of [1.01,1.93])part(trim,x,1.58,.273,.018,1.288,.013)
+ for(const y of [.951,2.211])part(trim,1.47,y,.273,.92,.015,.013)
  part(wood,1.46,.858,.427,1.015,.082,.574)
  for(const x of [1.035,1.885])for(const z of [.21,.644])part(steel,x,.408,z,.05,.817,.05)
  block(1.46,.427,1.015,.574)
@@ -96,6 +105,7 @@ export function cabin(scene,ground){
  plaque(root,'POSTE  01',.543,.121,.61,2.08,.111,'#293d4d','#f7b632')
  plaque(root,'EXAMEN',.276,.056,1.46,.858,.719,'#1d3342','#efc367',260)
  bake(metal).name='Conteneur'
+ finishRoom(metal.children[0],panels)
  shade(root,.61,.092,.441,.78,.62,.75)
  shade(root,-.72,.004,.444,3.22,1.59,.66)
  shade(root,1.355,.004,.45,1.8,1.3,.52)
