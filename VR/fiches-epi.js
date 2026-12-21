@@ -3,7 +3,7 @@
 export const postes={
  acces:{
   id:'A-01',tache:'Circuler en zone de livraison',matiere:'Palettes de blocs',
-  consigne:'Des engins circulent et des blocs peuvent tomber. Le règlement exige un casque de chantier, un gilet haute visibilité fermé et des bottes de sécurité avec embout de protection.',
+  consigne:'Des engins circulent et des blocs peuvent tomber. Le règlement exige un casque de chantier, un gilet haute visibilité fermé et des bottes de sécurité avec embout et semelle anti-perforation.',
   besoins:{casque:'chantier',gilet:'hauteVisibilite',bottes:'securite'}
  },
  mortier:{
@@ -23,9 +23,9 @@ export const references={
  casquette:['Casquette anti-heurt','Coque légère · heurts contre des objets fixes',''],
  hauteVisibilite:['Gilet','Haute visibilité · fermeture zippée','Dans la zone de livraison, le gilet fermé et les bandes intactes facilitent le repérage.'],
  multipoches:['Gilet','Multipoches · rangement des outils · fermeture zippée',''],
- securite:['Bottes','Sécurité · embout acier et semelle antidérapante','La fiche demande un embout de protection pour le risque de chute de blocs. La semelle est bien fixée.'],
+ securite:['Bottes','Sécurité · embout acier · semelle anti-perforation','La fiche demande un embout contre la chute de blocs et une semelle anti-perforation contre les clous. La semelle est bien fixée.'],
  pluie:['Bottes','Pluie · tige étanche · embout souple sans renfort',''],
- projections:['Lunettes-masque','L-12 · projections liquides · monture fermée','Le modèle L-12 couvre le risque de projection du mélange frais. Vérifie son ajustement avec le demi-masque.'],
+ projections:['Lunettes-masque','L-12 · projections liquides et poussières · monture fermée','Le modèle L-12 couvre la poussière du ciment sec et les projections du mélange frais. Vérifie son ajustement avec le demi-masque.'],
  impacts:['Lunettes-masque','L-26 · impacts et poussières · monture fermée','Le modèle L-26 est retenu pour les éclats et poussières de la découpe. Vérifie son ajustement avec le demi-masque.'],
  alcalis:['Gants','Étanches · résistance aux alcalis et à l’usure · doublure en coton','Ces gants réunissent les propriétés demandées pour le ciment.'],
  robustes:['Gants','Manutention · robustes · non étanches','Cette paire robuste est celle prévue sur la fiche de découpe.'],
@@ -46,7 +46,7 @@ const reason={
  securite:'Ces bottes de pluie sont étanches. Leur embout souple ne répond pas au risque de chute de blocs indiqué sur la fiche.',
  coquilles:'La compatibilité de cet arceau avec le casque fourni n’est pas confirmée. La fiche D-03 prévoit les coquilles à clips.',
  projections:'La fiche du modèle L-26 ne confirme pas la protection contre les projections liquides du mortier frais.',
- impacts:'La fiche du modèle L-12 ne confirme pas la protection contre les impacts et les poussières de béton.',
+ impacts:'La fiche du modèle L-12 ne confirme pas la protection contre les impacts des éclats de découpe.',
  alcalis:'Ces gants de manutention ne sont pas étanches. Compare aussi la résistance aux alcalis.',
  robustes:'La fiche des gants pour ciment ne confirme pas la résistance mécanique demandée pour la découpe.',
  rp17:'Seul le lot RP-17 a été retenu pour ce poste de gâchage. Fais confirmer tout autre lot avant usage.',
