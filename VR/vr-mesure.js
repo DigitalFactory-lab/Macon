@@ -104,7 +104,10 @@ export function immersiveMeter(app) {
         app.change()
         return true
       }
-      if (tool === 'clear') station.meter.clear()
+      // Une ligne d'historique est en lecture seule. La gâchette ne doit
+      // pas la traiter comme un point hors du mur.
+      if (action==='select' && target && 'control' in target && !tool) return false
+      else if (tool === 'clear') station.meter.clear()
       else station.meter.press(target?.point || null)
       app.draw(target?.control)
     } else {

@@ -2,14 +2,13 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {gunzipSync} from 'node:zlib'
-import {Vector3,Matrix4,Scene,Quaternion} from '../three.js'
+import {Vector3,Matrix4,Scene,Quaternion,Ray,Group} from '../three.js'
 import {makeMeter,surveys,formatCM} from '../releves.js'
 import {navigation,relocate} from '../navigation.js'
 import {groundMap} from '../sol.js'
 import {positionRig,stops} from '../stations.js'
 import {exitSign} from '../sortie.js'
 import {cast} from '../vr-mesure.js'
-import {Ray, Group} from '../three.js'
 import {board} from '../ruban.js'
 
 const file=name=>readFileSync(new URL('../'+name,import.meta.url))
@@ -172,4 +171,15 @@ test('Sortie sans façade · gâchette gauche ou droite, clic court et nettoyage
    assert.equal(closed,1);assert.equal(scene.children.length,0)
   }
  }finally{globalThis.document=before}
+})
+
+test('Trajet du trottoir au jardin en contournant la maison, sur les deux cartes',()=>{
+ const route=[[7.8,14.36],[7.8,9.5],[7.8,4.6],[7.8,1.98],[11.3,1.98],[12.52,1.38],[12.5,-2.8],[14.12,-3],[14.12,-7.2],[14.33,-11.9],[9.4,-12.1],[9.08,-12.52]]
+ for(const map of [terrain,groundMap(data('nav-visite'))]){
+  const points=route.map(([x,z])=>new Vector3(x,map.level(x,z),z))
+  for(let i=1;i<points.length;i++){
+   assert.ok(map.allows(points[i-1],points[i]),'aller '+i)
+   assert.ok(map.allows(points[i],points[i-1]),'retour '+i)
+  }
+ }
 })

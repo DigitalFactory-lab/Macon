@@ -1,5 +1,6 @@
 import * as T from './three.js'
-import {equipment, kinds} from './equipement.js?v=14'
+import {equipment} from './equipement.js?v=14'
+import {inspectionRow} from './fiches-epi.js?v=14'
 import {gear} from './tenue.js?v=14'
 import {cabin} from './cabine.js?v=14'
 import {board,actions} from './panneau.js?v=14'
@@ -39,6 +40,7 @@ function showSummary(){
 }
 let endSession=null
 function invoke(action){
+ if(action==='sheet'){wall.toggleSheet();refresh();return}
  if(typeof action==='object')model.select(action)
  else if(action==='equip')model.equip()
  else if(action==='hint')model.hint()
@@ -58,7 +60,7 @@ function rotatePreview(delta,dy=0){
 function renderItem(){
  if(!displayed||xr)return
  if(fallback){
-  const row=displayed.desc.startsWith('Manutention')?21:Object.keys(kinds).indexOf(displayed.kind)*3+(displayed.defect===1?1:displayed.defect===-1?2:0)
+  const row=inspectionRow(displayed)
   const col=(Math.round(angle/(Math.PI/2))%4+4)%4
   if(!atlas.naturalWidth)return
   detail.width=256;detail.height=218
@@ -114,6 +116,12 @@ function refresh(){
  const s=model.state,{stage,job,stock,selected,issue,complete,notice,level,fitted}=s
  if(camp){camp.update(s);wall.draw(s,null)}
  if(xr)return
+ const fiche=job.fiche
+ if($('sheetId').textContent!==fiche.id)$('sheet').open=false
+ $('sheetId').textContent=fiche.id
+ $('task').textContent=fiche.tache
+ $('material').textContent='Matériau · '+fiche.matiere
+ $('conditions').textContent=fiche.consigne
  inspect(selected)
  document.querySelectorAll('.rail span').forEach((el,i)=>{
   if(i===stage)el.setAttribute('aria-current','step')
@@ -139,7 +147,7 @@ document.addEventListener('click',e=>{
  const action=e.target.closest('[data-action]')?.dataset.action
  if(index!==undefined){
   invoke(model.state.stock[Number(index)])
-  if(mobile())$('title').scrollIntoView({block:'start'})
+  if(mobile())$('sheet').scrollIntoView({block:'start'})
  }
  if(action){
   invoke(action)
@@ -191,7 +199,7 @@ canvas.onpointermove=e=>{
 canvas.onpointerup=e=>{
  if(!drag)return
  if(target(e)==='equip')invoke('equip')
- else if(mobile())$('title').scrollIntoView({block:'start'})
+ else if(mobile())$('sheet').scrollIntoView({block:'start'})
  drag=null
 }
 canvas.onlostpointercapture=()=>{drag=null;canvas.classList.remove('drop')}
@@ -204,8 +212,8 @@ async function init(){
  await Promise.all([document.fonts.load('600 30px Poppins'),document.fonts.load('500 30px Poppins')]).catch(()=>{})
  if(!canvas.getContext('webgl2',{antialias:!supported})&&!canvas.getContext('webgl',{antialias:!supported})){
   fallback=true;canvas.hidden=true;$('fallback').hidden=false
-  $('fallback').querySelector('img').src='vestiaire.webp?v=12'
-  atlas.onload=()=>draw();atlas.src='inspection.webp?v=12'
+  $('fallback').querySelector('img').src='vestiaire.webp?v=14'
+  atlas.onload=()=>draw();atlas.src='inspection.webp?v=14'
   $('webhelp').textContent='Mode illustré. La photo est un exemple. Le lot actuel figure sous l’image. Utilise les flèches pour examiner chaque objet.'
  }else{
   renderer=new T.WebGLRenderer({canvas,antialias:!supported})

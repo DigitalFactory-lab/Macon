@@ -10,7 +10,7 @@ export function interactions(cabin,board){
  function target(world,state,hand){
   if(state.stock!==stock){
    stock=state.stock;boxes.length=0
-   for(const o of cabin.items)boxes.push(new T.Box3().setFromCenterAndSize(o.center,new T.Vector3(.446,.55,.63)))
+   for(const o of cabin.items)boxes.push(new T.Box3().setFromCenterAndSize(o.center,new T.Vector3(Math.min(.446,1.79/Math.ceil(stock.length/2)),.55,.63)))
   }
   if(hand&&!state.complete){
    v.copy(hand).sub(offset)

@@ -39,3 +39,10 @@ dialog::backdrop{background:#27304b99}.close{font-size:1.8rem;float:right}.actio
  .play{gap:5px}#fallback span{font-size:.68rem}
 }
 .drop{outline:4px solid var(--purple);outline-offset:-5px} #title{scroll-margin:20px}
+#sheet{margin-bottom:18px;border:1px solid var(--line);border-radius:11px;background:var(--bg);padding:11px 14px;scroll-margin:14px;font-size:.88rem}
+#sheet summary{cursor:pointer;color:var(--blue);font-weight:600}
+#sheetId{float:right}
+#sheet b{display:block;margin-top:12px}
+#sheet p{margin:6px 0}
+#sheet small{font-size:.67rem;margin-top:12px}
+#items button{overflow-wrap:anywhere;line-height:1.35}

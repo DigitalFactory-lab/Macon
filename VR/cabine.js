@@ -125,7 +125,7 @@ export function cabin(scene,ground){
     const slot=group(display,x,y+.012,.342),model=gear(item)
     slot.add(model)
     const b=model.children[0].geometry.boundingBox
-    const scale=Math.min(1.36,.40/(b.max.x-b.min.x),.515/(b.max.y-b.min.y))
+    const scale=Math.min(1.36,Math.min(.4,1.78/n)/(b.max.x-b.min.x),.515/(b.max.y-b.min.y))
     model.scale.setScalar(scale)
     model.position.y=-b.min.y*scale
     if(['masque','lunettes'].includes(item.kind)){model.rotation.x=-.14;model.position.y+=.018}
@@ -134,6 +134,9 @@ export function cabin(scene,ground){
     items.push({slot,item,label,model,shadow,center:new T.Vector3(x,y+.22,.36)})
    })
   }
+  // Remplacer les mains, chaussures et poches masquées pour éviter
+  // que des doigts ou des détails de veste traversent la tenue.
+  for(const part of dummy.children)if(part.name)part.visible=!state.fitted[part.name]
   for(const [key,model] of worn){
    if(state.fitted[key]!==model.userData.item){dummy.remove(model);worn.delete(key)}
   }

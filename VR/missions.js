@@ -55,7 +55,7 @@ function home(){
  ['vestiaire.webp','Le vestiaire et le mannequin','Inspectez les équipements et préparez le mannequin pour le mortier et la découpe d’un bloc.','Fiches de prévention'],
  ['baie.webp','Le séjour côté jardin','Retrouvez deux cotes manquantes, guidez votre collègue sur le chantier et expliquez les écarts.','Plan et relevés']
  ].map(([src,alt,body,tools],i)=>`<a class="feature" href="#mission-0${i+1}">
- <div class="photo"><img src="${src}?v=12" alt="${alt}"><small>Mission 0${i+1}</small></div>
+ <div class="photo"><img src="${src}?v=14" alt="${alt}"><small>Mission 0${i+1}</small></div>
  <div class="story"><h3>${titles[i+1]}</h3><p>${body}</p><div class="equipment"><span>${vr} Casque VR</span><span>${screen} ${tools}</span><b>${arrow}</b></div></div></a>`).join('')}
  </div>
  <section class="future" aria-labelledby="upcoming"><h2 id="upcoming">Les prochaines missions</h2>
@@ -98,12 +98,13 @@ function documents(index=0){
  root.innerHTML=`<div class="page documents"><a class="back" href="#binome">‹ &nbsp; Espace binôme</a>
  ${entry('Mission 01   /   Tablette','Fiches de','prévention')}
  <div class="tabs">${['Accès','Mortier','Découpe'].map((txt,i)=>`<button aria-pressed="${i===index}">${i+1} · ${txt}</button>`).join('')}</div>
- <div class="order"><small>Consigne commune</small><p>${job.brief}</p></div>
+ <div class="order"><small>Fiche du poste ${job.fiche.id} · Exercice fictif</small>
+ <h2>${job.fiche.tache}</h2><p><b>Matériau · ${job.fiche.matiere}</b></p><p>${job.fiche.consigne}</p></div>
  <div class="pair equal">${job.docs.map(([title,a,b,source,url])=>`<article class="panel"><h2>${title}</h2><p>${a}</p>${b?`<p>${b}</p>`:''}${url?`<div class="ref">Adapté de ${link(url,source)} ↗</div>`:''}</article>`).join('')}
  <div class="box"><small>À discuter ensemble</small><h2>${job.ask}</h2><p>Demande la référence et l’état de l’équipement. Laisse ton collègue proposer un choix avant d’expliquer votre décision.</p>
  <details class="clue"><summary>Après votre discussion</summary><p>${job.recap}</p></details>
  ${index<2?'<button class="button" id="suite">Fiche suivante '+arrow+'</button>':'<a class="button" href="#plan">Passer au plan '+arrow+'</a>'}</div></div>
- <p class="ref">Les références des lots et les règles d’accès sont fictives. Pour une tâche réelle, consulter l’analyse de risques, les notices et la fiche du produit utilisé avec le formateur.</p></div>`
+ <p class="ref">Les références, les affectations et les règles d’accès sont fictives. La couleur et la forme ne suffisent pas pour choisir. Pour une tâche réelle, vérifier d’abord les moyens de prévention collective, puis l’analyse du poste, les notices, l’ajustement et la compatibilité des protections avec le responsable de la prévention. ${link('https://emploi.belgique.be/fr/themes/bien-etre-au-travail/protection-collective-et-individuelle/equipements-de-protection','SPF Emploi · Équipements de protection individuelle')} ↗</p></div>`
  root.querySelectorAll('.tabs button').forEach((el,i)=>el.onclick=()=>documents(i))
  if($('#suite'))$('#suite').onclick=()=>{documents(index+1);scrollTo(0,0)}
 }
