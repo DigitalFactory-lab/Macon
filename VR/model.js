@@ -24,6 +24,8 @@ export async function buildScene(scene,renderer,{asset='visite',version=7,bake=n
  if(data.byteLength!==22*groups.reduce((a,g)=>a+g[1],0))throw Error('Géométrie incomplète')
  if(lighting && lighting.count!==data.byteLength/22)throw Error('Éclairage incompatible avec le modèle')
  const points=new Int16Array(data),bytes=new Uint8Array(data)
+ // Avec le réglage soigné, les maisons, haies et pelouses viennent de voisinage.js.
+ const voisins=soigne&&lighting?await import('./voisinage.js?v=18'):null
  let p=0
  const materials=groups.map(async ([name,count])=>{
   const first=p/22
@@ -46,7 +48,9 @@ export async function buildScene(scene,renderer,{asset='visite',version=7,bake=n
   g.setAttribute('position',new T.BufferAttribute(pos,3));g.setAttribute('color',new T.BufferAttribute(rgb,3,true));g.setAttribute('uv',new T.BufferAttribute(uv,2));g.computeVertexNormals()
   if(lighting){
    const map=withMap?await texture('mats/'+name+'.webp?v=15'):null
-   const mesh=new T.Mesh(g,lighting.material(name,g,first,map))
+   const material=lighting.material(name,g,first,map)
+   if(voisins)await voisins.alleger(g,first,asset)
+   const mesh=new T.Mesh(g,material)
    mesh.name=name;scene.add(mesh);return
   }
   const opt={side:T.DoubleSide,roughness:.89,vertexColors:true}
@@ -61,7 +65,7 @@ export async function buildScene(scene,renderer,{asset='visite',version=7,bake=n
   mesh.receiveShadow=mesh.castShadow=true;scene.add(mesh)
  })
  const world=new T.Mesh(new T.PlaneGeometry(180,180),new T.MeshStandardMaterial({color:0x68834c,roughness:1}))
- world.rotation.x=-Math.PI/2;world.position.y=-.23;world.receiveShadow=true;scene.add(world)
+ world.rotation.x=-Math.PI/2;world.position.y=-.23;world.receiveShadow=true;if(!voisins)scene.add(world)
  const sky=texture('mats/nuage.webp',false).then(map=>{
   const sky=new T.Mesh(new T.SphereGeometry(88,40,28),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:{cloud:{value:map}},
   vertexShader:'varying vec3 dir; void main(){dir=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
@@ -96,7 +100,7 @@ export async function buildScene(scene,renderer,{asset='visite',version=7,bake=n
   for(const [,x,y,z,sz,rot] of src)for(let k=0;k<3;k++)o.setMatrixAt(ii++,new T.Matrix4().makeRotationY(rot+k*Math.PI/3).scale(new T.Vector3(sz,sz,sz)).setPosition(x,z+4.14*sz,-y))
   o.castShadow=true;scene.add(o)
  })
- await Promise.all([...materials,sky,...woods])
+ await Promise.all([...materials,sky,...woods,voisins?.voisinage(scene,renderer)])
 }
 
 // Quatre arbres, avec une vraie vue par plan : le tronc et les branches se

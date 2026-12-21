@@ -3,7 +3,7 @@ const sound=soundControl(document.querySelector('#sound'),[10.75,-13.14,-.65,.76
 import {landmark} from './poste.js?v=15'
 import {loadGround} from './sol.js?v=15'
 import * as T from './three.js'
-import {buildScene} from './model.js?v=17'
+import {buildScene} from './model.js?v=18'
 import {soigne,echelle} from './qualite.js'
 import {daylight} from './lumiere.js?v=15'
 const start=document.querySelector('#start'),status=document.querySelector('#status')

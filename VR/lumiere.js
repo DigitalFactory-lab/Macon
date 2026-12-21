@@ -1,5 +1,5 @@
 import * as T from './three.js'
-import { geom } from './model.js?v=17'
+import { geom } from './model.js?v=18'
 import { concrete, blockFinish, groundTint, timber, enamel, facades } from './matieres.js?v=15'
 
 // Un seul échantillon de la texture d'éclairage par pixel, partagé par les yeux.

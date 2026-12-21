@@ -1,7 +1,7 @@
 import * as T from './three.js'
 import {landmark} from './poste.js?v=15'
 import {free} from './obstacles.js?v=7'
-import {buildScene} from './model.js?v=17'
+import {buildScene} from './model.js?v=18'
 import {daylight} from './lumiere.js?v=15'
 const $=q=>document.querySelector(q),canvas=$('#live'),pad=$('#pad'),stick=$('#stick')
 export async function tour(sound){
