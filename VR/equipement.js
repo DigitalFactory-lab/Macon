@@ -6,7 +6,6 @@ export const kinds={casque:'Casque',gilet:'Gilet',bottes:'Bottes',lunettes:'Lune
 const damage={
  casque:['Examine la surface de la coque sous plusieurs angles.','Une fissure dégrade la résistance aux chocs. Écartez le casque et signalez-le.'],
  gilet:['Suis chaque bande réfléchissante sur toute sa longueur.','Une bande est déchirée. Le règlement du chantier demande des bandes intactes.'],
- bottes:['Tourne les bottes et contrôle la jonction des semelles.','Une semelle se décolle. Écartez la paire et demandez son remplacement.'],
  lunettes:['Observe la zone de vision sur les deux côtés.','La zone de vision est fortement rayée. Le poste exige une vision dégagée. Remplacez les lunettes.'],
  gants:['Contrôle la paume et le dos de chaque gant.','Un gant est percé au niveau de la paume. Écartez la paire et demandez son remplacement.'],
  masque:['Suis les deux brides qui maintiennent le masque.','Une bride est rompue. Le maintien du masque ne peut pas être assuré.'],
@@ -42,8 +41,8 @@ export function equipment(rng=Math.random){
   for(const kind of Object.keys(fiche.besoins)){
    const choices=optionsFor(fiche,kind)
    list.push(...choices)
-   // Un équipement prescrit abîmé reste à écarter. Les deux références
-   // intactes obligent à consulter l'usage ou le lot sur la fiche du poste.
+   // Les trois paires sont intactes. Les autres familles ont un défaut à repérer.
+   if(kind==='bottes')continue
    list.push({...choices[0],defect:rng()<.5?-1:1,problem:damage[kind]})
   }
   stock=shuffle(list,rng)

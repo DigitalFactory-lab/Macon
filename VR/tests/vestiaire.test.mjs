@@ -30,16 +30,28 @@ test('À chaque poste, refuser le défaut et le modèle intact hors fiche',()=>{
     const choices=m.state.stock.filter(item=>item.kind===kind)
     assert.equal(choices.filter(item=>!item.problem).length,1)
     assert.equal(choices.length,3)
-    assert.equal(choices.filter(item=>!item.defect).length,2)
-    assert.ok(choices.some(item=>!item.defect&&item.model!==id))
-    assert.ok(choices.some(item=>item.defect&&item.model===id))
+    if(kind==='bottes'){
+     assert.deepEqual(choices.map(i=>i.model).sort(),['pluie','securite','travail'])
+     assert.ok(choices.every(i=>!i.defect))
+     const shoe=choices.find(i=>i.model==='travail')
+     assert.match(shoe.desc,/sans embout ni semelle anti-perforation/)
+     assert.match(shoe.problem[1],/bloc.*clou/)
+    }else{
+     assert.equal(choices.filter(item=>!item.defect).length,2)
+     assert.ok(choices.some(item=>!item.defect&&item.model!==id))
+     assert.ok(choices.some(item=>item.defect===(seed<.5?-1:1)&&item.model===id))
+    }
     for(const item of choices.filter(p=>p.defect||p.model!==id)){
      m.select(item);m.equip()
      assert.equal(m.state.issue,item)
      assert.equal(m.state.fitted[kind],undefined)
-     m.hint();m.hint()
+     m.hint()
      assert.ok(m.state.notice)
-     if(!item.defect)assert.equal(m.state.notice,item.problem[1])
+     assert.equal(m.state.notice,item.problem[0])
+     assert.notEqual(item.problem[0],item.problem[1])
+     m.hint()
+     assert.ok(m.state.notice)
+     assert.equal(m.state.notice,item.problem[1])
      m.putBack()
     }
    }
@@ -53,17 +65,29 @@ test('À chaque poste, refuser le défaut et le modèle intact hors fiche',()=>{
   assert.deepEqual(m.state.fitted,{})
  }
 })
-test('Gâchage et découpe · inverser les choix de lunettes, filtres et gants',()=>{
- for(const kind of ['lunettes','masque','gants']){
+test('Gâchage et découpe · inverser les choix de lunettes et gants',()=>{
+ for(const kind of ['lunettes','gants']){
   const a=optionsFor(postes.mortier,kind),b=optionsFor(postes.decoupe,kind)
   assert.deepEqual(a.map(i=>i.model),b.map(i=>i.model).reverse())
   assert.ok(a[1].problem&&b[1].problem)
   assert.ok(!a[0].problem&&!b[0].problem)
  }
 })
+test('La coque sans marquage est refusée aux deux postes',()=>{
+ for(const [fiche,model,risk] of [[postes.mortier,'rp17',/ciment.*RP-17/],[postes.decoupe,'rp28',/quartz.*RP-28.*captage/]]){
+  const [good,cup]=optionsFor(fiche,'masque')
+  assert.equal(good.model,model)
+  assert.ok(!good.problem)
+  assert.equal(cup.model,'confort')
+  assert.match(cup.problem[0],/FFP2.*FFP3/)
+  assert.match(cup.problem[1],risk)
+ }
+})
 test('Modèles 3D à taille réelle et vues de repli distinctes pour les deux côtés du défaut',()=>{
  const box=new Box3().setFromObject(mannequin())
  assert.ok(Math.abs(box.max.y-1.80)<.005)
+ assert.equal(inspectionRow({model:'travail'}),7)
+ assert.equal(inspectionRow({model:'confort'}),8)
  const rows=new Map()
  for(const seed of [.12,.76]){
   const m=equipment(()=>seed)

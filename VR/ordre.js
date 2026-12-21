@@ -18,7 +18,7 @@ export const jobs=[
   brief:'Avant de rejoindre la zone de livraison, équipez le mannequin pour circuler sur le chantier. Des objets peuvent tomber des palettes de blocs. Vérifiez le matériel.',
   ask:'Qu’est-ce qui justifie de mettre un équipement de côté même si sa référence convient ?',
   docs:[
-   ['Règlement d’accès · chantier fictif','Des engins circulent entre les palettes et des blocs peuvent tomber. La fiche A-01 impose la haute visibilité et un embout de protection. Le mannequin porte déjà une tenue de travail à manches longues.','Examinez la coque, l’état des bandes réfléchissantes et la liaison entre la semelle et la tige. Dans cet exercice, écartez tout équipement détérioré et signalez-le.'],
+   ['Règlement d’accès · chantier fictif','Des engins circulent entre les palettes et des blocs peuvent tomber. La fiche A-01 impose la haute visibilité et un embout de protection. Le mannequin porte déjà une tenue de travail à manches longues.','Examinez la coque, l’état des bandes réfléchissantes et l’embout à l’avant des chaussures. Dans cet exercice, écartez tout équipement détérioré et signalez-le.'],
    ['Contrôle du casque','Une fissure de la calotte indique que la protection mécanique du casque est dégradée. Une casquette anti-heurt est destinée aux heurts contre des obstacles fixes.','Demande au collègue de faire pivoter le casque et de décrire ce qu’il voit avant de l’équiper.','INRS · Les casques de protection, ED 993, octobre 2023, p. 11 et 15','https://www.inrs.fr/dam/inrs/CataloguePapier/ED/TI-ED-993.pdf#page=11']
   ]},
  {title:'Préparation du mortier',fiche:postes.mortier,

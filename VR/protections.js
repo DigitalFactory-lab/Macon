@@ -147,7 +147,32 @@ function goggles(g,s,model){
  lens.material=new T.MeshPhongMaterial({color:0x84d8eb,specular:0xffffff,shininess:85,opacity:.36,transparent:true,side:T.DoubleSide,depthWrite:false})
  return lens
 }
+function comfortMask(g){
+ // Bord moulé sur les joues, plus étroit au niveau du nez.
+ function cup(a,r){
+  const y=r*Math.sin(a),x=r*Math.cos(a)*(1-.24*y)
+  const z=.036+.113*Math.sqrt(Math.max(0,1-.94*r*r))-.025*x*x
+    +.049*Math.max(y,0)**3+.022*Math.max(-y,0)**3
+    +.115*Math.max(y,0)*(r*r-y*y)
+  return [.071*x,.062*y-.005,z]
+ }
+ grid(g,0xfafaf6,64,24,(u,v)=>cup(tau*u,1-v),true)
+ const rim=Array.from({length:65},(_,i)=>cup(tau*i/64,1))
+ path(g,0xe4e6df,rim,.0024)
+ // Barrette en aluminium et élastique sous les oreilles.
+ grid(g,steel,28,2,(u,v)=>{
+  const [x,y,z]=cup(pi/2+(u-.5)*1.24,.81+.12*v)
+  return [x,y,z+.0015]
+ })
+ for(const i of pair){
+  const side=cup(i===1?0:pi,1)
+  path(g,white,[side,[i*.074,-.012,.025],[i*.074,-.018,.003],
+   [i*.071,-.018,-.028],[i*.062,-.014,-.052],[i*.046,-.009,-.072],
+   [i*.024,-.006,-.089],[0,-.005,-.094]],.0018)
+ }
+}
 function respirator(g,s,model){
+ if(model==='confort')return comfortMask(g)
  const is28=model==='rp28',accent=is28?0xb64323:teal
  // Joint facial souple et enveloppe rigide, moulés du menton à l'arête nasale.
  profile(g,0x263346,[[-.072,.026,.032,0,.071],[-.066,.046,.048,0,.071],[-.042,.065,.052,0,.068],[-.012,.077,.055,0,.064],[.012,.068,.054,0,.061],[.031,.047,.045,0,.071],[.061,.024,.026,0,.085],[.069,.012,.017,0,.089]],36)

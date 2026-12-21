@@ -87,7 +87,7 @@ function vest(g,defect,model){
 // Un profil plus carré à la pointe qu'au talon laisse les crampons sous
 // la semelle. La semelle décollée reste attachée au talon.
 function boot(g,defect,model){
- const safety=model==='securite'
+ const safety=model==='securite',low=model==='travail'
  const curve=x=>Math.sign(x)*Math.abs(x)**.72
  for(const i of sides){
   const b=group(g,i*.084,0,0),sole=group(b)
@@ -103,7 +103,35 @@ function boot(g,defect,model){
    const z=-.067+n*.031
    for(const j of sides)box(sole,rubber,j*.026,-.148,z,n===8?.039:.052,.012,.02).rotation.y=j*.27
   }
-  if(i===defect){sole.rotation.x=.145;sole.position.set(0,-.014,-.018)}
+  if(low){
+   // Semelle amincie en gardant les crampons au sol.
+   sole.scale.y=.61
+   sole.position.y=-.154*(1-sole.scale.y)
+   rings(b,ochre,[[-.13,.074,.157,.059],[-.103,.075,.155,.059],
+    [-.084,.073,.15,.057],[-.071,.071,.138,.049],[-.055,.07,.117,.03],
+    [-.032,.07,.103,.011],[-.008,.071,.094,0]])
+   rings(b,rubber,[[-.024,.072,.101,.006],[-.006,.075,.098,0],
+    [.006,.071,.091,0],[.006,.061,.079,0],[-.042,.059,.074,0],[-.047,0,0,0]])
+   rings(b,leather,[[-.128,.075,.158,.059],[-.119,.076,.158,.059]])
+   grid(b,leather,18,3,(u,v)=>shape(
+    [-.123+.099*v,.076,.158-.054*v,.059-.049*v],pi+(u-.5)*(2.38-.6*v)))
+   const lace=[[-.061,.163],[-.046,.137],[-.03,.116],[-.014,.104]]
+   grid(b,leather,8,3,(u,v)=>{
+    const [y,z]=lace[Math.round(3*v)]
+    return [(u-.5)*.068,y,z-.003-.008*(2*u-1)**2]
+   })
+   const eye=(j,n)=>[j*.03,lace[n][0]+.003,lace[n][1]]
+   line(b,gold,eye(-1,0),eye(1,0),.0026)
+   for(const j of sides){
+    for(let n=0;n<lace.length;n++){
+     const [x,y,z]=eye(j,n)
+     box(b,dark,x,y-.005,z-.005,.016,.013,.012).rotation.x=-.65
+     oval(b,steel,x,y,z,.005,.004,.004)
+     if(n)line(b,gold,eye(-j,n-1),eye(j,n),.0026)
+    }
+   }
+   continue
+  }
   const base=[[-.112,.001,.001,.059],[-.111,.074,.157,.059],[-.092,.075,.156,.059],
    [-.069,.074,.151,.059],[-.056,.073,.143,.055],[-.043,.071,.122,.037],[-.022,.069,.107,.017],[.007,.069,.097,0]]
   if(!safety){
