@@ -147,7 +147,32 @@ function goggles(g,s,model){
  lens.material=new T.MeshPhongMaterial({color:0x84d8eb,specular:0xffffff,shininess:85,opacity:.36,transparent:true,side:T.DoubleSide,depthWrite:false})
  return lens
 }
+// Masque de confort en papier plissé : sans filtre ni soupape, il ne retient pas les poussières.
+function comfortMask(g){
+ const paper=0xf2f3f0,elastic=0xe8e6df
+ // Le papier tombe de la pointe du nez au menton et s'enroule jusqu'aux joues.
+ // Trois plis horizontaux : chaque bande avance un peu sur la suivante.
+ const front=(u,v)=>{
+  const x=(u-.5)*.144,y=-.068+v*.126
+  const peak=y>.025?.13-(y-.025)*.67:.13-(.025-y)*.35
+  const fold=v>.12&&v<.88?((v-.12)/.76*3)%1:0
+  return [x,y,peak-(peak-.045)*(x/.072)**2+.0035*fold]
+ }
+ const steps=n=>Array.from({length:n},(_,k)=>k/(n-1))
+ grid(g,paper,32,54,front)
+ for(const k of [1,2])
+  path(g,0xd3d6d1,steps(21).map(u=>{const [x,y,z]=front(u,.12+.76*k/3-.01);return [x,y,z+.0009]}),.0009)
+ // Barrette nasale pliée sur l'arête du nez.
+ path(g,0xb9c0c2,steps(9).map(u=>{const [x,y,z]=front(.3+.4*u,1);return [x,y-.004,z+.0016]}),.0014)
+ for(const i of pair){
+  const u=i>0?1:0,[x0,y0,z0]=front(u,.86),[x1,y1,z1]=front(u,.14)
+  path(g,0xe2e3de,steps(13).map(v=>front(u,v)),.002)
+  // Une boucle élastique passe derrière chaque oreille.
+  path(g,elastic,[[x0,y0,z0],[i*.083,.068,.008],[i*.088,.068,-.022],[i*.092,.035,-.036],[i*.088,0,-.022],[i*.081,-.016,0],[x1,y1,z1]],.0017)
+ }
+}
 function respirator(g,s,model){
+ if(model==='antigene')return comfortMask(g)
  const is28=model==='rp28',accent=is28?0xb64323:teal
  // Joint facial souple et enveloppe rigide, moulés du menton à l'arête nasale.
  profile(g,0x263346,[[-.072,.026,.032,0,.071],[-.066,.046,.048,0,.071],[-.042,.065,.052,0,.068],[-.012,.077,.055,0,.064],[.012,.068,.054,0,.061],[.031,.047,.045,0,.071],[.061,.024,.026,0,.085],[.069,.012,.017,0,.089]],36)

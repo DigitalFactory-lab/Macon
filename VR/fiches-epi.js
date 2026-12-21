@@ -31,6 +31,7 @@ export const references={
  robustes:['Gants','Manutention · robustes · non étanches','Cette paire robuste est celle prévue sur la fiche de découpe.'],
  rp17:['Demi-masque','RP-17 · deux filtres à particules · grilles parallèles','Le poste mortier prévoit le lot RP-17. Faire vérifier les filtres et l’ajustement avant toute intervention.'],
  rp28:['Demi-masque','RP-28 · deux filtres à particules · grilles radiales','Le poste béton prévoit le lot RP-28 en complément du captage. Faire vérifier les filtres et l’ajustement.'],
+ antigene:['Masque','Anti-gêne · papier plissé · deux élastiques',''],
  coquilles:['Coquilles','Protection auditive · clips pour le casque du chantier','La fiche prévoit cette fixation sur le casque. Vérifie les deux coussinets et leur ajustement.'],
  arceau:['Coquilles','Protection auditive · arceau serre-tête','']
 }
@@ -38,7 +39,7 @@ export const references={
 const alternatives={
  chantier:'casquette',hauteVisibilite:'multipoches',securite:'pluie',
  coquilles:'arceau',projections:'impacts',impacts:'projections',
- rp17:'rp28',rp28:'rp17',alcalis:'robustes',robustes:'alcalis'
+ rp17:'antigene',rp28:'antigene',alcalis:'robustes',robustes:'alcalis'
 }
 const reason={
  chantier:'La casquette anti-heurt vise les heurts contre un objet fixe. Ici, le risque est la chute d’objets.',
@@ -49,8 +50,8 @@ const reason={
  impacts:'La fiche du modèle L-12 ne confirme pas la protection contre les impacts des éclats de découpe.',
  alcalis:'Ces gants de manutention ne sont pas étanches. Compare aussi la résistance aux alcalis.',
  robustes:'La fiche des gants pour ciment ne confirme pas la résistance mécanique demandée pour la découpe.',
- rp17:'Seul le lot RP-17 a été retenu pour ce poste de gâchage. Fais confirmer tout autre lot avant usage.',
- rp28:'Seul le lot RP-28 a été retenu pour ce béton. Le captage reste obligatoire sur cette fiche.'
+ rp17:'Ce masque de confort en papier ne filtre pas la poussière de ciment. Le poste prévoit le demi-masque du lot RP-17.',
+ rp28:'Ce masque de confort ne protège pas de la poussière de quartz. Le poste prévoit le lot RP-28, en plus du captage.'
 }
 export function optionsFor(fiche,kind){
  const model=fiche.besoins[kind]
@@ -67,7 +68,7 @@ export function optionsFor(fiche,kind){
 
 // Dans inspection.webp, chaque ligne fournit quatre vues à 90° d'un modèle.
 // Le cas échéant, les deux lignes suivantes illustrent le défaut de chaque côté.
-const atlas={chantier:0,hauteVisibilite:3,securite:6,projections:9,alcalis:12,rp17:15,coquilles:18,robustes:21,casquette:24,impacts:25,rp28:28,multipoches:31,pluie:32,arceau:33}
+const atlas={chantier:0,hauteVisibilite:3,securite:6,projections:9,alcalis:12,rp17:15,coquilles:18,robustes:21,casquette:24,impacts:25,rp28:28,multipoches:31,pluie:32,arceau:33,antigene:34}
 export function inspectionRow({model,defect}){
  return atlas[model]+(defect===1?1:defect===-1?2:0)
 }

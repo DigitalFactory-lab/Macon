@@ -53,10 +53,11 @@ test('À chaque poste, refuser le défaut et le modèle intact hors fiche',()=>{
   assert.deepEqual(m.state.fitted,{})
  }
 })
-test('Gâchage et découpe · inverser les choix de lunettes, filtres et gants',()=>{
+test('Gâchage et découpe · inverser lunettes et gants, écarter le masque anti-gêne',()=>{
  for(const kind of ['lunettes','masque','gants']){
   const a=optionsFor(postes.mortier,kind),b=optionsFor(postes.decoupe,kind)
-  assert.deepEqual(a.map(i=>i.model),b.map(i=>i.model).reverse())
+  if(kind==='masque')assert.deepEqual([a[1].model,b[1].model],['antigene','antigene'])
+  else assert.deepEqual(a.map(i=>i.model),b.map(i=>i.model).reverse())
   assert.ok(a[1].problem&&b[1].problem)
   assert.ok(!a[0].problem&&!b[0].problem)
  }
@@ -88,7 +89,7 @@ test('Modèles 3D à taille réelle et vues de repli distinctes pour les deux c�
    finish(m);m.next()
   }
  }
- assert.deepEqual([...rows.keys()].sort((a,b)=>a-b),Array.from({length:34},(_,i)=>i))
+ assert.deepEqual([...rows.keys()].sort((a,b)=>a-b),Array.from({length:35},(_,i)=>i))
 })
 
 function withCanvas(run){
