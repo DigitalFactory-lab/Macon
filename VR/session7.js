@@ -1,15 +1,16 @@
 import {Matrix4,Vector3} from './three.js'
 import {anchor,controls,offsetSpace} from './tracking7.js?v=11'
 import {navigation,relocate} from './navigation.js?v=14'
-import {exitSign} from './sortie.js?v=14'
+import {exitSign} from './sortie.js?v=16'
 import {stops} from './stations.js?v=8'
-export async function enter({renderer,scene,camera,bench,activity,session,done,initialStop=0,ground}){
+export async function enter({renderer,scene,camera,bench,activity,session,done,initialStop=0,ground,sound=null}){
  let ended=false,closing=false,reason='',space=null,point=bench?2:initialStop
+ let landing=null
  let good=0,badSince=null,shown=false,readyAt=Infinity,started=performance.now()
  let resets=0,misses=0,blackUntil=0,jumps=0,turns=0
  const matrix=new Matrix4(),head=new Vector3()
  const nav=ground?navigation(scene,ground):null
- const exit=exitSign(scene,session,()=>end('VR quittée.'))
+ const exit=exitSign(scene,session,()=>end('VR quittée.'),sound)
  if(bench)ground?.workshop(bench)
  function end(message){
   if(ended||closing)return
@@ -22,6 +23,7 @@ export async function enter({renderer,scene,camera,bench,activity,session,done,i
  }
  session.addEventListener('end',()=>{
   ended=true
+  sound?.pause(false)
   renderer.setAnimationLoop(null)
   renderer.xr.setReferenceSpace(null)
   nav?.dispose()
@@ -51,6 +53,7 @@ export async function enter({renderer,scene,camera,bench,activity,session,done,i
    reanchor()
   }):null
   function pause(){
+   sound?.pause(true)
    exit.hide()
    nav?.cancel()
    activity?.suspend()
@@ -78,6 +81,7 @@ export async function enter({renderer,scene,camera,bench,activity,session,done,i
     if(session.visibilityState==='visible-blurred'){pause();clear();return}
     const pose=frame.getViewerPose(base)
     if(!pose||pose.emulatedPosition){
+     sound?.pause(true)
      exit.hide()
      nav?.cancel()
      activity?.suspend()
@@ -97,12 +101,15 @@ export async function enter({renderer,scene,camera,bench,activity,session,done,i
     if(time<blackUntil){clear();return}
     head.copy(pose.transform.position).applyMatrix4(matrix)
     const ready=performance.now()>=readyAt
-    exit.tick(time,frame,space,head,pose.transform.orientation,matrix,ready&&!nav?.active)
+    sound?.pause(false)
+    if(landing){sound?.cue(landing,.38);landing=null}
+    const audioClick=exit.tick(time,frame,space,head,pose.transform.orientation,matrix,ready&&!nav?.active)
     if(closing||ended)return
+    if(audioClick){renderer.render(scene,camera);return}
     const wasAiming=nav?.active
     const action=nav?.tick(time,frame,space,head,ready&&!bench?.held&&!bench?.busy&&!activity?.held)
     if(action){
-     if(action.to)jumps++
+     if(action.to){jumps++;landing=action.to.y<-.085?'gravel':'boot'}
      else turns++
      exit.hide()
      relocate(matrix,head,action,floor)

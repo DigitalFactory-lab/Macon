@@ -1,11 +1,12 @@
+import {soundControl} from './son.js?v=16'
 import {sites as orders} from './ordre.js?v=14.1'
 import {landmark} from './poste.js?v=15'
 import * as T from './three.js'
 import { buildScene } from './model.js?v=15'
 import { daylight } from './lumiere.js?v=15'
-import { enter } from './session7.js?v=14'
+import { enter } from './session7.js?v=16'
 import { loadGround } from './sol.js?v=15'
-import { surveys, makeMeter, formatCM } from './releves.js?v=14.2'
+import { surveys, makeMeter, formatCM } from './releves.js?v=16'
 import { equipment, display, pointer } from './ruban.js?v=14.2'
 import { cast, immersiveMeter } from './vr-mesure.js?v=14.2'
 
@@ -40,8 +41,9 @@ if(autonomous){
 }else{
   document.querySelector('.identity small').textContent='02 · Guidé'
   el('modeLink').textContent='Passer en autonomie'
-  el('modeLink').href='mesure.html?v=15'
+  el('modeLink').href='mesure.html?v=16'
 }
+const sound=soundControl(el('sound'),[9,-12,0,1])
 function createStation(site) {
   site.autonomous=autonomous
   const view = equipment(scene,site)
@@ -50,7 +52,7 @@ function createStation(site) {
   screen.panel.visible = false
   const pointers = [pointer(group,0xdcd3ee), pointer(group,0xffcb65)]
   const inverse = group.matrixWorld.clone().invert()
-  return {site, view, group, screen, pointers, inverse, meter:makeMeter(autonomous)}
+  return {site, view, group, screen, pointers, inverse, meter:makeMeter(autonomous,sound?.cue)}
 }
 
 function hintFor(state) {
@@ -134,6 +136,7 @@ function resize() {
 function useSite(next) {
   current?.meter.clear()
   current = next
+  if(!inVR)sound?.listen(next.site.station[0],-next.site.station[1],0,-next.site.direction)
   el('modeLink').hash=next.site.id
   for (const item of sites) {
     item.group.visible = item === current
@@ -183,6 +186,7 @@ function controller() {
     },
     endVR() {
       inVR = false
+      sound?.listen(current.site.station[0],-current.site.station[1],0,-current.site.direction)
       current.group.visible = true
       current.screen.panel.visible = false
       current.meter.point(null)
@@ -211,12 +215,13 @@ async function startVR() {
     guide.showModal()
     return
   }
+  sound?.arm()
   opening = true
   start.disabled = true
   try {
     const session = await navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor']})
     await enter({
-      renderer, scene, camera:trackedCamera, session, ground, activity:controller(),
+      sound, renderer, scene, camera:trackedCamera, session, ground, activity:controller(),
       done(text,report) {
         opening = false
         start.disabled = false

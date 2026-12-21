@@ -33,22 +33,23 @@ function separate(p,b){
  return true
 }
 
-export function simulation(piece,root){
+export function simulation(piece,root,cue){
  const world=new World({gravity:new Vec3(0,-9.81,0),allowSleep:true})
  world.solver.iterations=36
  Object.assign(world.defaultContactMaterial,{friction:.69,restitution:0,contactEquationStiffness:1e7,contactEquationRelaxation:4})
- const obstacles=[]
- function obstacle(x,y,z,w,h,d,yaw=0){
+ const obstacles=[],timber=new Set()
+ function obstacle(x,y,z,w,h,d,yaw=0,wood=false){
   const p=new V(x,y,z),q=new Q().setFromAxisAngle(axisY,yaw),size=new V(w/2,h/2,d/2)
   const body=new Body({mass:0,shape:new Box(new Vec3(size.x,size.y,size.z))})
   body.position.copy(p);body.quaternion.copy(q);world.addBody(body)
+  if(wood)timber.add(body)
   obstacles.push({p,h:size,axes:basis(q),range:(size.length()+half.length())**2})
  }
  obstacle(.32,.5,-.51,.59,1,.19)
- obstacle(-.28,.813,-.515,.56,.046,.547)
+ obstacle(-.28,.813,-.515,.56,.046,.547,0,true)
  for(const z of [-.71,-.32]){
-  obstacle(-.28,.738,z,.56,.104,.06)
-  for(const x of [-.47,-.09])obstacle(x,.387,z,.072,.774,.072)
+  obstacle(-.28,.738,z,.56,.104,.06,0,true)
+  for(const x of [-.47,-.09])obstacle(x,.387,z,.072,.774,.072,0,true)
  }
  const inv=root.matrixWorld.clone().invert()
  function site(x,y,z,w,d,h){
@@ -66,7 +67,13 @@ export function simulation(piece,root){
   linearDamping:.09,angularDamping:.34,allowSleep:true,sleepSpeedLimit:.018,sleepTimeLimit:.36})
  world.addBody(body)
  const p=piece.position,q=piece.quaternion,start=new V(),from=new Q(),rot=new T.Matrix4()
- let playing=false,remainder=0
+ let playing=false,remainder=0,impact=false
+ if(cue)body.addEventListener('collide',event=>{
+  if(!playing||impact)return
+  impact=true
+  const speed=Math.abs(event.contact.getImpactVelocityAlongNormal())
+  cue(timber.has(event.body)?'wood':'stone',Math.min(1,.38+.22*speed))
+ })
  function stop(){
   playing=false;remainder=0
   body.velocity.setZero();body.angularVelocity.setZero();body.sleep()
@@ -93,7 +100,7 @@ export function simulation(piece,root){
   body.velocity.setZero();body.angularVelocity.setZero()
   body.force.setZero();body.torque.setZero()
   body.aabbNeedsUpdate=true;body.updateInertiaWorld(true);body.wakeUp()
-  playing=true;remainder=0
+  playing=true;impact=false;remainder=0
  }
  const step=1/120
  function tick(dt){

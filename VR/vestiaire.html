@@ -4,15 +4,17 @@
 <meta name="theme-color" content="#8c4292"><title>Vestiaire · Déclic Chantier VR</title>
 <link rel="icon" href="pictos/01.svg" type="image/svg+xml">
 <link rel="stylesheet" href="df.css?v=12"><link rel="stylesheet" href="vestiaire.css?v=14.1">
+<link rel="stylesheet" href="son.css?v=16">
 </head><body>
 <header class="mast"><div class="wrap">
-<a class="brand" href="./?v=15"><img src="df-logo.png" alt="Digital Factory by Forem"></a>
-<nav><a href="./?v=15#mission-01">‹ Mission 01</a><a href="./?v=15#documents" target="_blank" rel="noopener">Fiches du binôme ↗</a></nav>
+<a class="brand" href="./?v=16"><img src="df-logo.png" alt="Digital Factory by Forem"></a>
+<nav><a href="./?v=16#mission-01">‹ Mission 01</a><a href="./?v=16#documents" target="_blank" rel="noopener">Fiches du binôme ↗</a></nav>
 <button class="button" id="start" disabled>Casque VR</button></div></header>
 <main class="wrap">
 <div class="row heading"><div><small>Mission 01 &nbsp; / &nbsp; S’équiper avant d’intervenir</small>
 <h1>Le <span>vestiaire</span></h1></div>
-<div class="actions"><button id="help" class="button soft">Commandes</button><button id="reset">Recommencer</button></div></div>
+<div class="actions"><button type="button" id="sound" class="button soft" aria-label="Activer le son" title="Activer le son" aria-pressed="false" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path class="off" d="m16 10 5 5m0-5-5 5"/><path class="on" d="M16 9q3 3 0 6M19 5q6 7 0 14"/></svg></button>
+<button id="help" class="button soft">Commandes</button><button id="reset">Recommencer</button></div></div>
 <div class="rail" aria-label="Étapes de la mission">
 <span>01 &nbsp; Accès au chantier</span><span>02 &nbsp; Mortier</span><span>03 &nbsp; Découpe</span>
 </div>
@@ -54,6 +56,6 @@
 <dialog id="restart"><h2>Reprendre depuis l’accès ?</h2><p>Le mannequin sera réinitialisé et les équipements changeront de place.</p><form method="dialog" class="actions"><button class="button alt" value="cancel">Annuler</button><button class="button" value="ok">Recommencer</button></form></dialog>
 <dialog id="summary"><small>Fin de mission</small><h2>Retour sur vos choix</h2><div id="list"></div>
 <p>Chacun explique un contrôle qui a modifié son choix. Pour un travail réel, faites vérifier la tenue et les conditions du poste par le formateur.</p>
-<div class="actions"><a class="button" href="./?v=15#mission-02">Du plan au chantier →</a><form method="dialog"><button class="button alt">Retour au vestiaire</button></form></div></dialog>
-<script type="module" src="vestiaire.js?v=15"></script>
+<div class="actions"><a class="button" href="./?v=16#mission-02">Du plan au chantier →</a><form method="dialog"><button class="button alt">Retour au vestiaire</button></form></div></dialog>
+<script type="module" src="vestiaire.js?v=16"></script>
 </body></html>

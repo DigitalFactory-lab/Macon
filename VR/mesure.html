@@ -7,13 +7,14 @@
   <title>Du plan au chantier · Déclic Chantier VR</title>
   <link rel="preload" href="fonts/poppins-700.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="mesure.css?v=14">
+<link rel="stylesheet" href="son.css?v=16">
 </head>
 <body>
   <canvas id="scene" aria-label="Mètre virtuel, viser les repères sur la façade"></canvas>
   <div id="effects"></div>
   <header>
     <div class="identity">
-      <a class="circle" href="./?v=15#mission-02" title="Retour à la mission" aria-label="Retour à la mission">
+      <a class="circle" href="./?v=16#mission-02" title="Retour à la mission" aria-label="Retour à la mission">
         <svg viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg>
       </a>
       <div>
@@ -29,7 +30,8 @@
       <a class="plan" href="Declic-Chantier-VR-RDC.pdf?v=12" target="_blank" rel="noopener" aria-label="Plan coté au format PDF">
         <svg viewBox="0 0 24 24"><path d="M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2zm6-2v16m6-14v16"/></svg><span>Plan A3</span>
       </a>
-      <button id="help" class="circle" aria-label="Consignes de la mission" title="Consignes de la mission">
+      <button type="button" id="sound" class="circle" aria-label="Activer le son" title="Activer le son" aria-pressed="false" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path class="off" d="m16 10 5 5m0-5-5 5"/><path class="on" d="M16 9q3 3 0 6M19 5q6 7 0 14"/></svg></button>
+<button id="help" class="circle" aria-label="Consignes de la mission" title="Consignes de la mission">
         <svg viewBox="0 0 24 24"><path d="M7.5 8a4.5 4.5 0 1 1 7 3.7C12.8 12.8 12 13 12 15m0 4h.01"/></svg>
       </button>
       <button id="vr" class="primary" aria-label="Casque VR" disabled>
@@ -87,8 +89,8 @@
     </div>
     <div class="actions">
       <a class="primary" href="Declic-Chantier-VR-RDC.pdf?v=12" target="_blank" rel="noopener">Ouvrir le plan A3</a>
-      <a href="./?v=15#plan" target="_blank" rel="noopener">Espace binôme</a>
-      <a id="modeLink" href="mesure.html?v=15&amp;mode=guide">Essai guidé</a>
+      <a href="./?v=16#plan" target="_blank" rel="noopener">Espace binôme</a>
+      <a id="modeLink" href="mesure.html?v=16&amp;mode=guide">Essai guidé</a>
       <button id="reset">Effacer les relevés</button>
     </div>
   </dialog>
@@ -99,9 +101,9 @@
     <p id="travel"></p>
     <form method="dialog" class="actions">
       <button class="primary">Revoir les mesures</button>
-      <a href="./?v=15#mission-02">Quitter la mission</a>
+      <a href="./?v=16#mission-02">Quitter la mission</a>
     </form>
   </dialog>
-  <script type="module" src="mesure.js?v=15"></script>
+  <script type="module" src="mesure.js?v=16"></script>
 </body>
 </html>

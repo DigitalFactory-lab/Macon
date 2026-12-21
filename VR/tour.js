@@ -4,7 +4,7 @@ import {free} from './obstacles.js?v=7'
 import {buildScene} from './model.js?v=15'
 import {daylight} from './lumiere.js?v=15'
 const $=q=>document.querySelector(q),canvas=$('#live'),pad=$('#pad'),stick=$('#stick')
-export async function tour(){
+export async function tour(sound){
 const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:false}),scene=new T.Scene(),cam=new T.PerspectiveCamera(67,1,.04,110)
 let x,y,yaw,pitch,vx=0,vy=0,air,keys={},current=0,changed=true
 function resize(){
@@ -49,6 +49,7 @@ function frame(now){
  cam.position.set(x,1.535+curb+.115*ramp(Math.min(x,11-x,y,9-y),-.25,.25),-y)
  }
  if(!changed)return
+ sound?.listen(cam.position.x,cam.position.z,Math.sin(yaw),-Math.cos(yaw),now)
  cam.rotation.set(pitch,-yaw,0,'YXZ');renderer.render(scene,cam);changed=false
 }
 goto(0);requestAnimationFrame(frame)

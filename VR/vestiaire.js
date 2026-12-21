@@ -1,3 +1,5 @@
+import {soundControl} from './son.js?v=16'
+import {handling} from './bruitages.js?v=16'
 import * as T from './three.js'
 import {equipment} from './equipement.js?v=14.1'
 import {inspectionRow} from './fiches-epi.js?v=14.1'
@@ -8,7 +10,7 @@ import {interactions,vestiaireXR} from './gestes.js?v=15'
 import {buildScene} from './model.js?v=15'
 import {daylight} from './lumiere.js?v=15'
 import {loadGround} from './sol.js?v=15'
-import {enter} from './session7.js?v=14'
+import {enter} from './session7.js?v=16'
 
 const $=id=>document.getElementById(id)
 const model=equipment(),canvas=$('room'),detail=$('detail')
@@ -38,9 +40,11 @@ function showSummary(){
  $('list').innerHTML=model.state.records.map(row=>`<article><b>${row.name}</b><p>${row.items.join(' · ')}</p><p>${row.recap}</p><small>${row.help.length?'À reprendre ensemble · '+row.help.join(', '):'Sans demande d’indice'}</small></article>`).join('')
  $('summary').showModal()
 }
+const sound=soundControl($('sound'),[-1.60,4.59,0,-1])
 let endSession=null
 function invoke(action){
  if(action==='sheet'){wall.toggleSheet();refresh();return}
+ const before=model.state.selected
  if(typeof action==='object')model.select(action)
  else if(action==='equip')model.equip()
  else if(action==='hint')model.hint()
@@ -51,6 +55,10 @@ function invoke(action){
   if(xr){endSession();return}
   showSummary();return
  }
+ if(typeof action==='object'&&action===model.state.selected)sound?.cue(handling(action.kind))
+ if(action==='equip'&&before&&model.state.fitted[before.kind]===before)
+  sound?.cue(before.kind==='gilet'||before.kind==='gants'?'cloth':'strap')
+ if(action==='back'&&before)sound?.cue(handling(before.kind),.73)
  refresh()
 }
 function rotatePreview(delta,dy=0){
@@ -243,14 +251,16 @@ async function init(){
 }
 start.onclick=async()=>{
  if(loading||xr)return
+ sound?.arm()
  loading=true;start.disabled=true
  try{
   const session=await navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor']})
   let summary=false
   endSession=()=>{summary=true;session.end().catch(()=>{summary=false})}
   const activity=vestiaireXR({cabin:camp,board:wall,session,scene,model,invoke,render:highlight,inside(on){xr=on}})
-  await enter({renderer,scene,camera:tracked,session,ground,activity,done(msg){
+  await enter({sound,renderer,scene,camera:tracked,session,ground,activity,done(msg){
    xr=loading=false;start.disabled=false
+   sound?.listen(-1.60,4.59,0,-1)
    resize();refresh()
    if(summary)showSummary()
    else $('status').textContent=msg

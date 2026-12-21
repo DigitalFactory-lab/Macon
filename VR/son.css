@@ -1,0 +1,15 @@
+#sound {display:inline-flex;align-items:center;justify-content:center;flex:none;gap:8px;min-width:40px;padding-inline:12px;cursor:pointer}
+#sound svg {display:block;width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#sound[aria-pressed=true] {background:#5B60A8;color:#fff}
+#sound[hidden],#sound[aria-pressed=true] .off,#sound[aria-pressed=false] .on {display:none!important}
+#sound.circle,nav #sound,.heading #sound {width:43px;padding:0}
+#sound:focus-visible {outline:3px solid #5B60A8;outline-offset:3px}
+#sound:disabled {opacity:.52;cursor:default}
+@media (max-width:530px) {
+  #sound.circle,nav #sound,.heading #sound {width:36px;min-width:36px}
+  .heading .actions {gap:5px;flex-wrap:wrap}
+  .heading .actions .button {padding-inline:9px}
+  .links {gap:4px}
+  .block header {flex-wrap:wrap;row-gap:6px}
+}
+@media(max-width:395px){.links,.identity{gap:2px}.identity{padding-inline:4px}}

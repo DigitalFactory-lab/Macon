@@ -1,6 +1,8 @@
+import {soundControl} from './son.js?v=16'
+const sound=soundControl(document.querySelector('#sound'),[9.65,-5.95,-.31,-.95])
 import {landmark} from './poste.js?v=15'
 import {loadGround} from './sol.js?v=15'
-import {workshop} from './atelier7.js?v=15'
+import {workshop} from './atelier7.js?v=16'
 import * as T from './three.js'
 import {buildScene} from './model.js?v=15'
 import {daylight} from './lumiere.js?v=15'
@@ -35,22 +37,23 @@ async function init(){
    if(m.map)m.map.anisotropy=1
   }
  })
- bench=workshop(scene,rig)
+ bench=workshop(scene,rig,sound?.cue)
  
  start.disabled=false;status.textContent='Chantier prêt. Autorise la réalité virtuelle si le casque le demande.'
 }
 function retry(message){
  start.disabled=false;status.textContent=message
 }
-import {enter} from './session7.js?v=14'
+import {enter} from './session7.js?v=16'
 start.onclick=async()=>{
  if(active||start.disabled)return
+ sound?.arm()
  start.disabled=true
  status.textContent='Connexion au casque…'
  try{
   const session=await navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor']})
   active=session
-  await enter({renderer,scene,camera,ground,bench:bench,session,done(message){active=null;retry(message);status.scrollIntoView({block:"nearest"})}})
+  await enter({sound,renderer,scene,camera,ground,bench:bench,session,done(message){active=null;retry(message);status.scrollIntoView({block:"nearest"})}})
  }catch(e){
   active=null
   retry('Démarrage VR impossible ('+e.name+'). '+e.message)

@@ -1,20 +1,28 @@
 import {Panorama} from './panorama.js?v=7'
-import {ambience} from './ambiance.js'
+import {soundControl} from './son.js?v=16'
 const $=q=>document.querySelector(q),$$=q=>[...document.querySelectorAll(q)]
 const view=$('#viewer'),pano=new Panorama($('#pano')),nav=$('#angles'),notice=$('#notice')
 const choices={pano:['Jardin','Seuil','Rue'],live:['Jardin','Séjour','Entrée','Ensemble','Rue']}
 const street=location.hash==='#rue'
 const index={pano:street?2:0,live:street?4:0}
-let mode='pano',walk,loading,active=0,timer,audio,requested=false
+let mode='pano',walk,loading,active=0,timer
+const sound=soundControl($('#sound'),[10.75,-13.14,-.65,.76])
+function panoramaAudio(){
+ if(mode!=='pano'||!sound)return
+ const [x,z]=[[10.75,-13.14],[9.65,-1.3],[7.8,14.36]][index.pano]
+ const yaw=pano.yaw-[2.42,.534,.04][index.pano]
+ sound.listen(x,z,Math.sin(yaw),-Math.cos(yaw))
+}
+$('#pano').addEventListener('pointermove',panoramaAudio)
 function note(t,ms=0){
  clearTimeout(timer);notice.textContent=t;notice.hidden=!t
  if(ms)timer=setTimeout(()=>{notice.hidden=true},ms)
 }
 if(new URLSearchParams(location.search).get('depuis')==='02'){
  const step=new URLSearchParams(location.search).get('etape')==='1'?'1':'0'
- $('#return').href='./?v=15&etape='+step+'#mission-02'
+ $('#return').href='./?v=16&etape='+step+'#mission-02'
  $('#return small').textContent='Mission 02'
- $('#xrLink').href='visite-simple.html?v=15&depuis=02&etape='+step
+ $('#xrLink').href='visite-simple.html?v=16&depuis=02&etape='+step
 }
 function selected(){[...nav.children].forEach((el,i)=>el.setAttribute('aria-pressed',String(index[mode]===i)))}
 async function jump(i,tips=false){
@@ -24,7 +32,10 @@ async function jump(i,tips=false){
  if(mode==='pano'){
   const name=['jardin','seuil','rue'][i]
   if(name!==pano.name)note('Ouverture du panorama…')
-  try{await pano.load(name)}catch{
+  try{
+   await pano.load(name)
+   if(seq===active)panoramaAudio()
+  }catch{
    if(seq!==active)return
    note('Le panorama ne se charge pas. Vérifie la connexion puis choisis un autre point de vue.');return
   }
@@ -48,7 +59,7 @@ async function select(next,tips=true){
    return fallback(token)
   }
   note('Chargement de la visite libre…')
-  try{loading??=import('./tour.js?v=15').then(m=>m.tour());walk=await loading}
+  try{loading??=import('./tour.js?v=16').then(m=>m.tour(sound));walk=await loading}
   catch{loading=null;return fallback(token)}
   if(token!==order){if(mode!=='live')$('#pad').hidden=true;return}
  }
@@ -63,20 +74,12 @@ async function select(next,tips=true){
 for(const el of $$('nav button'))el.onclick=()=>select(el.dataset.go)
 $('#help').onclick=()=>{note('');$('#aide').showModal()}
 $('#aide').onclick=e=>{if(e.target===$('#aide')&&e.offsetX<0)$('#aide').close()}
-$('#sound').onclick=async()=>{
- try{
-  audio??=ambience(()=>mode==='live'?walk.heading():mode==='pano'?pano.yaw-[2.42,.534,.04][index.pano]:-2.42)
-  requested=!requested
-  if(requested)await audio.resume();else await audio.suspend()
-  $('#sound').setAttribute('aria-pressed',String(requested));$('#sound').setAttribute('aria-label',(requested?'Couper':'Activer')+' l’ambiance sonore')
- }catch{requested=false;note('Son indisponible dans ce navigateur.',2800)}
-}
-document.addEventListener('visibilitychange',()=>{if(audio&&requested){if(document.hidden)audio.suspend();else audio.resume()}})
 for(const elem of [$('#pano'),$('#live'),$('#pad')])elem.addEventListener('pointerdown',()=>note(''))
 window.addEventListener('resize',()=>{if(mode==='pano')pano.schedule(false)})
 window.addEventListener('keydown',e=>{
  if(mode!=='pano'||$('#aide').open)return
  if(e.key==='ArrowLeft')pano.yaw-=.087;else if(e.key==='ArrowRight')pano.yaw+=.087;else if(e.key==='ArrowUp')pano.pitch+=.087;else if(e.key==='ArrowDown')pano.pitch-=.087;else return
+ panoramaAudio()
  pano.schedule(true)
 })
 select('live')

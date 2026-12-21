@@ -1,3 +1,5 @@
+import {soundControl} from './son.js?v=16'
+const sound=soundControl(document.querySelector('#sound'),[10.75,-13.14,-.65,.76])
 import {landmark} from './poste.js?v=15'
 import {loadGround} from './sol.js?v=15'
 import * as T from './three.js'
@@ -9,14 +11,14 @@ const orientation=params.get('depuis')==='02'
 if(orientation){
  const step=params.get('etape')==='1'?'1':'0'
  const back=document.querySelector('.back')
- back.href='./?v=15&etape='+step+'#mission-02'
+ back.href='./?v=16&etape='+step+'#mission-02'
  back.textContent='‹ Retour à la mission 02'
  document.querySelector('h1').innerHTML='Se repérer <span>depuis la rue</span>'
  const preview=document.querySelector('.panel img')
  preview.src='pointeur-rue.webp'
  preview.alt='Le pointeur indique une destination depuis le trottoir face au portail.'
  document.querySelector('.box p').textContent='Tu démarres face au chantier, côté rue. Repère le portail avec ton collègue, puis rejoins la maison en suivant ses indications.'
- document.querySelector('.actions a').href='visite.html?v=15&depuis=02&etape='+step+'#rue'
+ document.querySelector('.actions a').href='visite.html?v=16&depuis=02&etape='+step+'#rue'
 }
 const scene=new T.Scene(),rig=new T.Group(),camera=new T.PerspectiveCamera(70,1,.045,110)
 let renderer,active,ground
@@ -46,15 +48,16 @@ async function init(){
 function retry(message){
  start.disabled=false;status.textContent=message
 }
-import {enter} from './session7.js?v=14'
+import {enter} from './session7.js?v=16'
 start.onclick=async()=>{
  if(active||start.disabled)return
+ sound?.arm()
  start.disabled=true
  status.textContent='Connexion au casque…'
  try{
   const session=await navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor']})
   active=session
-  await enter({initialStop:orientation?5:0,renderer,scene,camera,ground,bench:null,session,done(message){active=null;retry(message);status.scrollIntoView({block:"nearest"})}})
+  await enter({sound,initialStop:orientation?5:0,renderer,scene,camera,ground,bench:null,session,done(message){active=null;retry(message);status.scrollIntoView({block:"nearest"})}})
  }catch(e){
   active=null
   retry('Démarrage VR impossible ('+e.name+'). '+e.message)

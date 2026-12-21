@@ -1,7 +1,7 @@
 import * as T from './three.js'
-import {workshop} from './atelier7.js?v=15'
-export function station(scene){
- const rig=new T.Group(),bench=workshop(scene,rig),{piece,root}=bench
+import {workshop} from './atelier7.js?v=16'
+export function station(scene,cue){
+ const rig=new T.Group(),bench=workshop(scene,rig,cue),{piece,root}=bench
  rig.matrixWorld.copy(root.matrixWorld)
  const camera=new T.PerspectiveCamera(49,1,.04,110)
  root.add(camera)

@@ -1,7 +1,9 @@
+import {soundControl} from './son.js?v=16'
+const sound=soundControl(document.querySelector('#sound'),[9.65,-5.95,-.31,-.95])
 import * as T from './three.js'
 import {buildScene} from './model.js?v=15'
 import {daylight} from './lumiere.js?v=15'
-import {station} from './pc-mode.js?v=15'
+import {station} from './pc-mode.js?v=16'
 const $=q=>document.querySelector(q),canvas=$('canvas'),msg=$('#msg'),hint=$('#hint'),action=$('#action')
 async function start(){
  const renderer=new T.WebGLRenderer({canvas,antialias:true}),scene=new T.Scene()
@@ -10,7 +12,7 @@ async function start(){
  sun.position.set(17,16.3,-10);sun.target.position.set(5,0,-5)
  scene.add(sun,sun.target,new T.HemisphereLight(0xe4f3ff,0xd3bea6,1.77))
 await buildScene(scene,renderer,{bake:daylight('eclairage-visite')})
- const s=station(scene)
+ const s=station(scene,sound?.cue)
  let down=null,dirty=true,last=0,mode=''
  function resize(){
   renderer.setPixelRatio(Math.min(1.6,devicePixelRatio));renderer.setSize(innerWidth,innerHeight)

@@ -1,7 +1,7 @@
 import * as T from './three.js'
 import {stops} from './stations.js?v=7'
 import {bench} from './etabli.js?v=15'
-import {simulation,half,readout} from './physique7.js'
+import {simulation,half,readout} from './physique7.js?v=16'
 
 const V=T.Vector3
 const geometry=new T.BoxGeometry()
@@ -23,13 +23,13 @@ function controller(scene,color){
  box(g,accent,0,.02,-.05,.021,.022,.011)
  g.visible=false;scene.add(g);return g
 }
-export function workshop(scene,rig){
+export function workshop(scene,rig,cue){
  const root=new T.Group(),[x,y,,tx,ty]=stops[2]
  root.position.set(x,0,-y);root.rotation.y=Math.atan2(x-tx,ty-y)
  scene.add(root);root.updateMatrixWorld(true)
  const inv=root.matrixWorld.clone().invert()
  const piece=bench(scene,root),moving=piece.material
- const sim=simulation(piece,root)
+ const sim=simulation(piece,root,cue)
  // Ombre projetée à la verticale de la pièce, découpée aux limites des appuis.
  const shade=new T.Mesh(new T.PlaneGeometry(.39,.19),new T.ShaderMaterial({
   uniforms:{bounds:{value:new T.Vector4()},alpha:{value:.26},held:{value:0}},
@@ -78,6 +78,7 @@ export function workshop(scene,rig){
   const h=hands.find(a=>a.userData.source===source)
   if(owner||!h||!near(h))return false
   sim.stop();owner=h;lost=0
+  cue?.('grip')
   piece.updateWorldMatrix(true,false)
   delta.copy(h.matrixWorld).invert().multiply(piece.matrixWorld)
   return true

@@ -116,7 +116,7 @@ function measuresFromCorner(a, b) {
   return (a.edge === 'angle' && b.edge === 'proche') || (a.edge === 'proche' && b.edge === 'angle')
 }
 
-export function makeMeter(autonomous=false) {
+export function makeMeter(autonomous=false,cue=()=>{}) {
   function level(p){
     // Tolérance de visée uniquement. Ne pas déplacer la mesure sur un autre rang.
     if(!autonomous || !p || !hook || end || !hook.edge || !p.edge ||
@@ -135,6 +135,7 @@ export function makeMeter(autonomous=false) {
     hover = level(p)
   }
   function clear() {
+    if(hook)cue('rewind')
     hook = end = hover = last = null
     flash = ''
   }
@@ -153,6 +154,7 @@ export function makeMeter(autonomous=false) {
     }
     if (!hook || end) {
       hook = p
+      cue('hook')
       end = last = null
     } else {
       if (lengthCM(hook, p) < 2) {
@@ -160,6 +162,7 @@ export function makeMeter(autonomous=false) {
         return false
       }
       end = p
+      cue('lock')
       if(autonomous){
         history.push({number:++count,value:lengthCM(hook,end)})
         if(history.length>3)history.shift()
