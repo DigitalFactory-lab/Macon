@@ -13,6 +13,10 @@ export async function alleger(geometry,first,asset){
  const count=geometry.attributes.position.count/3
  const garde=new Uint8Array(count).fill(1)
  for(const [a,n] of plages)garde.fill(0,Math.max(0,a-first),Math.min(count,Math.max(0,a+n-first)))
+ trier(geometry,garde)
+}
+export function trier(geometry,garde){
+ const count=garde.length
  const reste=garde.reduce((a,b)=>a+b,0)
  if(reste===count)return
  for(const [name,attribute] of Object.entries(geometry.attributes)){
@@ -140,8 +144,8 @@ export async function voisinage(scene,renderer){
   t.anisotropy=Math.min(anisotropy,renderer.capabilities.getMaxAnisotropy());return t
  }
  const [meta,buffer,...images]=await Promise.all([charge,geom(dossier+'voisinage.dat'+version),
-  image('brique-rouge'),image('brique-blanche'),image('tuiles'),image('garnitures',{repeat:false}),image('lumiere-murs',{repeat:false,color:false}),
-  image('haie-soleil'),image('haie-ombre'),image('lisiere',{anisotropy:1}),image('feuilles',{anisotropy:2}),image('gazon',{anisotropy:8}),image('lumiere-sol',{repeat:false,color:false}),
+  image('brique-rouge'),image('brique-blanche'),image('tuiles'),image('garnitures',{repeat:false,anisotropy:2}),image('lumiere-murs',{repeat:false,color:false,anisotropy:1}),
+  image('haie-soleil',{anisotropy:2}),image('haie-ombre',{anisotropy:2}),image('lisiere',{anisotropy:1}),image('feuilles',{anisotropy:2}),image('gazon'),image('lumiere-sol',{repeat:false,color:false,anisotropy:1}),
   image('pieces',{repeat:false,anisotropy:1}),image('habillages',{repeat:false,anisotropy:2}),image('reflet',{anisotropy:1})])
  const [rouge,blanche,tuiles,garnitures,murs,haieSoleil,haieOmbre,lisiere,feuilles,gazon,sol,pieces,habillages,reflet]=images
  haieSoleil.wrapT=haieOmbre.wrapT=lisiere.wrapT=feuilles.wrapT=reflet.wrapT=T.ClampToEdgeWrapping

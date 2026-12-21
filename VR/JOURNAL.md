@@ -123,3 +123,12 @@ L’[accueil](https://digitalfactory-lab.github.io/Macon/VR/?v=12) sépare les d
 - Essais physiques restant à faire sur Quest 3 et VIVE Focus Vision. Vérifier la lisibilité du panneau, la précision du geste, le confort de déplacement et le passage de casque entre partenaires.
 
 La simulation des conséquences d’une erreur et l’interface du formateur restent prévues pour une étape ultérieure.
+
+## 22 décembre 2026 · Rendu soigné, en option
+
+`?qualite=haute` ou `?qualite=max` active un rendu plus détaillé, mémorisé sur l’appareil. `?qualite=normale` revient au rendu d’origine, qui n’a pas changé. L’essai dans le casque reste à faire.
+
+- `voisinage.js` et `voisins/` · Maisons en brique, vitrages avec une pièce et des reflets, pelouses, haies et lisière.
+- `chantier.js` et `chantier/` · Lumière calculée dans Cycles avec soleil, ciel et rebonds. Grandes faces dans une carte de 4096 × 2048, petits objets éclairés par sommet. Terre, concassé, enrobé et blocs tirés de vrais reliefs. L’alpha de la carte contient la part du soleil, celui des matières leur clarté à l’ombre.
+- La maquette `visite` et celle du mètre `releve` ont chacune leur lumière. Toute modification de `visite.dat` ou `releve.dat` demande de relancer `cuire.py` puis `exporter_chantier.py`.
+- Les scripts sont dans `sources/paysage`, avec leurs paramètres en tête de fichier. Ordre pour le voisinage : `haie`, `rameaux`, `cime`, `gazon`, `brique`, `interieurs`, `lisiere`, `cuisson`, `exporter_voisins`. Pour le chantier : `sols`, `matieres`, `detail`, `cuire`, `exporter_chantier`. Il faut Python avec bpy 5.3, NumPy, SciPy, OpenCV, Pillow et pyoidn.

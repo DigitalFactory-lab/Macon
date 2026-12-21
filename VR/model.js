@@ -49,7 +49,8 @@ export async function buildScene(scene,renderer,{asset='visite',version=7,bake=n
   if(lighting){
    const map=withMap?await texture('mats/'+name+'.webp?v=15'):null
    const material=lighting.material(name,g,first,map)
-   if(voisins)await voisins.alleger(g,first,asset)
+   if(lighting.garde)voisins.trier(g,lighting.garde(first,count))
+   else if(voisins)await voisins.alleger(g,first,asset)
    const mesh=new T.Mesh(g,material)
    mesh.name=name;scene.add(mesh);return
   }
@@ -101,6 +102,7 @@ export async function buildScene(scene,renderer,{asset='visite',version=7,bake=n
   o.castShadow=true;scene.add(o)
  })
  await Promise.all([...materials,sky,...woods,voisins?.voisinage(scene,renderer)])
+ for(const mesh of lighting?.ajouts||[])scene.add(mesh)
 }
 
 // Quatre arbres, avec une vraie vue par plan : le tronc et les branches se

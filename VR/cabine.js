@@ -2,6 +2,7 @@ import * as T from './three.js'
 import {group,bake,box,shade,plaque} from './formes.js?v=12'
 import {finishRoom} from './finitions.js?v=15'
 import {mannequin,gear,fitting} from './tenue.js?v=15'
+import {soigne} from './qualite.js'
 
 export const origin=[-1.60,-.045,1.55]
 export const departure=[origin[0],-4.04,origin[1],origin[0],-1.7]
@@ -111,7 +112,8 @@ export function cabin(scene,ground){
  shade(root,1.355,.004,.45,1.8,1.3,.52)
  shade(root,-1.702,.005,1.519,1.5,2.59,.55)
  shade(root,-.02,.005,2.961,2.32,1,.65)
- shade(root,.14,-.053,1.9,6.6,4.8,.4)
+ // Avec le réglage soigné, la vraie ombre du conteneur est dans la carte de lumière.
+ if(!soigne)shade(root,.14,-.053,1.9,6.6,4.8,.4)
  const dummy=mannequin()
  dummy.name='Mannequin'
  root.add(dummy);dummy.position.set(dummyX,.092,.443)
