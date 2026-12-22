@@ -250,9 +250,10 @@ export function pointer(group, color) {
   return (origin, hit) => {
     ray.visible = spot.visible = !!hit
     if (!hit) return
-    delta.subVectors(hit,origin)
-    ray.scale.y = delta.length()
-    ray.position.lerpVectors(origin,hit,.5)
+    // Le trait part du bout des doigts, pas du creux de la main.
+    const length = delta.subVectors(hit,origin).length(), start = Math.min(.075,length*.5)
+    ray.scale.y = length-start
+    ray.position.lerpVectors(origin,hit,(length+start)/length/2)
     ray.quaternion.setFromUnitVectors(up,delta.normalize())
     spot.position.copy(hit)
   }

@@ -153,3 +153,15 @@ Chaque fichier modifié reçoit un nouveau numéro `?v=` partout où il est appe
 - **Formes et lumière vont ensemble** · Après un changement dans `cabine.js`, `tenue.js` ou `protections.js`, `tests/local.test.mjs` signale les pièces à recalculer. En attendant, ces pièces restent utilisables. Le local reprend son ancien aspect et un équipement perd seulement ses ombres de creux.
 - Pour recalculer, depuis `sources/vestiaire` : `node extraire.mjs`, `python3 tuiles.py`, `python3 ao.py -- 64`, `python3 cuire_local.py -- 144 cartes sommets sondes`, `python3 cuire_local.py -- 48 cartes sommets sondes appoint`, `python3 cuire_local.py -- 220 reflet`, puis `python3 exporter_local.py`. Compter environ une demi-heure sur deux cœurs.
 - `finitions.js` est partagé par quatre modules, qui doivent tous l’appeler avec le même numéro.
+
+## 22 décembre 2026 · Des mains et une montre dans le casque
+
+Deux mains translucides remplacent les manettes sur les quatre pages du casque. Le panneau « Quitter la VR » et « Son » ne flotte plus dans la vue : il est rangé dans la montre du poignet gauche.
+
+- `mains.js` et `mains/` · Les doigts suivent le rayon de la manette et se ferment avec la gâchette et la poignée, à moitié quand un objet est tenu. La transparence se règle dans `fragment` (`mix(.78,.98,r)` : au centre, au bord). Les manettes stylisées de l’atelier du bloc servent toujours aux calculs, seul leur dessin est masqué.
+- `sortie.js` · Le menu s’ouvre quand le cadran fait face aux yeux, que les yeux le regardent et que l’avant-bras passe devant soi ou se lève. Il reste fermé quand un objet est tenu ou qu’un déplacement est en cours. On choisit avec le rayon et la gâchette de la main droite, ou en gardant l’index droit une demi-seconde sur le bouton. Les seuils sont dans `regarder()`.
+- Si la manette gauche est éteinte ou si `mains.dat` manque, le panneau attend à gauche, hors du champ de vision, sans suivre le regard.
+- Dans la visite libre, la poignée latérale ne quitte plus la VR : elle ferme la main.
+- Les rayons et l’arc de déplacement partent du bout des doigts.
+- Le modèle vient de WebXR Input Profiles, licence MIT, voir `mains/LICENCE.md`. Il se refait avec `sources/mains`. `tests/mains.test.mjs` contrôle le modèle, le geste d’ouverture, les gestes de travail qui ne doivent rien ouvrir, le rayon, le toucher et le panneau de secours.
+- À essayer dans un vrai casque : le confort du geste et l’angle des mains, surtout sur VIVE Focus 3, dont la poignée est inclinée autrement que celle du Quest.

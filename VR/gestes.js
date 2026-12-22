@@ -73,7 +73,9 @@ function laser(root,color){
   g.quaternion.setFromUnitVectors(v.set(0,0,-1),ray.direction)
   const z=(typeof hit==='string'&&hit!=='equip') ? .28 : .65
   const length=hit?Math.max(.05,Math.min(3.6,(origin[2]+z-ray.origin.z)/(ray.direction.z||-.01))):.24
-  beam.scale.y=length;beam.position.z=-length/2
+  // Le trait part du bout des doigts, pas du creux de la main.
+  const start=Math.min(.075,length*.5)
+  beam.scale.y=length-start;beam.position.z=-(length+start)/2
   spot.position.z=-length;spot.visible=!!hit
  }}
 }

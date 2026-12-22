@@ -45,7 +45,7 @@ async function init(){
 function retry(message){
  start.disabled=false;status.textContent=message
 }
-import {enter} from './session7.js?v=16'
+import {enter} from './session7.js?v=20'
 start.onclick=async()=>{
  if(active||start.disabled)return
  sound?.arm()

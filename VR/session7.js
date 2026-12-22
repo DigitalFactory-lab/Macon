@@ -1,8 +1,9 @@
 import {Matrix4,Vector3} from './three.js'
 import {anchor,controls,offsetSpace} from './tracking7.js?v=11'
-import {navigation,relocate} from './navigation.js?v=14'
-import {exitSign} from './sortie.js?v=16'
+import {navigation,relocate} from './navigation.js?v=20'
+import {exitSign} from './sortie.js?v=20'
 import {stops} from './stations.js?v=8'
+import {mains} from './mains.js?v=20'
 export async function enter({renderer,scene,camera,bench,activity,session,done,initialStop=0,ground,sound=null}){
  let ended=false,closing=false,reason='',space=null,point=bench?2:initialStop
  let landing=null
@@ -10,7 +11,10 @@ export async function enter({renderer,scene,camera,bench,activity,session,done,i
  let resets=0,misses=0,blackUntil=0,jumps=0,turns=0
  const matrix=new Matrix4(),head=new Vector3()
  const nav=ground?navigation(scene,ground):null
- const exit=exitSign(scene,session,()=>end('VR quittée.'),sound)
+ const hands=mains(scene)
+ const exit=exitSign(scene,session,()=>end('VR quittée.'),sound,hands)
+ // Les manettes stylisées de l'atelier cèdent la place aux mains, dès qu'elles sont chargées.
+ const manettes=on=>bench?.hands?.forEach(h=>h.children.forEach(m=>{m.visible=on}))
  if(bench)ground?.workshop(bench)
  function end(message){
   if(ended||closing)return
@@ -28,6 +32,7 @@ export async function enter({renderer,scene,camera,bench,activity,session,done,i
   renderer.xr.setReferenceSpace(null)
   nav?.dispose()
   exit.dispose()
+  hands.dispose();manettes(true)
   bench?.reset()
   const seconds=((performance.now()-started)/1000).toFixed(1)
   // Laisser Three.js restaurer la taille du canevas et le rendu sur écran.
@@ -55,6 +60,7 @@ export async function enter({renderer,scene,camera,bench,activity,session,done,i
   function pause(){
    sound?.pause(true)
    exit.hide()
+   hands.hide()
    nav?.cancel()
    activity?.suspend()
    good=0;badSince=null;readyAt=Infinity
@@ -72,7 +78,6 @@ export async function enter({renderer,scene,camera,bench,activity,session,done,i
     point=(point+stops.length+(e.inputSource.handedness==='left'?-1:1))%stops.length
     reanchor()
    })
-   session.addEventListener('squeeze',()=>{if(!nav?.active&&performance.now()>=readyAt)end('Visite quittée avec la poignée.')})
   }
   renderer.setAnimationLoop((time,frame)=>{
    if(!frame||ended||closing)return
@@ -83,6 +88,7 @@ export async function enter({renderer,scene,camera,bench,activity,session,done,i
     if(!pose||pose.emulatedPosition){
      sound?.pause(true)
      exit.hide()
+     hands.hide()
      nav?.cancel()
      activity?.suspend()
      good=0;readyAt=Infinity;misses++
@@ -103,7 +109,10 @@ export async function enter({renderer,scene,camera,bench,activity,session,done,i
     const ready=performance.now()>=readyAt
     sound?.pause(false)
     if(landing){sound?.cue(landing,.38);landing=null}
-    const audioClick=exit.tick(time,frame,space,head,pose.transform.orientation,matrix,ready&&!nav?.active)
+    const tenu=!!(bench?.held||activity?.held)
+    hands.tick(time,frame,space,tenu)
+    if(hands.pretes)manettes(false)
+    const audioClick=exit.tick(time,frame,space,head,pose.transform.orientation,matrix,ready&&!nav?.active,!tenu&&!bench?.busy)
     if(closing||ended)return
     if(audioClick){renderer.render(scene,camera);return}
     const wasAiming=nav?.active
@@ -112,6 +121,7 @@ export async function enter({renderer,scene,camera,bench,activity,session,done,i
      if(action.to){jumps++;landing=action.to.y<-.085?'gravel':'boot'}
      else turns++
      exit.hide()
+     hands.hide()
      relocate(matrix,head,action,floor)
      space=offsetSpace(base,matrix)
      renderer.xr.setReferenceSpace(space)

@@ -77,8 +77,10 @@ export function pointer(scene){
     side.set(-dir.z,0,dir.x)
     if(side.lengthSq()<1e-8)side.set(1,0,0)
     side.normalize()
+    // La courbe part du bout des doigts, pas du creux de la main.
+    const start=Math.min(.075/speed,t*.5)
     for(let i=0;i<=n;i++){
-      const time=t*i/n
+      const time=start+(t-start)*i/n
       position(p,origin,dir,time)
       normal.copy(dir).multiplyScalar(speed)
       normal.y-=gravity*time

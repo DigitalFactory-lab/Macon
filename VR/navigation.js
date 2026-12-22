@@ -1,5 +1,5 @@
 import {Matrix4,Vector3} from './three.js'
-import {pointer,trace} from './pointeur.js?v=11'
+import {pointer,trace} from './pointeur.js?v=20'
 
 // La matrice transforme le repère physique de base en repère du chantier.
 // Conserver la hauteur physique de la tête, y compris si on se baisse.

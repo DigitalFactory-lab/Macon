@@ -5,11 +5,11 @@ import * as T from './three.js'
 import { buildScene } from './model.js?v=19'
 import {soigne,echelle} from './qualite.js?v=17'
 import { daylight } from './lumiere.js?v=19'
-import { enter } from './session7.js?v=16'
+import { enter } from './session7.js?v=20'
 import { loadGround } from './sol.js?v=19'
 import { surveys, makeMeter, formatCM } from './releves.js?v=16'
-import { equipment, display, pointer } from './ruban.js?v=14.2'
-import { cast, immersiveMeter } from './vr-mesure.js?v=14.2'
+import { equipment, display, pointer } from './ruban.js?v=20'
+import { cast, immersiveMeter } from './vr-mesure.js?v=20'
 
 const el = id => document.getElementById(id)
 const canvas = el('scene'), guide = el('guide'), start = el('vr')
