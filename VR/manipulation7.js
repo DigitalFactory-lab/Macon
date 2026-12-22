@@ -1,12 +1,14 @@
 import {soundControl} from './son.js?v=17'
 const sound=soundControl(document.querySelector('#sound'),[9.65,-5.95,-.31,-.95])
-import {landmark,rendu} from './poste.js?v=19'
+import {landmark,rendu} from './poste.js?v=23'
 import {loadGround} from './sol.js?v=19'
 import {workshop} from './atelier7.js?v=16'
 import * as T from './three.js'
 import {buildScene} from './model.js?v=19'
 import {soigne,echelle} from './qualite.js?v=17'
 import {daylight} from './lumiere.js?v=19'
+import {preparer,pourcent} from './prechauffe.js?v=23'
+import {interruption} from './trace.js?v=22'
 const start=document.querySelector('#start'),status=document.querySelector('#status')
 const scene=new T.Scene(),rig=new T.Group(),camera=new T.PerspectiveCamera(70,1,.045,110)
 // No parent transform on the tracked XR camera.
@@ -39,13 +41,13 @@ async function init(){
   }
  })
  bench=workshop(scene,rig,sound?.cue)
- 
- start.disabled=false;status.textContent='Chantier prêt. Autorise la réalité virtuelle si le casque le demande.'
+ await preparer({renderer,scene,camera,ground,sound,avance:pourcent(t=>{status.textContent='Préparation du chantier en 3D… '+t})})
+ start.disabled=false;status.textContent=interruption||'Chantier prêt. Autorise la réalité virtuelle si le casque le demande.'
 }
 function retry(message){
  start.disabled=false;status.textContent=message
 }
-import {enter} from './session7.js?v=21'
+import {enter} from './session7.js?v=23'
 start.onclick=async()=>{
  if(active||start.disabled)return
  sound?.arm()

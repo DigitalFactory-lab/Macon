@@ -4,14 +4,16 @@ import * as T from './three.js'
 import {equipment} from './equipement.js?v=14.1'
 import {inspectionRow} from './fiches-epi.js?v=14.1'
 import {gear} from './tenue.js?v=18'
-import {cabin,rendu} from './cabine.js?v=19'
+import {cabin,rendu} from './cabine.js?v=23'
 import {board,actions} from './panneau.js?v=14'
-import {interactions,vestiaireXR} from './gestes.js?v=21'
+import {interactions,vestiaireXR} from './gestes.js?v=23'
 import {buildScene} from './model.js?v=19'
 import {soigne,echelle} from './qualite.js?v=17'
 import {daylight} from './lumiere.js?v=19'
 import {loadGround} from './sol.js?v=19'
-import {enter} from './session7.js?v=21'
+import {preparer,pourcent} from './prechauffe.js?v=23'
+import {interruption} from './trace.js?v=22'
+import {enter} from './session7.js?v=23'
 
 const $=id=>document.getElementById(id)
 const model=equipment(),canvas=$('room'),detail=$('detail')
@@ -247,9 +249,10 @@ async function init(){
  }
  $('status').textContent='Préparation du chantier extérieur…'
  await buildScene(scene,renderer,{bake:daylight('eclairage-visite')})
+ await preparer({renderer,scene,camera:tracked,ground,sound,avance:pourcent(t=>{$('status').textContent='Préparation du chantier extérieur… '+t})})
  draw()
  start.disabled=false;start.textContent='Entrer en VR'
- $('status').textContent='Gâchette pour saisir. Relâche sur le mannequin ou sur la table. Le panneau se commande à la gâchette.'
+ $('status').textContent=interruption||'Gâchette pour saisir. Relâche sur le mannequin ou sur la table. Le panneau se commande à la gâchette.'
 }
 start.onclick=async()=>{
  if(loading||xr)return

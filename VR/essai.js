@@ -188,7 +188,7 @@ async function preparerChantier(){
  const t0=maintenant()
  $('barre').hidden=false;$('etat2').textContent='Chargement du chantier…'
  const [T,{landmark,rendu},{loadGround},{buildScene},{soigne,echelle},{daylight},{preparer},{enter}]=await Promise.all([
-  import('./three.js'),import('./poste.js?v=19'),import('./sol.js?v=19'),import('./model.js?v=19'),import('./qualite.js?v=17'),import('./lumiere.js?v=19'),import('./prechauffe.js?v=22'),import('./session8.js?v=22')])
+  import('./three.js'),import('./poste.js?v=23'),import('./sol.js?v=19'),import('./model.js?v=19'),import('./qualite.js?v=17'),import('./lumiere.js?v=19'),import('./prechauffe.js?v=23'),import('./session7.js?v=23')])
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(70,1,.045,110)
  const renderer=new T.WebGLRenderer({antialias:soigne,alpha:false})
  renderer.xr.enabled=true;renderer.xr.setFramebufferScaleFactor(echelle(.68))

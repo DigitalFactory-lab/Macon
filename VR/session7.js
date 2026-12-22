@@ -1,17 +1,22 @@
 import {Matrix4,Vector3} from './three.js'
+import {attente} from './attente.js?v=23'
+import {noter} from './trace.js?v=22'
 import {anchor,controls,offsetSpace} from './tracking7.js?v=11'
-import {navigation,relocate} from './navigation.js?v=21'
+import {navigation,relocate} from './navigation.js?v=23'
 import {exitSign} from './sortie.js?v=21'
 import {stops} from './stations.js?v=8'
-import {mains} from './mains.js?v=21'
+import {mains} from './mains.js?v=23'
 export async function enter({renderer,scene,camera,bench,activity,session,done,initialStop=0,ground,sound=null}){
  let ended=false,closing=false,reason='',space=null,point=bench?2:initialStop
  let landing=null
  let good=0,badSince=null,shown=false,readyAt=Infinity,started=performance.now()
+ // Certains navigateurs de casque annoncent toujours une position « estimée », ou une séance jamais
+ // « visible ». On leur laisse quelques secondes, puis on affiche quand même.
+ let premiere=null,reelle=false,visible=false,rafale=[]
  let resets=0,misses=0,blackUntil=0,jumps=0,turns=0
  const matrix=new Matrix4(),head=new Vector3()
  const nav=ground?navigation(scene,ground):null
- const hands=mains(scene)
+ const hands=mains(scene),patience=attente(renderer,camera)
  const exit=exitSign(scene,session,()=>end('VR quittée.'),sound,hands)
  // Les manettes stylisées de l'atelier cèdent la place aux mains, dès qu'elles sont chargées.
  const manettes=on=>bench?.hands?.forEach(h=>h.children.forEach(m=>{m.visible=on}))
@@ -21,18 +26,26 @@ export async function enter({renderer,scene,camera,bench,activity,session,done,i
   closing=true;reason=message
   session.end().catch(()=>{closing=false;reason=''})
  }
- function clear(){
-  renderer.setClearColor(0x10151d,1)
-  renderer.clear(true,true,true)
+ // Avant la première image du chantier, un fond clair et une phrase : jamais de noir muet dans le casque.
+ function clear(suivi=false,texte=''){
+  if(!shown)patience.montrer(suivi,texte||'Un instant, le décor arrive.',0xabdaef)
+  else if(texte)patience.montrer(suivi,texte,0x10151d)
+  else{renderer.setClearColor(0x10151d,1);renderer.clear(true,true,true)}
  }
+ // Si rien ne s'affiche, on sort tout seul : dans le noir, certains casques n'offrent que « quitter le navigateur ».
+ noter('séance ouverte')
+ const garde=setInterval(()=>{
+  if(!shown&&performance.now()-started>25000)end('Aucune image affichée en 25 secondes.')
+ },1000)
  session.addEventListener('end',()=>{
   ended=true
+  clearInterval(garde);noter('')
   sound?.pause(false)
   renderer.setAnimationLoop(null)
   renderer.xr.setReferenceSpace(null)
   nav?.dispose()
   exit.dispose()
-  hands.dispose();manettes(true)
+  hands.dispose();patience.dispose();manettes(true)
   bench?.reset()
   const seconds=((performance.now()-started)/1000).toFixed(1)
   // Laisser Three.js restaurer la taille du canevas et le rendu sur écran.
@@ -70,7 +83,12 @@ export async function enter({renderer,scene,camera,bench,activity,session,done,i
    pause();space=null
    renderer.xr.setReferenceSpace(base)
   }
-  base.addEventListener('reset',()=>{resets++;reanchor()})
+  base.addEventListener('reset',()=>{
+   resets++
+   // Un casque qui se recentre sans arrêt empêcherait toute image : au-delà de trois fois en dix secondes, on n'en tient plus compte.
+   const t=performance.now();rafale=rafale.filter(x=>t-x<10000);rafale.push(t)
+   if(rafale.length<4)reanchor()
+  })
   session.addEventListener('visibilitychange',pause)
   if(!bench&&!activity){
    session.addEventListener('select',e=>{
@@ -82,10 +100,14 @@ export async function enter({renderer,scene,camera,bench,activity,session,done,i
   renderer.setAnimationLoop((time,frame)=>{
    if(!frame||ended||closing)return
    try{
-    if(session.visibilityState==='hidden'){pause();return}
-    if(session.visibilityState==='visible-blurred'){pause();clear();return}
+    if(premiere===null){premiere=time;noter('première image demandée')}
+    const patient=time-premiere<3000
+    if(session.visibilityState==='visible')visible=true
+    if(session.visibilityState==='hidden'&&(visible||patient)){pause();return}
+    if(session.visibilityState==='visible-blurred'&&(visible||patient)){pause();clear();return}
     const pose=frame.getViewerPose(base)
-    if(!pose||pose.emulatedPosition){
+    if(pose&&!pose.emulatedPosition)reelle=true
+    if(!pose||(pose.emulatedPosition&&(reelle||patient))){
      sound?.pause(true)
      exit.hide()
      hands.hide()
@@ -93,11 +115,11 @@ export async function enter({renderer,scene,camera,bench,activity,session,done,i
      activity?.suspend()
      good=0;readyAt=Infinity;misses++
      if(badSince===null)badSince=time
-     clear()
+     clear(!!pose,time-badSince>900&&(shown||!patient)?'Suivi du casque interrompu. Regarde autour de toi.':'')
      if(time-badSince>=8000)end('Suivi de position indisponible pendant 8 secondes. Vérifie le suivi du casque.')
      return
     }
-    if(++good<5){clear();return}
+    if(++good<5){clear(true);return}
     badSince=null
     if(!space){
      space=anchor(base,activity?.station ?? point,pose,floor,matrix)
@@ -143,7 +165,7 @@ export async function enter({renderer,scene,camera,bench,activity,session,done,i
      reanchor();clear();return
     }
     renderer.render(scene,camera)
-    shown=true
+    if(!shown){shown=true;noter('chantier affiché')}
     if(readyAt===Infinity)readyAt=performance.now()+1200
    }catch(e){console.error(e);end('Erreur de rendu VR ('+e.name+'). '+e.message)}
   })

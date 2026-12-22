@@ -166,3 +166,15 @@ Deux mains translucides remplacent les manettes sur les quatre pages du casque. 
 - Ce sont des mains d’homme, tirées du corps libre de MakeHuman (CC0, voir `mains/LICENCE.md`). Elles se refont avec `sources/mains` : carrure dans `FORME`, `FORCE`, `EPAISSEUR` et `POUCE_FORT`, pose des doigts dans `REPOS` et `PRISE`, écart entre les deux mains dans `OUVERTURE`. Veines, tendons, plis et ongles sont dessinés par `relief.py`.
 - `tests/mains.test.mjs` contrôle le modèle, le geste d’ouverture, les gestes de travail qui ne doivent rien ouvrir, le rayon, le toucher et le panneau de secours.
 - À essayer dans un vrai casque : le confort du geste et l’angle des mains, surtout sur VIVE Focus 3, dont la poignée est inclinée autrement que celle du Quest.
+
+## 22 décembre 2026 · Entrer en VR sur le casque HTC
+
+Sur un casque HTC et son navigateur, l’entrée en VR restait noire, sans autre issue que de fermer le navigateur. Tout le chantier, environ 250 Mo d’images et une trentaine de programmes graphiques, partait d’un coup dans la première image du casque. Le Quest 3 encaisse cette attente, pas le HTC.
+
+- `prechauffe.js` · Chaque page VR prépare maintenant tout avant d’activer « Entrer en VR », objet par objet, avec un pourcentage à l’écran. Un objet ajouté à la scène avant l’appel de `preparer()` est pris en compte sans rien faire de plus. Un objet créé pendant la séance ne l’est pas : le garder léger.
+- `attente.js` · Dans le casque, un fond clair et « Un instant, le décor arrive » remplacent le noir si l’attente dépasse une seconde. En cas de suivi perdu, la vue s’assombrit comme avant, avec une phrase.
+- `session7.js` · Sans aucune image au bout de 25 secondes, la VR se referme toute seule. Un casque qui annonce toujours une position « estimée », qui ne se déclare jamais « visible » ou qui se recentre sans arrêt affiche quand même le chantier.
+- `trace.js` · Si le navigateur a dû être fermé, la page dit à la visite suivante à quelle étape la VR s’est arrêtée.
+- `essai.html` · Page d’essai à garder pour tout nouveau casque, sans lien depuis l’accueil. Essai 1 : quatre couleurs numérotées, sans contours lissés puis avec, puis 260 Mo d’images. Essai 2 : le chantier préparé avant l’entrée. Les images par seconde s’affichent en dessous et restent en mémoire.
+- Essayé sur un vrai casque HTC : dans la page d’essai, les quatre couleurs, le chantier, les mains et la sortie par la montre fonctionnent, à 57 images par seconde. Fluidité à améliorer.
+- Pas d’accent dans le nom d’un `ShaderMaterial` : les anciens Firefox refusent alors tout le programme, et l’objet disparaît.

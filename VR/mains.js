@@ -132,10 +132,12 @@ export function mains(scene){
   }
  }
  function hide(){for(const m of Object.values(poses)){m.vue=false;m.racine.visible=false;doigts[m.cote]=null}}
- function dispose(){
+ // garder : retirer les mains de la scène sans rien libérer, pour que leur programme serve à l'entrée suivante.
+ function dispose(garder=false){
   fini=true;hide()
   for(const m of Object.values(poses)){
    scene.remove(m.racine)
+   if(garder)continue
    m.racine.traverse(o=>{if(!o.isMesh)return;if(o.geometry!==pret.geometry)o.geometry.dispose();o.material.map?.dispose();o.material.dispose()})
   }
  }

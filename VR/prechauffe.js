@@ -1,7 +1,8 @@
-import {Vector4} from './three.js'
-import {mains} from './mains.js?v=21'
+import {WebGLRenderTarget} from './three.js'
+import {mains} from './mains.js?v=23'
 import {exitSign} from './sortie.js?v=21'
-import {navigation} from './navigation.js?v=21'
+import {navigation} from './navigation.js?v=23'
+import {attente} from './attente.js?v=23'
 
 // Prépare la carte graphique avant l'entrée en VR : images envoyées et programmes compilés un par un,
 // pendant que la page est encore à l'écran. Sans cela, 250 Mo d'images et 24 programmes partent d'un
@@ -30,39 +31,46 @@ export async function prechauffe(renderer,scene,camera,avance=()=>{}){
   await souffle()
  }
  for(const t of images){renderer.initTexture(t);await suivant()}
- // Chaque objet est dessiné une fois, dans un seul pixel, sans toucher à ce qui est affiché.
+ // Chaque objet est dessiné une fois, dans une image d'un pixel à part : ce qui est à l'écran ne bouge pas.
+ // Marquée comme une image de casque, elle demande à Three.js les mêmes programmes que lui.
+ const cible=new WebGLRenderTarget(1,1,{colorSpace:renderer.outputColorSpace})
+ cible.isXRRenderTarget=true
  const oeil=camera.clone()
  oeil.layers.set(COUCHE)
  for(const l of lumieres)l.layers.enable(COUCHE)
- const vue=new Vector4(),coupe=new Vector4()
  for(const o of objets){
-  const caches=[],tri=o.frustumCulled,auto=renderer.autoClear,ciseaux=renderer.getScissorTest()
-  renderer.getViewport(vue);renderer.getScissor(coupe)
+  const caches=[],tri=o.frustumCulled,avant=renderer.getRenderTarget()
   for(let p=o;p;p=p.parent)if(!p.visible){p.visible=true;caches.push(p)}
   o.layers.enable(COUCHE);o.frustumCulled=false
-  renderer.autoClear=false
-  renderer.setViewport(0,0,1,1);renderer.setScissor(0,0,1,1);renderer.setScissorTest(true)
+  renderer.setRenderTarget(cible)
   try{renderer.render(scene,oeil)}
   finally{
-   renderer.setViewport(vue);renderer.setScissor(coupe);renderer.setScissorTest(ciseaux)
-   renderer.autoClear=auto
+   renderer.setRenderTarget(avant)
    o.layers.disable(COUCHE);o.frustumCulled=tri
    for(const p of caches)p.visible=false
   }
   await suivant()
  }
+ cible.dispose()
  for(const l of lumieres)l.layers.disable(COUCHE)
  // Three.js jette un programme dès qu'aucun objet ne s'en sert : garder ceux qui viennent d'être préparés.
  for(const p of renderer.info.programs)p.usedTimes++
  return {images:images.size,objets:objets.length,programmes:renderer.info.programs.length}
 }
 
+// Une annonce tous les dix pour cent, pour ne pas noyer les lecteurs d'écran.
+export function pourcent(dire){
+ let dernier=-1
+ return (n,total)=>{const p=Math.floor(10*n/total)*10;if(p!==dernier){dernier=p;dire(p+' %')}}
+}
+
 // Le chantier, plus tout ce que la séance ajoute : mains, montre, menu et visée de déplacement.
 export async function preparer({renderer,scene,camera,ground,sound=null,avance}){
  const seance={addEventListener(){},removeEventListener(){},inputSources:[]}
- const m=mains(scene),menu=exitSign(scene,seance,()=>{},sound,m),visee=ground?navigation(scene,ground):null
+ const m=mains(scene),menu=exitSign(scene,seance,()=>{},sound,m),visee=ground?navigation(scene,ground):null,patience=attente(renderer,camera)
  try{
   for(let i=0;i<50&&!m.pretes;i++)await new Promise(f=>setTimeout(f,100))
+  await prechauffe(renderer,patience.scene,camera)
   return await prechauffe(renderer,scene,camera,avance)
- }finally{visee?.dispose();menu.dispose();m.dispose()}
+ }finally{patience.dispose();visee?.dispose();menu.dispose();m.dispose(true)}
 }

@@ -328,7 +328,7 @@ function vetir(g,kind,model,ombres,cuit){
  }
 }
 function matiere(cuit){
- return new T.ShaderMaterial({name:'Équipement',vertexShader:objetV,fragmentShader:objetF,side:T.DoubleSide,defines:cuit?{CUIT:''}:{},
+ return new T.ShaderMaterial({name:'Equipement',vertexShader:objetV,fragmentShader:objetF,side:T.DoubleSide,defines:cuit?{CUIT:''}:{},
   uniforms:{matieres:{value:pieces.matieres},reflet:{value:pieces.reflet},sonde:{value:Array.from({length:6},()=>new T.Vector3(.5,.5,.5))}}})
 }
 soin.tenue=(model,kind,cle)=>quand(()=>{
@@ -340,7 +340,7 @@ soin.pose=copie=>quand(()=>{
  const mesh=copie.children[0],verre=copie.children[1]
  mesh.material=matiere(false);suivre(mesh)
  if(verre){
-  verre.material=new T.ShaderMaterial({name:'Écran',vertexShader:ecranV,fragmentShader:ecranF,side:T.DoubleSide,transparent:true,depthWrite:false,premultipliedAlpha:true,uniforms:{...mesh.material.uniforms}})
+  verre.material=new T.ShaderMaterial({name:'Ecran',vertexShader:ecranV,fragmentShader:ecranF,side:T.DoubleSide,transparent:true,depthWrite:false,premultipliedAlpha:true,uniforms:{...mesh.material.uniforms}})
  }
 })
 soin.corps=dummy=>quand(()=>{

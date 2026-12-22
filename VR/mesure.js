@@ -1,15 +1,17 @@
 import {soundControl} from './son.js?v=17'
 import {sites as orders} from './ordre.js?v=14.1'
-import {landmark,rendu} from './poste.js?v=19'
+import {landmark,rendu} from './poste.js?v=23'
 import * as T from './three.js'
 import { buildScene } from './model.js?v=19'
 import {soigne,echelle} from './qualite.js?v=17'
 import { daylight } from './lumiere.js?v=19'
-import { enter } from './session7.js?v=21'
+import { enter } from './session7.js?v=23'
 import { loadGround } from './sol.js?v=19'
+import { preparer, pourcent } from './prechauffe.js?v=23'
+import { interruption } from './trace.js?v=22'
 import { surveys, makeMeter, formatCM } from './releves.js?v=16'
 import { equipment, display, pointer } from './ruban.js?v=21'
-import { cast, immersiveMeter } from './vr-mesure.js?v=21'
+import { cast, immersiveMeter } from './vr-mesure.js?v=23'
 
 const el = id => document.getElementById(id)
 const canvas = el('scene'), guide = el('guide'), start = el('vr')
@@ -313,8 +315,12 @@ async function init() {
   sites = surveys(geometry('dalle'),geometry('bloc')).map(createStation)
   for (const {site} of sites) ground?.pole(site)
   useSite(location.hash === '#rue' ? sites[1] : sites[0])
+  if (supported) {
+    await preparer({renderer,scene,camera:trackedCamera,ground,sound,avance:pourcent(t=>indicate('Préparation du chantier… '+t))})
+    draw()
+  }
   enableInput()
-  indicate('')
+  indicate(supported&&interruption||'',12000)
   el('meter').hidden = false
 }
 init().catch(error=>{
