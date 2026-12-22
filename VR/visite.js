@@ -1,5 +1,5 @@
-import {Panorama} from './panorama.js?v=7'
-import {soundControl} from './son.js?v=16'
+import {Panorama} from './panorama.js?v=17'
+import {soundControl} from './son.js?v=17'
 const $=q=>document.querySelector(q),$$=q=>[...document.querySelectorAll(q)]
 const view=$('#viewer'),pano=new Panorama($('#pano')),nav=$('#angles'),notice=$('#notice')
 const choices={pano:['Jardin','Seuil','Rue'],live:['Jardin','Séjour','Entrée','Ensemble','Rue']}
@@ -59,7 +59,7 @@ async function select(next,tips=true){
    return fallback(token)
   }
   note('Chargement de la visite libre…')
-  try{loading??=import('./tour.js?v=16').then(m=>m.tour(sound));walk=await loading}
+  try{loading??=import('./tour.js?v=17').then(m=>m.tour(sound));walk=await loading}
   catch{loading=null;return fallback(token)}
   if(token!==order){if(mode!=='live')$('#pad').hidden=true;return}
  }

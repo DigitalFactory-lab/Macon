@@ -1,12 +1,14 @@
-// Réglage d'essai du rendu, mémorisé sur l'appareil. Sans choix, rien ne change.
-// ?qualite=haute   : contours lissés et nouveaux arbres
+// Qualité du rendu, mémorisée sur l'appareil. Par défaut, le rendu soigné.
+// ?qualite=normale : l'ancien rendu, plus léger, si un appareil saccade
+// ?qualite=haute   : retour au rendu soigné
 // ?qualite=max     : idem, avec une image plus nette dans le casque
-// ?qualite=normale : retour au rendu d'origine
-const cle='declic-qualite'
+const cle='declic-qualite',choix=['haute','max','normale']
 let niveau=new URLSearchParams(globalThis.location?.search??'').get('qualite')
 try{
- if(['haute','max','normale'].includes(niveau))localStorage.setItem(cle,niveau)
+ if(choix.includes(niveau))localStorage.setItem(cle,niveau)
  else niveau=localStorage.getItem(cle)
 }catch{}
-export const soigne=niveau==='haute'||niveau==='max'
+// Hors d'un navigateur (tests), on garde le rendu d'origine.
+if(!choix.includes(niveau))niveau=globalThis.location?'haute':'normale'
+export const soigne=niveau!=='normale'
 export const echelle=normale=>niveau==='max'?.85:normale

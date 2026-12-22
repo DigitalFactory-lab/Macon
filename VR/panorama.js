@@ -25,7 +25,7 @@ export class Panorama {
  async load(name){
   const n=++this.id
   if(this.name!==name){
-   const img=new Image();img.src=name+'.jpg?v=7';await img.decode()
+   const img=new Image();img.src=name+'.jpg?v=17';await img.decode()
    if(n!==this.id)return
    const c=document.createElement('canvas'),w=c.width=img.naturalWidth,h=c.height=img.naturalHeight
    const ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(img,0,0)

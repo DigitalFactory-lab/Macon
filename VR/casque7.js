@@ -1,11 +1,11 @@
-import {soundControl} from './son.js?v=16'
+import {soundControl} from './son.js?v=17'
 const sound=soundControl(document.querySelector('#sound'),[10.75,-13.14,-.65,.76])
-import {landmark} from './poste.js?v=15'
-import {loadGround} from './sol.js?v=15'
+import {landmark} from './poste.js?v=17'
+import {loadGround} from './sol.js?v=17'
 import * as T from './three.js'
-import {buildScene} from './model.js?v=18'
-import {soigne,echelle} from './qualite.js'
-import {daylight} from './lumiere.js?v=15'
+import {buildScene} from './model.js?v=17'
+import {soigne,echelle} from './qualite.js?v=17'
+import {daylight} from './lumiere.js?v=17'
 const start=document.querySelector('#start'),status=document.querySelector('#status')
 const params=new URLSearchParams(location.search)
 const orientation=params.get('depuis')==='02'
@@ -16,7 +16,7 @@ if(orientation){
  back.textContent='‹ Retour à la mission 02'
  document.querySelector('h1').innerHTML='Se repérer <span>depuis la rue</span>'
  const preview=document.querySelector('.panel img')
- preview.src='pointeur-rue.webp'
+ preview.src='pointeur-rue.webp?v=17'
  preview.alt='Le pointeur indique une destination depuis le trottoir face au portail.'
  document.querySelector('.box p').textContent='Tu démarres face au chantier, côté rue. Repère le portail avec ton collègue, puis rejoins la maison en suivant ses indications.'
  document.querySelector('.actions a').href='visite.html?v=16&depuis=02&etape='+step+'#rue'

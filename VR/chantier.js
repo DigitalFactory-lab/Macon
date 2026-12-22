@@ -1,8 +1,8 @@
-// Lumière et matières fines du chantier, avec le réglage ?qualite=haute ou max.
+// Lumière et matières fines du chantier. Le réglage ?qualite=normale s’en passe.
 // Le soleil, le ciel et leurs rebonds sont calculés dans Blender (sources/chantier).
 // Grandes faces : carte de lumière. Petits objets : lumière par sommet.
 import * as T from './three.js'
-import {geom} from './model.js?v=18'
+import {geom} from './model.js?v=17'
 import {concrete,timber} from './matieres.js?v=15'
 
 const dossier='chantier/',version='?v=1'
@@ -68,7 +68,7 @@ export async function chantier(asset){
    const {position,color,uv1,lum,normal}=g.attributes,ids=[]
    for(let i=0;i<position.count/3;i++){
     const c=color.array[i*9]*65536+color.array[i*9+1]*256+color.array[i*9+2]
-    if(teintes[c]&&genre[start+i]===1&&normal.array[i*12+1]>90){ids.push([i,c]);genre[start+i]=0}
+    if(teintes[c]&&genre[start+i]===1&&Math.abs(normal.array[i*12+1])>90){ids.push([i,c]);genre[start+i]=0}
    }
    const h=new T.BufferGeometry(),n=ids.length,uv=new Float32Array(n*6),rgb=new Uint8Array(n*9)
    for(const [key,a] of Object.entries({position,uv1,lum,normal})){
@@ -90,7 +90,8 @@ export async function chantier(asset){
     // Le mortier est en retrait de quelques millimètres : il reçoit un peu moins de jour.
     const c=g.attributes.color.array;for(let i=0;i<c.length;i++)c[i]=Math.round(c[i]*.76)
    }
-   if(name==='mat')empreintes(g)
+   // Traces de pneus : la même terre, tassée et un peu plus sombre.
+   if(name==='mat')extraire(g,start,'Empreintes',sol,2.4,{[0x1b1c1c]:[158,152,144]})
    if(name==='sol')terre(g)
    if(name==='bois')timber(g)
    if(name==='bloc'){concrete(g);varier(g)}
@@ -171,9 +172,4 @@ function varier(g){
   const clair=.84+.26*h
   for(let k=0;k<18;k++)c[i+k]=Math.min(255,Math.round(c[i+k]*.96*clair*(1+(t-.5)*[.05,.01,-.06][k%3])))
  }
-}
-// Traces de pneus dans la terre : elles prennent la teinte du sol.
-function empreintes(g){
- const rgb=g.attributes.color.array,p=g.attributes.position.array
- for(let i=0;i<rgb.length;i+=3)if(rgb[i]===0x1b&&rgb[i+1]===0x1c&&rgb[i+2]===0x1c&&p[i+1]<0){rgb[i]=52;rgb[i+1]=34;rgb[i+2]=21}
 }

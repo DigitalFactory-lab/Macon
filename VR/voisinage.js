@@ -1,8 +1,8 @@
-// Voisinage détaillé : maisons, pelouses et haies. Chargé seulement avec le
-// réglage ?qualite=haute ou max. Géométrie, textures et ombres sont calculées
+// Voisinage détaillé : maisons, pelouses et haies. Non chargé avec le
+// réglage ?qualite=normale. Géométrie, textures et ombres sont calculées
 // hors ligne (sources/voisinage). Rien n'est accessible ni saisissable ici.
 import * as T from './three.js'
-import {geom} from './model.js?v=18'
+import {geom} from './model.js?v=17'
 
 const dossier='voisins/',version='?v=1'
 const charge=fetch(dossier+'voisinage.json'+version).then(r=>r.json())

@@ -124,9 +124,19 @@ L’[accueil](https://digitalfactory-lab.github.io/Macon/VR/?v=12) sépare les d
 
 La simulation des conséquences d’une erreur et l’interface du formateur restent prévues pour une étape ultérieure.
 
-## 22 décembre 2026 · Rendu soigné, en option
+## 22 décembre 2026 · Fond sonore de campagne
 
-`?qualite=haute` ou `?qualite=max` active un rendu plus détaillé, mémorisé sur l’appareil. `?qualite=normale` revient au rendu d’origine, qui n’a pas changé. L’essai dans le casque reste à faire.
+`ambiance.js` et `sons/` remplacent la route et le vent de synthèse. Un fond d’oiseaux lointains, des oiseaux posés dans les arbres, les haies et sur les toits, et toutes les 35 à 70 secondes un marteau ou une scie au loin. Les bruits des objets et des pas sont inchangés, dans `bruitages.js`.
+
+- `partition()` décide qui chante, quand et d’où. Les niveaux et les silences se règlent dans `habitudes`, le fond dans `fond()`, l’outil dans la même fonction `partition()`.
+- Les fichiers sont chargés seulement quand le son est activé. Dans le vestiaire, la campagne est étouffée.
+- Les enregistrements sont libres de droits, voir `sons/SOURCES.md`. Ils se refont avec `sources/son/fabriquer.py`.
+
+## 22 décembre 2026 · Rendu soigné
+
+Le rendu soigné est celui de toutes les pages, sans réglage. `?qualite=normale` revient à l’ancien rendu sur l’appareil, s’il saccade. `?qualite=haute` rétablit le rendu soigné et `?qualite=max` ajoute une image plus nette dans le casque. Les photos des pages et les trois panoramas ont été refaits avec ce rendu.
+
+Chaque fichier modifié reçoit un nouveau numéro `?v=` partout où il est appelé. Sans cela, les casques gardent l’ancienne version en mémoire.
 
 - `voisinage.js` et `voisins/` · Maisons en brique, vitrages avec une pièce et des reflets, pelouses, haies et lisière.
 - `chantier.js` et `chantier/` · Lumière calculée dans Cycles avec soleil, ciel et rebonds. Grandes faces dans une carte de 4096 × 2048, petits objets éclairés par sommet. Terre, concassé, enrobé et blocs tirés de vrais reliefs. L’alpha de la carte contient la part du soleil, celui des matières leur clarté à l’ombre.

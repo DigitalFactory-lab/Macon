@@ -53,9 +53,9 @@ function home(){
  <div class="feature-list">
  ${[
  ['vestiaire.webp','Le vestiaire et le mannequin','Inspectez les équipements et préparez le mannequin pour le mortier et la découpe d’un bloc.','Fiches de prévention'],
- ['baie.webp','Le séjour côté jardin','Retrouvez deux cotes manquantes, guidez votre collègue sur le chantier et expliquez les écarts.','Plan et relevés']
+ ['baie.webp?v=17','Le séjour côté jardin','Retrouvez deux cotes manquantes, guidez votre collègue sur le chantier et expliquez les écarts.','Plan et relevés']
  ].map(([src,alt,body,tools],i)=>`<a class="feature" href="#mission-0${i+1}">
- <div class="photo"><img src="${src}?v=15" alt="${alt}"><small>Mission 0${i+1}</small></div>
+ <div class="photo"><img src="${src}?v=17" alt="${alt}"><small>Mission 0${i+1}</small></div>
  <div class="story"><h3>${titles[i+1]}</h3><p>${body}</p><div class="equipment"><span>${vr} Casque VR</span><span>${screen} ${tools}</span><b>${arrow}</b></div></div></a>`).join('')}
  </div>
  <section class="future" aria-labelledby="upcoming"><h2 id="upcoming">Les prochaines missions</h2>
@@ -110,10 +110,10 @@ function documents(index=0){
 }
 function practice(){
   root.innerHTML=`<div class="page">${back}${entry('Prise en main','Découvrir le','chantier','Choisis ton support pour te familiariser avec les commandes avant la première mission.')}
-    <div class="pair"><article class="box"><img src="portail.webp?v=15" alt="Accès du chantier depuis la rue">
+    <div class="pair"><article class="box"><img src="portail.webp?v=17" alt="Accès du chantier depuis la rue">
     <h2>Se déplacer et observer</h2><p>Sur écran, fais glisser la vue et utilise le disque pour avancer. Dans le casque, pousse le joystick gauche, vise le sol et relâche sur le cercle vert. Le joystick droit te fait tourner par pas de 30°. Pour sortir, vise « Quitter la VR » et valide avec la gâchette.</p>
     <div class="actions"><a class="button" href="visite.html?v=16">${screen} Sur écran</a><a class="button alt" href="visite-simple.html?v=16">${vr} Dans le casque</a></div></article>
-    <article class="box"><img src="joints.webp?v=15" alt="Bloc creux sur la palette, à gauche du muret"><h2>Manipuler un bloc</h2><p>Saisis le bloc sur la palette, tourne-le puis relâche-le sur le muret. Recommence librement pour trouver une position stable.</p>
+    <article class="box"><img src="joints.webp?v=17" alt="Bloc creux sur la palette, à gauche du muret"><h2>Manipuler un bloc</h2><p>Saisis le bloc sur la palette, tourne-le puis relâche-le sur le muret. Recommence librement pour trouver une position stable.</p>
     <div class="actions"><a class="button" href="pc.html?v=16">${screen} Sur écran</a><a class="button alt" href="vr.html?v=16">${vr} Dans le casque</a></div></article></div></div>`
 }
 function task(id,step=0){

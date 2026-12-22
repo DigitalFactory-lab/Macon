@@ -1,9 +1,10 @@
-import {rate,mixAt,synthesize} from './bruitages.js?v=16'
+import {rate,synthesize} from './bruitages.js?v=17'
+import {campagne} from './ambiance.js?v=17'
 
 function clips(){
  if(!globalThis.Worker)return Promise.resolve().then(synthesize)
  return new Promise((resolve,reject)=>{
-  const worker=new Worker(new URL('./son-worker.js?v=16',import.meta.url),{type:'module'})
+  const worker=new Worker(new URL('./son-worker.js?v=17',import.meta.url),{type:'module'})
   worker.onmessage=e=>{worker.terminate();resolve(e.data)}
   worker.onerror=()=>{worker.terminate();reject(Error('Génération audio indisponible'))}
  }).catch(synthesize)
@@ -14,7 +15,8 @@ export function soundControl(button,initial){
  if(!Context||!button){if(button)button.hidden=true;return null}
  let ctx,master,disposed=false,hidden=false,paused=false,muted=true,ready=false,failed=false
  let point=initial,stamp=-Infinity,previous=-Infinity,pending=false
- const sources=new Set(),buffers={},layers={}
+ const sources=new Set(),buffers={}
+ let fond=null
  const key='declic-son'
  try{muted=sessionStorage.getItem(key)!=='on'}catch{}
  const playing=()=>!muted&&!failed&&!hidden&&!paused&&!disposed
@@ -38,6 +40,7 @@ export function soundControl(button,initial){
   master.gain.setTargetAtTime(on ? .76 : 0,ctx.currentTime,.017)
   if(on){
    if(ctx.state!=='running')ctx.resume().catch(fail)
+   fond.charger()
   }else if(hidden||paused||muted){
    for(const src of sources)src.stop()
    sources.clear()
@@ -45,13 +48,8 @@ export function soundControl(button,initial){
   }
  }
  function apply(){
-  if(!ready||disposed||failed)return
-  const mix=mixAt(...point)
-  for(const [name,{gain,pan}] of Object.entries(layers)){
-   const [level,balance]=mix[name]
-   gain.gain.setTargetAtTime(level,ctx.currentTime,.23)
-   pan?.pan.setTargetAtTime(balance,ctx.currentTime,.065)
-  }
+  if(!fond||disposed||failed)return
+  fond.ecouter(...point)
  }
  function install(bank){
   if(disposed||failed)return
@@ -60,17 +58,7 @@ export function soundControl(button,initial){
    b.getChannelData(0).set(samples)
    buffers[name]=b
   }
-  for(const name of ['wind','garden','road','room']){
-   const source=ctx.createBufferSource(),gain=ctx.createGain(),pan=ctx.createStereoPanner?.()
-   source.buffer=buffers[name];source.loop=true;gain.gain.value=0
-   source.connect(gain)
-   if(pan)gain.connect(pan).connect(master)
-   else gain.connect(master)
-   source.start()
-   layers[name]={gain,pan}
-  }
   ready=true
-  apply()
   if(pending&&playing())cue('strap')
   pending=false
  }
@@ -81,6 +69,8 @@ export function soundControl(button,initial){
    if(!ctx){
     ctx=new Context()
     master=ctx.createGain();master.gain.value=0;master.connect(ctx.destination)
+    fond=campagne(ctx,master)
+    apply()
     clips().then(install).catch(fail)
    }
    update()
@@ -134,6 +124,7 @@ export function soundControl(button,initial){
   hidden=true;update()
   if(event.persisted)return
   disposed=true
+  fond?.fermer()
   ctx?.close().catch(()=>{})
  }
  button.hidden=false

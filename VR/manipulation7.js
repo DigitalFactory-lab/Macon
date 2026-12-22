@@ -1,12 +1,12 @@
-import {soundControl} from './son.js?v=16'
+import {soundControl} from './son.js?v=17'
 const sound=soundControl(document.querySelector('#sound'),[9.65,-5.95,-.31,-.95])
-import {landmark} from './poste.js?v=15'
-import {loadGround} from './sol.js?v=15'
+import {landmark} from './poste.js?v=17'
+import {loadGround} from './sol.js?v=17'
 import {workshop} from './atelier7.js?v=16'
 import * as T from './three.js'
-import {buildScene} from './model.js?v=18'
-import {soigne,echelle} from './qualite.js'
-import {daylight} from './lumiere.js?v=15'
+import {buildScene} from './model.js?v=17'
+import {soigne,echelle} from './qualite.js?v=17'
+import {daylight} from './lumiere.js?v=17'
 const start=document.querySelector('#start'),status=document.querySelector('#status')
 const scene=new T.Scene(),rig=new T.Group(),camera=new T.PerspectiveCamera(70,1,.045,110)
 // No parent transform on the tracked XR camera.

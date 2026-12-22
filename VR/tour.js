@@ -1,8 +1,8 @@
 import * as T from './three.js'
-import {landmark} from './poste.js?v=15'
+import {landmark} from './poste.js?v=17'
 import {free} from './obstacles.js?v=7'
-import {buildScene} from './model.js?v=18'
-import {daylight} from './lumiere.js?v=15'
+import {buildScene} from './model.js?v=17'
+import {daylight} from './lumiere.js?v=17'
 const $=q=>document.querySelector(q),canvas=$('#live'),pad=$('#pad'),stick=$('#stick')
 export async function tour(sound){
 const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:false}),scene=new T.Scene(),cam=new T.PerspectiveCamera(67,1,.04,110)
