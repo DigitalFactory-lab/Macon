@@ -1,9 +1,9 @@
 import {Matrix4,Vector3} from './three.js'
 import {anchor,controls,offsetSpace} from './tracking7.js?v=11'
-import {navigation,relocate} from './navigation.js?v=20'
-import {exitSign} from './sortie.js?v=20'
+import {navigation,relocate} from './navigation.js?v=21'
+import {exitSign} from './sortie.js?v=21'
 import {stops} from './stations.js?v=8'
-import {mains} from './mains.js?v=20'
+import {mains} from './mains.js?v=21'
 export async function enter({renderer,scene,camera,bench,activity,session,done,initialStop=0,ground,sound=null}){
  let ended=false,closing=false,reason='',space=null,point=bench?2:initialStop
  let landing=null

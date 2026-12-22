@@ -6,12 +6,12 @@ import {inspectionRow} from './fiches-epi.js?v=14.1'
 import {gear} from './tenue.js?v=18'
 import {cabin,rendu} from './cabine.js?v=19'
 import {board,actions} from './panneau.js?v=14'
-import {interactions,vestiaireXR} from './gestes.js?v=20'
+import {interactions,vestiaireXR} from './gestes.js?v=21'
 import {buildScene} from './model.js?v=19'
 import {soigne,echelle} from './qualite.js?v=17'
 import {daylight} from './lumiere.js?v=19'
 import {loadGround} from './sol.js?v=19'
-import {enter} from './session7.js?v=20'
+import {enter} from './session7.js?v=21'
 
 const $=id=>document.getElementById(id)
 const model=equipment(),canvas=$('room'),detail=$('detail')

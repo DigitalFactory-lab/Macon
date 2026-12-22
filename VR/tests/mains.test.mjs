@@ -8,9 +8,9 @@ const lire=chemin=>readFileSync(new URL('../'+chemin.replace(/\?.*/,''),import.m
 const V=(...a)=>new Vector3(...a),HAUT=V(0,1,0)
 
 test('Mains · modèle complet, doigts qui se referment et source créditée',()=>{
- const buf=gunzipSync(lire('mains/mains.dat')),taille=buf.readUInt32LE(0),{n,t,echelle,normale,index}=JSON.parse(buf.toString('utf8',4,4+taille))
+ const buf=gunzipSync(lire('mains/mains.dat')),taille=buf.readUInt32LE(0),{n,t,echelle,normale,index,montre}=JSON.parse(buf.toString('utf8',4,4+taille))
  const debut=4+taille
- assert.equal(buf.length,debut+n*(18+9+6)+t*6)
+ assert.equal(buf.length,debut+n*(18+9+7+4)+t*6)
  const court=(i,k)=>(buf[debut+2*k*n+i]|buf[debut+(2*k+1)*n+i]<<8)<<16>>16
  const point=(i,f)=>{const g=f*[0,1,2].reduce((s,k)=>s+buf[debut+27*n+k*n+i]/255,0);return [0,1,2].map(k=>(court(i,k)+g*(court(i,3+k)+g*court(i,6+k)))/32767*echelle)}
  let ouvert=Infinity,ferme=Infinity,large=0
@@ -20,11 +20,14 @@ test('Mains · modèle complet, doigts qui se referment et source créditée',()
   ouvert=Math.min(ouvert,Math.hypot(...a.map((v,k)=>v-index[0][k])));ferme=Math.min(ferme,Math.hypot(...b.map((v,k)=>v-index[2][k])))
  }
  // Le bout de l'index annoncé, qui sert à toucher les boutons, colle bien au modèle.
- assert.ok(large<.18&&normale>=1);assert.ok(ouvert<.012&&ferme<.012)
+ assert.ok(large<.22&&normale>=1);assert.ok(ouvert<.013&&ferme<.013)
+ // Le bracelet entoure bien le poignet, plus large d'un côté que de l'autre.
+ assert.equal(montre.tour.length,24);assert.ok(Math.min(...montre.tour)>18&&Math.max(...montre.tour)<36)
  assert.ok(Math.hypot(...index[0].map((v,k)=>v-index[2][k]))>.05)
- const faces=debut+n*33,indice=(i,k)=>buf[faces+2*k*t+i]|buf[faces+(2*k+1)*t+i]<<8
+ const faces=debut+n*38,indice=(i,k)=>buf[faces+2*k*t+i]|buf[faces+(2*k+1)*t+i]<<8
  for(let i=0;i<t;i++){const f=[0,1,2].map(k=>indice(i,k));assert.ok(Math.max(...f)<n&&new Set(f).size===3)}
- assert.match(lire('mains/LICENCE.md').toString(),/MIT[\s\S]*Amazon/)
+ assert.equal(lire('mains/relief.webp').toString('latin1',8,12),'WEBP')
+ assert.match(lire('mains/LICENCE.md').toString(),/MakeHuman[\s\S]*CC0/)
 })
 
 test('Montre · menu caché au travail, ouvert quand on la regarde, au rayon et au toucher',async t=>{

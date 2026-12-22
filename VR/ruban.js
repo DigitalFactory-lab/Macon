@@ -247,13 +247,16 @@ export function pointer(group, color) {
   const up = new T.Vector3(0,1,0)
   const delta = new T.Vector3()
   ray.visible = spot.visible = false
-  return (origin, hit) => {
+  const from = new T.Vector3()
+  // finger : bout de l'index dans le même repère, s'il est connu.
+  return (origin, hit, finger) => {
     ray.visible = spot.visible = !!hit
     if (!hit) return
-    // Le trait part du bout des doigts, pas du creux de la main.
-    const length = delta.subVectors(hit,origin).length(), start = Math.min(.075,length*.5)
-    ray.scale.y = length-start
-    ray.position.lerpVectors(origin,hit,(length+start)/length/2)
+    // Le trait part du bout de l'index et finit au point réellement visé.
+    if (finger) from.copy(finger)
+    else from.lerpVectors(origin,hit,Math.min(.5,.075/(origin.distanceTo(hit)||1)))
+    ray.scale.y = delta.subVectors(hit,from).length()
+    ray.position.lerpVectors(from,hit,.5)
     ray.quaternion.setFromUnitVectors(up,delta.normalize())
     spot.position.copy(hit)
   }

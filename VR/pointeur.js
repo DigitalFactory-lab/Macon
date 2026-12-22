@@ -58,8 +58,9 @@ export function pointer(scene){
     cross.add(bar)
   }
   marker.add(ring,edge,dot,cross)
-  const p=new T.Vector3(),side=new T.Vector3(),normal=new T.Vector3()
-  function show(origin,dir,end,result,head){
+  const p=new T.Vector3(),side=new T.Vector3(),normal=new T.Vector3(),shift=new T.Vector3()
+  // finger : bout de l'index dans la scène, s'il est connu.
+  function show(origin,dir,end,result,head,finger){
     const {valid,t,blocked}=result
     group.visible=true
     mat.color.setHex(valid?0x00bfa8:0xff4234)
@@ -79,9 +80,11 @@ export function pointer(scene){
     side.normalize()
     // La courbe part du bout des doigts, pas du creux de la main.
     const start=Math.min(.075/speed,t*.5)
+    if(finger)shift.subVectors(finger,position(p,origin,dir,start))
+    else shift.set(0,0,0)
     for(let i=0;i<=n;i++){
       const time=start+(t-start)*i/n
-      position(p,origin,dir,time)
+      position(p,origin,dir,time).addScaledVector(shift,(1-i/n)**2)
       normal.copy(dir).multiplyScalar(speed)
       normal.y-=gravity*time
       normal.cross(side).normalize()

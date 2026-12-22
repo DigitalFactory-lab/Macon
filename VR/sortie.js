@@ -168,8 +168,8 @@ export function exitSign(scene,session,quit,sound=null,mains=null) {
   function viser(p){
     if(p)bout.copy(p).setZ(.004).applyMatrix4(mesh.matrixWorld)
     else bout.copy(origine).addScaledVector(sens,.32)
-    // Le trait part du bout des doigts, pas du creux de la main.
-    depart.copy(origine).addScaledVector(sens,Math.min(.075,origine.distanceTo(bout)*.5))
+    // Le trait part du bout de l'index et finit au point réellement visé.
+    depart.copy(mains.doigt('right')||origine)
     point.position.copy(bout);point.quaternion.copy(mesh.quaternion);point.visible=!!p
     rayon.position.lerpVectors(depart,bout,.5)
     rayon.quaternion.setFromUnitVectors(up,touche.subVectors(bout,depart).normalize())

@@ -1,5 +1,6 @@
 import {Matrix4,Vector3} from './three.js'
-import {pointer,trace} from './pointeur.js?v=20'
+import {pointer,trace} from './pointeur.js?v=21'
+import {boutDoigt} from './mains.js?v=21'
 
 // La matrice transforme le repère physique de base en repère du chantier.
 // Conserver la hauteur physique de la tête, y compris si on se baisse.
@@ -81,7 +82,7 @@ export function navigation(scene,ground){
     dir.set(0,0,-1).transformDirection(transform)
     const result=trace(ground,head,origin,dir,end)
     valid=result.valid
-    preview.show(origin,dir,end,result,head)
+    preview.show(origin,dir,end,result,head,boutDoigt('left'))
   }
   return {tick,cancel,dispose:preview.dispose,get active(){return !!aiming}}
 }

@@ -3,6 +3,7 @@ import {gear} from './tenue.js?v=18'
 import {soin} from './finitions.js?v=18'
 import {group,shade} from './formes.js?v=12'
 import {origin,departure} from './cabine.js?v=19'
+import {boutDoigt} from './mains.js?v=21'
 
 const v=new T.Vector3()
 export function interactions(cabin,board){
@@ -68,15 +69,21 @@ function laser(root,color){
  const spot=new T.Mesh(new T.SphereGeometry(.014,12,8),mat)
  beam.rotation.x=-Math.PI/2
  g.add(beam,spot);root.add(g);g.visible=false
- return {g,draw(ray,hit){
-  g.visible=true;g.position.copy(ray.origin)
-  g.quaternion.setFromUnitVectors(v.set(0,0,-1),ray.direction)
+ const start=new T.Vector3(),line=new T.Vector3()
+ return {g,draw(ray,hit,side){
+  g.visible=true
   const z=(typeof hit==='string'&&hit!=='equip') ? .28 : .65
   const length=hit?Math.max(.05,Math.min(3.6,(origin[2]+z-ray.origin.z)/(ray.direction.z||-.01))):.24
-  // Le trait part du bout des doigts, pas du creux de la main.
-  const start=Math.min(.075,length*.5)
-  beam.scale.y=length-start;beam.position.z=-(length+start)/2
-  spot.position.z=-length;spot.visible=!!hit
+  // Le trait part du bout de l'index et finit au point réellement visé.
+  const finger=boutDoigt(side)
+  if(finger)start.copy(finger)
+  else ray.at(Math.min(.075,length*.5),start)
+  ray.at(length,line).sub(start)
+  const reach=line.length()
+  beam.visible=line.dot(ray.direction)>.02
+  g.position.copy(start);g.quaternion.setFromUnitVectors(v.set(0,0,-1),line.divideScalar(reach||1))
+  beam.scale.y=reach;beam.position.z=-reach/2
+  spot.position.z=-reach;spot.visible=!!hit
  }}
 }
 export function vestiaireXR({cabin,board,session,scene,model,invoke,render,inside}){
@@ -159,7 +166,7 @@ export function vestiaireXR({cabin,board,session,scene,model,invoke,render,insid
    hand.setFromMatrixPosition(matrix);handQ.setFromRotationMatrix(matrix)
    let hit=targets(ray,model.state,hand)
    if(held&&!owner&&(hand.distanceTo(table)<.23||(!hit&&ray.distanceToPoint(table)<.16)))hit=item
-   pointers[src.handedness==='left'?0:1].draw(ray,hit)
+   pointers[src.handedness==='left'?0:1].draw(ray,hit,src.handedness)
    if(typeof hit==='string')focus=hit
    if(hit&&typeof hit==='object')hover=hit
    if(!active||acted||(owner&&owner!==src))continue

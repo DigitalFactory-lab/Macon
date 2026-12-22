@@ -162,6 +162,7 @@ Deux mains translucides remplacent les manettes sur les quatre pages du casque. 
 - `sortie.js` · Le menu s’ouvre quand le cadran fait face aux yeux, que les yeux le regardent et que l’avant-bras passe devant soi ou se lève. Il reste fermé quand un objet est tenu ou qu’un déplacement est en cours. On choisit avec le rayon et la gâchette de la main droite, ou en gardant l’index droit une demi-seconde sur le bouton. Les seuils sont dans `regarder()`.
 - Si la manette gauche est éteinte ou si `mains.dat` manque, le panneau attend à gauche, hors du champ de vision, sans suivre le regard.
 - Dans la visite libre, la poignée latérale ne quitte plus la VR : elle ferme la main.
-- Les rayons et l’arc de déplacement partent du bout des doigts.
-- Le modèle vient de WebXR Input Profiles, licence MIT, voir `mains/LICENCE.md`. Il se refait avec `sources/mains`. `tests/mains.test.mjs` contrôle le modèle, le geste d’ouverture, les gestes de travail qui ne doivent rien ouvrir, le rayon, le toucher et le panneau de secours.
+- Les rayons et l’arc de déplacement partent du bout de l’index et finissent au point réellement visé (`boutDoigt` dans `mains.js`).
+- Ce sont des mains d’homme, tirées du corps libre de MakeHuman (CC0, voir `mains/LICENCE.md`). Elles se refont avec `sources/mains` : carrure dans `FORME`, `FORCE`, `EPAISSEUR` et `POUCE_FORT`, pose des doigts dans `REPOS` et `PRISE`, écart entre les deux mains dans `OUVERTURE`. Veines, tendons, plis et ongles sont dessinés par `relief.py`.
+- `tests/mains.test.mjs` contrôle le modèle, le geste d’ouverture, les gestes de travail qui ne doivent rien ouvrir, le rayon, le toucher et le panneau de secours.
 - À essayer dans un vrai casque : le confort du geste et l’angle des mains, surtout sur VIVE Focus 3, dont la poignée est inclinée autrement que celle du Quest.
