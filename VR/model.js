@@ -1,5 +1,5 @@
 import * as T from './three.js'
-import {soigne} from './qualite.js?v=24'
+import {soigne} from './qualite.js?v=26'
 export async function geom(path){
  const resp=await fetch(path)
  if(!resp.ok)throw Error('Modèle indisponible')
@@ -31,7 +31,7 @@ export async function buildScene(scene,renderer,{asset='visite',version=7,bake=n
  if(lighting && lighting.count!==data.byteLength/22)throw Error('Éclairage incompatible avec le modèle')
  const points=new Int16Array(data),bytes=new Uint8Array(data)
  // Avec le réglage soigné, les maisons, haies et pelouses viennent de voisinage.js.
- const voisins=soigne&&lighting&&lighting===eclairage?await import('./voisinage.js?v=24'):null
+ const voisins=soigne&&lighting&&lighting===eclairage?await import('./voisinage.js?v=26'):null
  let p=0
  const materials=groups.map(async ([name,count])=>{
   const first=p/22

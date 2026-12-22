@@ -2,7 +2,7 @@
 // réglage ?qualite=normale. Géométrie, textures et ombres sont calculées
 // hors ligne (sources/voisinage). Rien n'est accessible ni saisissable ici.
 import * as T from './three.js'
-import {geom,bordReparti} from './model.js?v=24'
+import {geom,bordReparti} from './model.js?v=26'
 
 const dossier='voisins/',version='?v=1'
 const charge=fetch(dossier+'voisinage.json'+version).then(r=>r.json())

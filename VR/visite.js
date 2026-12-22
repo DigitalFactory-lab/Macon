@@ -59,7 +59,7 @@ async function select(next,tips=true){
    return fallback(token)
   }
   note('Chargement de la visite libre…')
-  try{loading??=import('./tour.js?v=25').then(m=>m.tour(sound));walk=await loading}
+  try{loading??=import('./tour.js?v=26').then(m=>m.tour(sound));walk=await loading}
   catch{loading=null;return fallback(token)}
   if(token!==order){if(mode!=='live')$('#pad').hidden=true;return}
  }

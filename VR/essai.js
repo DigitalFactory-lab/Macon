@@ -198,7 +198,7 @@ async function preparerChantier(etat){
  const t0=maintenant(),dire=t=>{$(etat).textContent=t}
  $('barre').hidden=false;dire('Chargement du chantier…');$('trois').disabled=$('deux').disabled=true
  const [T,{landmark,rendu},{loadGround},{buildScene},{soigne,echelle,retenir},{daylight},{preparer},{enter},{anchor},{allege},{lissage}]=await Promise.all([
-  import('./three.js'),import('./poste.js?v=25'),import('./sol.js?v=24'),import('./model.js?v=24'),import('./qualite.js?v=24'),import('./lumiere.js?v=25'),import('./prechauffe.js?v=25'),import('./session7.js?v=25'),import('./tracking7.js?v=11'),import('./allege.js?v=25'),import('./lissage.js?v=24')])
+  import('./three.js'),import('./poste.js?v=26'),import('./sol.js?v=26'),import('./model.js?v=26'),import('./qualite.js?v=26'),import('./lumiere.js?v=26'),import('./prechauffe.js?v=26'),import('./session7.js?v=26'),import('./tracking7.js?v=11'),import('./allege.js?v=26'),import('./lissage.js?v=26')])
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(70,1,.045,110)
  const renderer=new T.WebGLRenderer({antialias:soigne,alpha:false})
  renderer.xr.enabled=true;renderer.xr.setFramebufferScaleFactor(echelle(.68))
@@ -247,7 +247,7 @@ $('deux').onclick=async()=>{
 
 // ---------- 3. Le même chantier, avec plusieurs réglages d'image ----------
 // Lettre, description, taille de l'image, échantillons par pixel, objets retirés.
-const REGLAGES=[['A','sans lissage',.68,0],['B','lissé, taille actuelle',.68,4],['C','lissé léger, taille actuelle',.68,2],['D','lissé, un peu plus petit',.56,4],['E','lissé, nettement plus petit',.46,4],['F','lissé, sans les arbres',.68,4,'arbres'],['G','écran vide',.68,0,'tout']]
+const REGLAGES=[['A','sans lissage',.68,0],['B','lissé, grande image',.68,4],['C','lissé, image à 93 %',.63,4],['D','lissé, image à 85 %, réglage de départ',.58,4],['E','lissé, image à 78 %',.53,4],['F','lissé, sans les arbres',.68,4,'arbres'],['G','écran vide',.68,0,'tout']]
 // ?duree=8000 : temps passé sur chaque réglage, en millisecondes.
 const DUREE=+new URLSearchParams(location.search).get('duree')||6200
 // La lettre du réglage, posée devant soi, un peu sous les yeux.
@@ -263,7 +263,7 @@ function etiquette(T){
 // Un navigateur qui lisse lui-même, comme celui du Quest, garde le réglage d'origine.
 function choisir(r,retenir){
  if(r.natif){retenir();return 'Ce navigateur lisse déjà les contours : l’appli garde son réglage d’origine.'}
- const ips=Object.fromEntries(r.reglages.map(x=>[x.lettre,x.ips])),seuil=.92*(ips.G||90),lisses=['B','C','D','E'].filter(l=>ips[l])
+ const ips=Object.fromEntries(r.reglages.map(x=>[x.lettre,x.ips])),seuil=.95*(ips.G||90),lisses=['B','C','D','E'].filter(l=>ips[l])
  const l=lisses.find(l=>ips[l]>=seuil)||lisses.sort((a,b)=>ips[b]-ips[a])[0]
  if(!l)return ''
  const [,nom,echelle,points]=REGLAGES.find(x=>x[0]===l)

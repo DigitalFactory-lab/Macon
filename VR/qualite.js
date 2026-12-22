@@ -16,8 +16,13 @@ export const soigne=niveau!=='normale'
 const cleCasque='declic-casque'
 let casque=null
 try{casque=JSON.parse(localStorage.getItem(cleCasque))}catch{}
+// Deux échantillons par pixel laissent trop de scintillement : un réglage de ce genre, gardé auparavant, est oublié.
+if(casque?.points<4)casque=null
+// Sans réglage retenu, les navigateurs de la famille Firefox, donc les HTC, partent d'une image à 85 %.
+// Mesuré sur un HTC : quatre échantillons, 77 images par seconde en taille normale et 89 à 82 %.
+const gecko='MozAppearance' in (globalThis.document?.documentElement?.style||{})||/Gecko\/\d/.test(globalThis.navigator?.userAgent||'')
 export const points=casque?.points||4
-export const echelle=normale=>niveau==='max'?.85:normale*(casque?.taille||1)
+export const echelle=normale=>niveau==='max'?.85:normale*(casque?.taille||(gecko?.85:1))
 export function retenir(taille,echantillons){
  try{
   if(taille)localStorage.setItem(cleCasque,JSON.stringify({taille,points:echantillons}))

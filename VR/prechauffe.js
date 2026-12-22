@@ -1,9 +1,9 @@
 import {WebGLRenderTarget} from './three.js'
-import {mains} from './mains.js?v=24'
+import {mains} from './mains.js?v=26'
 import {exitSign} from './sortie.js?v=21'
-import {navigation} from './navigation.js?v=24'
+import {navigation} from './navigation.js?v=26'
 import {attente} from './attente.js?v=24'
-import {ordonner} from './allege.js?v=25'
+import {ordonner} from './allege.js?v=26'
 
 // Prépare la carte graphique avant l'entrée en VR : images envoyées et programmes compilés un par un,
 // pendant que la page est encore à l'écran. Sans cela, 250 Mo d'images et 24 programmes partent d'un

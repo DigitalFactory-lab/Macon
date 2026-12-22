@@ -1,5 +1,5 @@
 import {WebGLRenderTarget} from './three.js'
-import {soigne,points} from './qualite.js?v=24'
+import {soigne,points} from './qualite.js?v=26'
 
 // Contours lissés dans les casques dont le navigateur ne sait pas le faire.
 // Le navigateur des HTC est de la famille Firefox : il ignore la demande de lissage en VR, et tout scintille.

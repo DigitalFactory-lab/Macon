@@ -2,7 +2,7 @@
 // La gauche porte une montre, que sortie.js transforme en menu quand on la regarde.
 // Modèle : main d'homme tirée du corps libre de MakeHuman (CC0, voir mains/LICENCE.md), préparée par sources/mains.
 import * as T from './three.js'
-import {geom} from './model.js?v=24'
+import {geom} from './model.js?v=26'
 
 let lecture=null
 const modele=()=>lecture??=geom('mains/mains.dat?v=2').then(lire)

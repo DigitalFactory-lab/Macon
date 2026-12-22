@@ -205,3 +205,12 @@ Deux remarques sur le vestiaire et le chantier : une latte du banc paraissait pl
 - Images en mémoire graphique : 288 Mo au lieu de 250. Pas de scintillement en plus.
 - `tests/planches.test.mjs` contrôle que chaque face de bois tient dans sa découpe.
 
+## 22 décembre 2026 · Réglage de départ des casques HTC
+
+Essai 3 sur un vrai HTC, avec le bois et la scène allégée : A sans lissage 85, B ×4 en taille normale 77, C ×2 89, D ×4 à 82 % 89, E ×4 à 68 % 88, F ×4 sans les arbres 84, G écran vide 90.
+
+- Le réglage C tient 89 images par seconde, mais deux échantillons laissent encore plus de la moitié du scintillement. À quatre échantillons et 85 % de la taille, quatre à cinq fois moins de pixels sautent. L’image est un peu plus douce.
+- `qualite.js` part donc de quatre échantillons et 85 % sur les navigateurs de la famille Firefox. Rien ne change sur Quest. Un choix à deux échantillons gardé dans un casque est oublié.
+- L’essai 3 ne propose plus que des lissages à quatre échantillons, de 100 à 78 % de la taille, et garde le plus grand qui tient 95 % du rythme de l’écran vide. Il devient facultatif.
+- `tests/qualite.test.mjs` contrôle le réglage selon le casque.
+
