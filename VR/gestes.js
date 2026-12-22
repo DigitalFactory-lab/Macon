@@ -1,6 +1,8 @@
 import * as T from './three.js'
-import {gear} from './tenue.js?v=15'
-import {origin,departure} from './cabine.js?v=17'
+import {gear} from './tenue.js?v=18'
+import {soin} from './finitions.js?v=18'
+import {group,shade} from './formes.js?v=12'
+import {origin,departure} from './cabine.js?v=18'
 
 const v=new T.Vector3()
 export function interactions(cabin,board){
@@ -80,18 +82,27 @@ export function vestiaireXR({cabin,board,session,scene,model,invoke,render,insid
  const pointers=[laser(scene,0xeee4ff),laser(scene,0x75fff1)]
  const states=new Map(),table=new T.Vector3(origin[0]+1.445,origin[1]+1.105,origin[2]+.57)
  const matrix=new T.Matrix4(),ray=new T.Ray(),hand=new T.Vector3(),handQ=new T.Quaternion(),offset=new T.Quaternion()
- let owner=null,held=null,item=null,turn=0,active=false
+ let owner=null,held=null,item=null,turn=0,active=false,ombre=null
+ function effacer(){
+  if(!ombre)return
+  scene.remove(ombre);for(const m of ombre.children){m.geometry.dispose();m.material.dispose()}
+  ombre=null
+ }
  function sync(){
   const next=model.state.selected
   if(next===item)return
   if(held)scene.remove(held)
   item=next;held=next?gear(next):null;turn=0
   if(held)scene.add(held)
+  // Posé sur la table, l'objet porte une ombre à sa forme.
+  effacer()
+  if(held&&soin.contact){ombre=group(scene);soin.contact(shade(ombre,0,0,0,.4,.36,.7),next,1)}
  }
  function park(){
   owner=null
   if(!held)return
-  table.y=origin[1]+.907-held.children[0].geometry.boundingBox.min.y
+  table.y=origin[1]+(ombre?.9018:.907)-held.children[0].geometry.boundingBox.min.y
+  if(ombre){ombre.position.set(table.x,origin[1]+.9004,table.z);ombre.rotation.y=turn;ombre.visible=true}
   held.position.copy(table);held.rotation.set(0,turn,0);held.updateMatrixWorld(true)
  }
  function stateFor(input){
@@ -114,7 +125,7 @@ export function vestiaireXR({cabin,board,session,scene,model,invoke,render,insid
  function hide(){for(const p of pointers)p.g.visible=false}
  function suspend(){active=false;park();hide();states.clear()}
  function finish(){
-  suspend()
+  suspend();effacer()
   if(held)scene.remove(held)
   for(const {g} of pointers){
    scene.remove(g);g.children[0].material.dispose()
@@ -170,6 +181,7 @@ export function vestiaireXR({cabin,board,session,scene,model,invoke,render,insid
     }
    }
   }
+  if(ombre)ombre.visible=!!held&&!owner
   board.draw(model.state,focus)
   render(acted?null:hover)
   return false

@@ -1,8 +1,11 @@
 import * as T from './three.js'
 import {group,bake,box,shade,plaque} from './formes.js?v=12'
-import {finishRoom} from './finitions.js?v=15'
-import {mannequin,gear,fitting} from './tenue.js?v=15'
+import {finishRoom,soin} from './finitions.js?v=18'
+import {mannequin,gear,fitting} from './tenue.js?v=18'
 import {soigne} from './qualite.js?v=17'
+
+// Lumière et matières calculées : le vestiaire garde son ancien aspect si elles manquent.
+export const rendu=soigne?import('./local.js?v=18').then(m=>m.pret).catch(e=>console.warn('Vestiaire sans rendu soigné',e)):Promise.resolve()
 
 export const origin=[-1.60,-.045,1.55]
 export const departure=[origin[0],-4.04,origin[1],origin[0],-1.7]
@@ -107,15 +110,17 @@ export function cabin(scene,ground){
  plaque(root,'EXAMEN',.276,.056,1.46,.858,.719,'#1d3342','#efc367',260)
  bake(metal).name='Conteneur'
  finishRoom(metal.children[0],panels)
- shade(root,.61,.092,.441,.78,.62,.75)
- shade(root,-.72,.004,.444,3.22,1.59,.66)
- shade(root,1.355,.004,.45,1.8,1.3,.52)
- shade(root,-1.702,.005,1.519,1.5,2.59,.55)
- shade(root,-.02,.005,2.961,2.32,1,.65)
+ const fausses=group(root);fausses.name='Ombres simulées'
+ shade(fausses,.61,.092,.441,.78,.62,.75)
+ shade(fausses,-.72,.004,.444,3.22,1.59,.66)
+ shade(fausses,1.355,.004,.45,1.8,1.3,.52)
+ shade(fausses,-1.702,.005,1.519,1.5,2.59,.55)
+ shade(fausses,-.02,.005,2.961,2.32,1,.65)
  // Avec le réglage soigné, la vraie ombre du conteneur est dans la carte de lumière.
  if(!soigne)shade(root,.14,-.053,1.9,6.6,4.8,.4)
  const dummy=mannequin()
  dummy.name='Mannequin'
+ soin.corps?.(dummy)
  root.add(dummy);dummy.position.set(dummyX,.092,.443)
  const display=group(root),worn=new Map(),items=[]
  let lastStock
@@ -134,7 +139,7 @@ export function cabin(scene,ground){
    state.stock.forEach((item,i)=>{
     const high=i<cols,n=high?cols:state.stock.length-cols
     const x=-.80+((i%cols+.5)/n-.5)*1.90,y=high?1.233:.571
-    const slot=group(display,x,y+.012,.342),model=gear(item)
+    const slot=group(display,x,y+(soigne?.0035:.012),.342),model=gear(item)
     slot.add(model)
     const b=model.children[0].geometry.boundingBox
     const scale=Math.min(1.36,Math.min(.4,1.78/n)/(b.max.x-b.min.x),.515/(b.max.y-b.min.y))
@@ -142,7 +147,8 @@ export function cabin(scene,ground){
     model.position.y=-b.min.y*scale
     if(['masque','lunettes'].includes(item.kind)){model.rotation.x=-.14;model.position.y+=.018}
     const label=plaque(display,item.ref,.157,.068,x,y-.042,.65,'#262d36','#ffe3a2',180)
-    const shadow=shade(slot,0,-.005,0,.49,.43,.8)
+    const shadow=shade(slot,0,soigne?-.0022:-.005,0,.49,.43,.8)
+    soin.contact?.(shadow,item,scale)
     items.push({slot,item,label,model,shadow,center:new T.Vector3(x,y+.22,.36)})
    })
   }

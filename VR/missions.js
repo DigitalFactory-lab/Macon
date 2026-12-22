@@ -52,7 +52,7 @@ function home(){
  <a class="back" href="#prise">Découvrir les commandes ${arrow}</a></div>
  <div class="feature-list">
  ${[
- ['vestiaire.webp','Le vestiaire et le mannequin','Inspectez les équipements et préparez le mannequin pour le mortier et la découpe d’un bloc.','Fiches de prévention'],
+ ['vestiaire.webp?v=18','Le vestiaire et le mannequin','Inspectez les équipements et préparez le mannequin pour le mortier et la découpe d’un bloc.','Fiches de prévention'],
  ['baie.webp?v=17','Le séjour côté jardin','Retrouvez deux cotes manquantes, guidez votre collègue sur le chantier et expliquez les écarts.','Plan et relevés']
  ].map(([src,alt,body,tools],i)=>`<a class="feature" href="#mission-0${i+1}">
  <div class="photo"><img src="${src}?v=17" alt="${alt}"><small>Mission 0${i+1}</small></div>

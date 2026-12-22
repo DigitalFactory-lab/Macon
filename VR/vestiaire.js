@@ -3,10 +3,10 @@ import {handling} from './bruitages.js?v=17'
 import * as T from './three.js'
 import {equipment} from './equipement.js?v=14.1'
 import {inspectionRow} from './fiches-epi.js?v=14.1'
-import {gear} from './tenue.js?v=15'
-import {cabin} from './cabine.js?v=17'
+import {gear} from './tenue.js?v=18'
+import {cabin,rendu} from './cabine.js?v=18'
 import {board,actions} from './panneau.js?v=14'
-import {interactions,vestiaireXR} from './gestes.js?v=17'
+import {interactions,vestiaireXR} from './gestes.js?v=18'
 import {buildScene} from './model.js?v=17'
 import {soigne,echelle} from './qualite.js?v=17'
 import {daylight} from './lumiere.js?v=17'
@@ -221,7 +221,7 @@ async function init(){
  await Promise.all([document.fonts.load('600 30px Poppins'),document.fonts.load('500 30px Poppins')]).catch(()=>{})
  if(!canvas.getContext('webgl2',{antialias:!supported})&&!canvas.getContext('webgl',{antialias:!supported})){
   fallback=true;canvas.hidden=true;$('fallback').hidden=false
-  $('fallback').querySelector('img').src='vestiaire.webp?v=15'
+  $('fallback').querySelector('img').src='vestiaire.webp?v=18'
   atlas.onload=()=>draw();atlas.src='inspection.webp?v=14.1'
   $('webhelp').textContent='Mode illustré. La photo est un exemple. Le lot actuel figure sous l’image. Utilise les flèches pour examiner chaque objet.'
  }else{
@@ -231,6 +231,7 @@ async function init(){
   small=new T.WebGLRenderer({canvas:detail,alpha:true,antialias:true})
   small.setPixelRatio(pixels())
   if(supported)ground=await loadGround('visite')
+  await rendu
   camp=cabin(scene,ground)
   wall=board(camp.root)
   pick=interactions(camp)

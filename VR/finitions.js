@@ -44,8 +44,13 @@ function cabinetMap(){
   })
 }
 
+// Rendu soigné du vestiaire, installé par local.js avant la construction :
+// soin.local, soin.tenue, soin.corps et soin.pose. Vide, rien ne change.
+export const soin={}
+
 let cabinet,cloth
 export function finishRoom(mesh,panels){
+  if(soin.local?.(mesh,panels))return
   cabinet??=cabinetMap()
   mesh.material=mesh.material.clone()
   mesh.material.map=cabinet
@@ -81,7 +86,8 @@ export function finishRoom(mesh,panels){
 }
 
 const roughness={casque:.31,lunettes:.34,masque:.57,oreilles:.42,bottes:.56,gants:.74,gilet:.86}
-export function finishGear(model,kind){
+export function finishGear(model,kind,cle){
+  if(soin.tenue?.(model,kind,cle))return
   const mesh=model.children[0]
   // La visière transparente et les repères d'usure gardent leur matériau.
   mesh.material=mesh.material.clone()

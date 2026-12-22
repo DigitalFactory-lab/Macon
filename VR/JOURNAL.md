@@ -142,3 +142,14 @@ Chaque fichier modifié reçoit un nouveau numéro `?v=` partout où il est appe
 - `chantier.js` et `chantier/` · Lumière calculée dans Cycles avec soleil, ciel et rebonds. Grandes faces dans une carte de 4096 × 2048, petits objets éclairés par sommet. Terre, concassé, enrobé et blocs tirés de vrais reliefs. L’alpha de la carte contient la part du soleil, celui des matières leur clarté à l’ombre.
 - La maquette `visite` et celle du mètre `releve` ont chacune leur lumière. Toute modification de `visite.dat` ou `releve.dat` demande de relancer `cuire.py` puis `exporter_chantier.py`.
 - Les scripts sont dans `sources/paysage`, avec leurs paramètres en tête de fichier. Ordre pour le voisinage : `haie`, `rameaux`, `cime`, `gazon`, `brique`, `interieurs`, `lisiere`, `cuisson`, `exporter_voisins`. Pour le chantier : `sols`, `matieres`, `detail`, `cuire`, `exporter_chantier`. Il faut Python avec bpy 5.3, NumPy, SciPy, OpenCV, Pillow et pyoidn.
+
+## 22 décembre 2026 · Vestiaire en rendu soigné
+
+`local.js` et `local/` donnent au vestiaire, au mannequin et aux équipements la même qualité que le chantier. Aucune forme n’a bougé. Sans ces fichiers, ou avec `?qualite=normale`, le vestiaire garde son ancien aspect.
+
+- **Lumière** · Néons, jour de la porte, tache de soleil et rebonds calculés dans Cycles. Les murs, le sol et le mobilier ont leur carte de 2048 × 1024. Le mannequin porte sa lumière aux sommets. Les objets que l’on déplace prennent la lumière de l’endroit où ils se trouvent, mesurée en 576 points du local.
+- **Matières** · Seize tuiles de 512 px dans `matieres.webp` : tôle peinte, sol pastillé, hêtre, serge, maille, cuir, caoutchouc, plastique, etc. La correspondance entre les teintes et les matières se trouve dans `parTinte`, les réglages dans `murs` et `etoffes`. Une teinte ajoutée à un équipement devient du plastique tant qu’elle n’est pas inscrite dans `parTinte`.
+- **Défauts à repérer** · Classe `marque`, sans reflet ni ombre. L’écart de couleur entre le défaut et ce qui l’entoure a été mesuré sur seize vues, il est supérieur à celui de l’ancien rendu, ou égal à 1 % près. Ne pas ajouter de griffes, de plis marqués ni d’usure sur les équipements : ils passeraient pour des défauts.
+- **Formes et lumière vont ensemble** · Après un changement dans `cabine.js`, `tenue.js` ou `protections.js`, `tests/local.test.mjs` signale les pièces à recalculer. En attendant, ces pièces restent utilisables. Le local reprend son ancien aspect et un équipement perd seulement ses ombres de creux.
+- Pour recalculer, depuis `sources/vestiaire` : `node extraire.mjs`, `python3 tuiles.py`, `python3 ao.py -- 64`, `python3 cuire_local.py -- 144 cartes sommets sondes`, `python3 cuire_local.py -- 48 cartes sommets sondes appoint`, `python3 cuire_local.py -- 220 reflet`, puis `python3 exporter_local.py`. Compter environ une demi-heure sur deux cœurs.
+- `finitions.js` est partagé par quatre modules, qui doivent tous l’appeler avec le même numéro.

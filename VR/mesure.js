@@ -1,6 +1,6 @@
 import {soundControl} from './son.js?v=17'
 import {sites as orders} from './ordre.js?v=14.1'
-import {landmark} from './poste.js?v=17'
+import {landmark,rendu} from './poste.js?v=18'
 import * as T from './three.js'
 import { buildScene } from './model.js?v=17'
 import {soigne,echelle} from './qualite.js?v=17'
@@ -300,7 +300,7 @@ async function init() {
   lights()
   const [map] = await Promise.all([
     supported ? loadGround('releve') : null,
-    buildScene(scene,renderer,{asset:'releve',version:8,bake:daylight()}),
+    buildScene(scene,renderer,{asset:'releve',version:8,bake:daylight()}),rendu,
     document.fonts.load('700 36px Poppins').catch(()=>{})
   ])
   ground=map

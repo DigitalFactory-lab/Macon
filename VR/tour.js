@@ -1,5 +1,5 @@
 import * as T from './three.js'
-import {landmark} from './poste.js?v=17'
+import {landmark,rendu} from './poste.js?v=18'
 import {free} from './obstacles.js?v=7'
 import {buildScene} from './model.js?v=17'
 import {daylight} from './lumiere.js?v=17'
@@ -15,7 +15,7 @@ function resize(){
 window.addEventListener('resize',resize)
 scene.background=new T.Color(0xabdaef);scene.fog=new T.FogExp2(0xcde1ed,.0135)
 const sun=new T.DirectionalLight(0xffebce,3.25);sun.position.set(17,16.3,-10);sun.target.position.set(5,0,-5);scene.add(sun,sun.target,new T.HemisphereLight(0xe4f3ff,0xd3bea6,1.77))
-await buildScene(scene,renderer,{bake:daylight('eclairage-visite')})
+await Promise.all([buildScene(scene,renderer,{bake:daylight('eclairage-visite')}),rendu])
 const camp=landmark(scene)
 function canStand(x,y){
  return free(x,y)&&!camp.bounds.some(([a,b,c,d])=>x>a-.21&&x<c+.21&&-y>b-.21&&-y<d+.21)

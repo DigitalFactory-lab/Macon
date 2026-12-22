@@ -1,6 +1,6 @@
 import {soundControl} from './son.js?v=17'
 const sound=soundControl(document.querySelector('#sound'),[10.75,-13.14,-.65,.76])
-import {landmark} from './poste.js?v=17'
+import {landmark,rendu} from './poste.js?v=18'
 import {loadGround} from './sol.js?v=17'
 import * as T from './three.js'
 import {buildScene} from './model.js?v=17'
@@ -39,7 +39,7 @@ async function init(){
  scene.add(sun,sun.target,new T.HemisphereLight(0xe4f3ff,0xd3bea6,1.77))
  const [map]=await Promise.all([
   loadGround('visite'),
-  buildScene(scene,renderer,{bake:daylight('eclairage-visite')})
+  buildScene(scene,renderer,{bake:daylight('eclairage-visite')}),rendu
  ])
  ground=map
   landmark(scene,ground)
