@@ -4,8 +4,9 @@
 import * as T from './three.js'
 import {geom} from './model.js?v=24'
 import {soin} from './finitions.js?v=18'
+import {images,dansImage,plans,relief as pente} from './planches.js?v=25'
 
-const dossier='local/',version='?v=1',N=512
+const dossier='local/',version='?v=2',N=512
 const ORIGINE=[-1.60,-.045,1.55],PORTEE=2.25
 // Les équipements et le mannequin reçoivent un peu plus de lumière que les murs : on est là pour les examiner.
 const GAIN=1.18
@@ -20,7 +21,7 @@ const poli=[[1,0,3.5],[.95,.1,2],[.30,.75,2],[.62,.45,.6],[.2,.8,0],[.9,.2,2],[.
 // couche, force du relief, reflet de face, reflet rasant / flou du reflet, tache du soleil, saturation, dehors
 const murs={
  tole:[TOLE,.030,.045,.60, 2.3,60,0,0],panneau:[PANNEAU,.17,.030,.40, 3.9,40,0,0],sol:[SOL,.62,.032,.42, 3.3,26,0,0],
- bois:[BOIS,.085,.036,.42, 3.0,34,.55,0],perfo:[PERFO,.5,.04,.4, 2.8,40,0,0],metal:[METAL,.06,.30,.45, 3.2,30,0,0],
+ bois:[BOIS,0,.040,.50, 2.5,46,0,0],perfo:[PERFO,.5,.04,.4, 2.8,40,0,0],metal:[METAL,.06,.30,.45, 3.2,30,0,0],
  plastique:[PLASTIQUE,.02,.04,.5, 2.4,40,0,0],neon:[PLASTIQUE,0,0,0, 4,10,0,0],
  bardage:[BARDAGE,.045,.045,.45, 3,30,.25,1],toleDehors:[TOLE,.03,.045,.45, 3,40,0,1]
 }
@@ -73,8 +74,8 @@ void main(){
  vec4 mvPosition=viewMatrix*w;gl_Position=projectionMatrix*mvPosition;
  #include <fog_vertex>
 }`
-const localF=commun+`
-uniform sampler2D carte;
+const localF=plein=>commun+pente+`
+uniform sampler2D carte,planches,hauteurs;
 varying vec3 vPos,vNor,vCol;varying vec4 vLum,vBord;varying vec2 vTuile,vCarte;flat varying vec4 vA,vB;
 #include <fog_pars_fragment>
 const vec3 SOLEIL=vec3(.5753,.6786,-.4573),DIRECT=vec3(1.62,1.43,1.22);
@@ -89,13 +90,19 @@ void main(){
  float pas=max(length(dFdx(vPos)),length(dFdy(vPos))),r=max(.0026,pas*.8),k=.0026/r;
  vec2 arete=(smoothstep(0.,r,vBord.xz)-smoothstep(0.,r,vBord.yw))*k;
  vec3 n=normalize(G-pente.x*U-pente.y*W+arete.x*U+arete.y*W);
+ vec3 alb=nuance(vCol,m.b*1.5,vB.z);float creux=1.;
+ // Bois : couleur et relief propres à chaque pièce, arêtes comprises.
+ vec2 ux=dFdx(vTuile),uy=dFdy(vTuile);vec3 px=dFdx(vPos),py=dFdy(vPos);
+ if(int(vA.x+.5)==${BOIS}){
+  n=penteBois(hauteurs,vTuile,ux,uy,px,py,G,${plein.toFixed(5)},creux);
+  vec3 c=textureGrad(planches,vTuile,ux,uy).rgb;alb=vCol*c*mix(1.,creux,.6);m.a=.55+.45*creux;
+ }
  vec4 l=texture2D(carte,vCarte);
  vec3 jour=l.rgb*${PORTEE}+vLum.rgb;float soleil=l.a>.012?l.a:0.;soleil+=vLum.a;
  vec3 direct=min(DIRECT*soleil,jour);
  vec3 lampe=vec3(vPos.x<-1.70?${(-1.17+ORIGINE[0]).toFixed(3)}:${(.97+ORIGINE[0]).toFixed(3)},${(2.43+ORIGINE[1]).toFixed(3)},clamp(vPos.z,${(.98+ORIGINE[2]).toFixed(3)},${(2.32+ORIGINE[2]).toFixed(3)}))-vPos;
  vec3 vers=vB.w>.5?vec3(0.,1.,0.):normalize(lampe);
  vec3 recu=direct*penche(n,G,SOLEIL)+(jour-direct)*penche(n,G,vers);
- vec3 alb=nuance(vCol,m.b*1.5,vB.z);
  vec3 c=alb*recu;
  float nv=max(dot(n,V),.03),f=(vA.z+vA.w*pow(1.-nv,5.))*m.a*1.25;
  float loin=clamp(log2(1.+pas*650.),0.,3.2);
@@ -191,7 +198,7 @@ export const pret=charger().then(p=>{pieces=p;for(const f of attente.splice(0))f
 async function charger(){
  if(!document.createElement('canvas').getContext('webgl2'))throw Error('WebGL 2 absent')
  const loader=new T.ImageLoader(),image=n=>loader.loadAsync(dossier+n+'.webp'+version)
- const [grains,vues,ombres,lumiere,raw]=await Promise.all([image('matieres'),image('reflet'),image('contacts'),new T.TextureLoader().loadAsync(dossier+'lumiere.webp'+version),geom(dossier+'lumiere.dat'+version)])
+ const [grains,vues,ombres,planches,lumiere,raw]=await Promise.all([image('matieres'),image('reflet'),image('contacts'),images(dossier),new T.TextureLoader().loadAsync(dossier+'lumiere.webp'+version),geom(dossier+'lumiere.dat'+version)])
  lumiere.colorSpace=T.SRGBColorSpace;lumiere.generateMipmaps=true;lumiere.anisotropy=2
  const contact=new T.Texture(ombres);contact.needsUpdate=true
  const faces=Array.from({length:6},(_,i)=>{const c=document.createElement('canvas');c.width=c.height=vues.height;c.getContext('2d').drawImage(vues,-i*vues.height,0);return c})
@@ -202,7 +209,7 @@ async function charger(){
  for(const [k,[n]] of Object.entries(tete.corps))corps[k]=bloc(n*3)
  const [ax,ay,az]=tete.axes,sondes=bloc(ax.length*ay.length*az.length*18)
  for(const [k,[n]] of Object.entries(tete.tenue))tenue[k]=[bloc(n),bloc(n)]
- return {tete,genre,uv,lum,corps,tenue,sondes,axes:tete.axes,matieres:tuiles(grains),reflet,carte:lumiere,contact}
+ return {tete,genre,uv,lum,corps,tenue,sondes,axes:tete.axes,matieres:tuiles(grains),reflet,carte:lumiere,contact,planches}
 }
 // Le relief en gris devient une pente ; la teinte et l'éclat complètent la texture.
 function tuiles(img){
@@ -249,6 +256,8 @@ function local(mesh,panels,couleurs){
  if(total!==tete.boites*36||!pareil(somme(p),tete.somme)){console.warn('Vestiaire modifié : lumière à recalculer.');return false}
  const garde=[];for(let f=0;f<genre.length;f++)if(genre[f])garde.push(f)
  const n=garde.length*6,pos=new Float32Array(n*3),nor=new Int8Array(n*4),tei=new Uint8Array(n*4),uv1=new Uint16Array(n*2),lu=new Uint8Array(n*4),bo=new Uint16Array(n*4),tu=new Float32Array(n*2),flat=mesh.geometry.attributes.normal.array
+ // Dans l'ordre de cabine.js : les quatre lattes du banc, puis le plateau d'examen.
+ const poutres=[...panels.keys()].filter(i=>panels[i]===1)
  let a=0,b=0,j=0
  for(const f of garde){
   const boite=Math.floor(f/6),i=f*6,nx=Math.round(flat[i*3]),ny=Math.round(flat[i*3+1]),nz=Math.round(flat[i*3+2])
@@ -262,14 +271,17 @@ function local(mesh,panels,couleurs){
   for(let k=0;k<6;k++,j++){
    const s=(i+k)*3,x=p[s+A],y=p[s+H]
    pos.set([p[s],p[s+1],p[s+2]],j*3);nor.set([nx*127,ny*127,nz*127],j*4)
-   const c=neon?[1,.985,.945]:[0,1,2].map(d=>couleurs[boite*108+d]*(nom==='plastique'?.72:toit?.56:1))   // toit poussiéreux, pas blanc neuf
+   const c=neon?[1,.985,.945]:nom==='bois'?[.86,.85,.92].map(v=>v*(.94+.06*((boite*.618)%1))):[0,1,2].map(d=>couleurs[boite*108+d]*(nom==='plastique'?.72:toit?.56:1))   // toit poussiéreux, pas blanc neuf
    tei.set([racine(c[0]),racine(c[1]),racine(c[2]),rang[nom]],j*4)
    bo.set([x-lo[A],hi[A]-x,y-lo[H],hi[H]-y].map(v=>Math.round(Math.max(0,v)/4.4*65535)),j*4)
    // Coordonnées de matière, en tuiles.
    let u,v
    if(nom==='bois'){
-    const L=long?x:y,l=long?y-lo[H]:x-lo[A],petit=long?h:w
-    u=L+boite*.377;v=petit<.12?(boite%3+.06+.88*l/petit)/3:l/.25+.03
+    const i=poutres.indexOf(boite),latte=i<4,sens=i===3
+    let q=(x-lo[A])/w,t=(y-lo[H])/h
+    // Le dessus d'une latte se raccorde à son chant visible, tourné vers la pièce.
+    if(nx)[u,v]=dansImage(plans.local,latte?'Lb':'Tb',latte?i:0,t,latte?q:1-q)
+    else{if(ny&&latte)t=1-t;if(sens&&latte)q=1-q;[u,v]=dansImage(plans.local,(latte?'L':'T')+(nz?'c':''),latte?i:0,q,t)}
    }else if(nom==='sol'){u=x/.128;v=y/.128}
    else if(nom==='panneau'){u=ny?x/.608+.223:nz?(x+1.9)/.42:x/.42+.1;v=y/.42}
    else if(nom==='perfo'){u=x/.1;v=y/.1}
@@ -290,8 +302,8 @@ function local(mesh,panels,couleurs){
  ajoute('position',pos,3);ajoute('normal',nor,4,true);ajoute('teinte',tei,4,true);ajoute('place',uv1,2,true);ajoute('lum',lu,4,true);ajoute('bord',bo,4,true);ajoute('uv',tu,2)
  g.boundingBox=mesh.geometry.boundingBox;g.boundingSphere=mesh.geometry.boundingSphere
  mesh.geometry=g
- mesh.material=new T.ShaderMaterial({name:'Vestiaire',vertexShader:localV,fragmentShader:localF,fog:true,
-  uniforms:{matieres:{value:pieces.matieres},reflet:{value:pieces.reflet},carte:{value:pieces.carte},fogColor:{value:new T.Color()},fogDensity:{value:0},fogNear:{value:1},fogFar:{value:2000}}})
+ mesh.material=new T.ShaderMaterial({name:'Vestiaire',vertexShader:localV,fragmentShader:localF(pieces.planches.relief),fog:true,
+  uniforms:{matieres:{value:pieces.matieres},reflet:{value:pieces.reflet},carte:{value:pieces.carte},planches:{value:pieces.planches.couleur},hauteurs:{value:pieces.planches.hauteur},fogColor:{value:new T.Color()},fogDensity:{value:0},fogNear:{value:1},fogFar:{value:2000}}})
  // Les ombres simulées sous le mobilier font double emploi avec la lumière calculée.
  mesh.parent.parent?.getObjectByName('Ombres simulées')?.removeFromParent()
 }

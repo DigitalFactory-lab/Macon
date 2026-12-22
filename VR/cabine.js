@@ -5,7 +5,7 @@ import {mannequin,gear,fitting} from './tenue.js?v=18'
 import {soigne} from './qualite.js?v=24'
 
 // Lumière et matières calculées : le vestiaire garde son ancien aspect si elles manquent.
-export const rendu=soigne?import('./local.js?v=24').then(m=>m.pret).catch(e=>console.warn('Vestiaire sans rendu soigné',e)):Promise.resolve()
+export const rendu=soigne?import('./local.js?v=25').then(m=>m.pret).catch(e=>console.warn('Vestiaire sans rendu soigné',e)):Promise.resolve()
 
 export const origin=[-1.60,-.045,1.55]
 export const departure=[origin[0],-4.04,origin[1],origin[0],-1.7]
@@ -75,8 +75,13 @@ export function cabin(scene,ground){
   part(edge,-1.505,1.09,z-.113,.03,.127,.039)
  }
  block(-1.77,1.5,.46,1.29)
- for(const x of [-.65,.55])for(const z of [2.83,3.09])part(deep,x,.225,z,.052,.45,.052)
- for(let i=0;i<4;i++)part(wood,-.05,.46,2.81+i*.099,1.45,.052,.09)
+ // Banc : quatre lattes égales, vissées sur deux traverses d'acier.
+ for(const x of [-.65,.55]){
+  part(deep,x,.424,2.96,.04,.04,.36)
+  for(const z of [2.8,3.12]){part(deep,x,.21,z,.04,.388,.04);part(0x1d2830,x,.008,z,.048,.016,.048)}
+ }
+ part(deep,-.05,.13,3.12,1.16,.03,.03)
+ for(let i=0;i<4;i++)part(wood,-.05,.458,2.81+i*.1,1.45,.028,.088)
  block(-.05,2.96,1.45,.39)
  const sign=plaque(root,'VESTIAIRE    /    01',1.33,.242,2.14,2.327,1.66)
  sign.rotation.y=Math.PI/2

@@ -1,5 +1,6 @@
 import * as T from './three.js'
 import {concrete,blockFinish,timber} from './matieres.js?v=15'
+import {debiter} from './planches.js?v=25'
 
 // Une géométrie par matériau. Les coordonnées sont locales à la pièce,
 // afin de garder la même échelle en rotation, sur le banc et en main.
@@ -30,7 +31,7 @@ function batch(parent,material,boxes,kind) {
     concrete(geo)
     blockFinish(material)
   }
-  if(kind==='bois') timber(geo)
+  if(kind==='bois') material.bumpMap?debiter(geo):timber(geo)
   const mesh=new T.Mesh(geo,material)
   mesh.receiveShadow=true
   parent.add(mesh)
@@ -46,8 +47,10 @@ function block(x,y,z,tone=1){
 
 export function bench(scene,root){
   function surface(kind,color){
-    const map=scene.getObjectByName(kind)?.material?.map||null
-    return new T.MeshStandardMaterial({map,color,vertexColors:true,roughness:.92})
+    const modele=scene.getObjectByName(kind)?.material,map=modele?.map||null,planches=modele?.userData.planches
+    // Avec le rendu soigné, le bois a son relief, en mètres, et la clarté des planches du chantier.
+    const relief=planches?{bumpMap:planches.hauteur,bumpScale:planches.relief,color:new T.Color(1.5,1.47,1.45)}:{}
+    return new T.MeshStandardMaterial({map,color,vertexColors:true,roughness:.92,...relief})
   }
   const wood=[],bricks=[],mortar=[],rails=[]
   for(const x of [-.47,-.09])for(const z of [-.71,-.32])wood.push([x,.387,z,.072,.774,.072,.78])

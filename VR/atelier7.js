@@ -1,6 +1,6 @@
 import * as T from './three.js'
 import {stops} from './stations.js?v=7'
-import {bench} from './etabli.js?v=15'
+import {bench} from './etabli.js?v=25'
 import {simulation,half,readout} from './physique7.js?v=16'
 
 const V=T.Vector3

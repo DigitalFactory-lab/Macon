@@ -198,7 +198,7 @@ async function preparerChantier(etat){
  const t0=maintenant(),dire=t=>{$(etat).textContent=t}
  $('barre').hidden=false;dire('Chargement du chantier…');$('trois').disabled=$('deux').disabled=true
  const [T,{landmark,rendu},{loadGround},{buildScene},{soigne,echelle,retenir},{daylight},{preparer},{enter},{anchor},{allege},{lissage}]=await Promise.all([
-  import('./three.js'),import('./poste.js?v=24'),import('./sol.js?v=24'),import('./model.js?v=24'),import('./qualite.js?v=24'),import('./lumiere.js?v=24'),import('./prechauffe.js?v=24'),import('./session7.js?v=24'),import('./tracking7.js?v=11'),import('./allege.js?v=24'),import('./lissage.js?v=24')])
+  import('./three.js'),import('./poste.js?v=25'),import('./sol.js?v=24'),import('./model.js?v=24'),import('./qualite.js?v=24'),import('./lumiere.js?v=25'),import('./prechauffe.js?v=25'),import('./session7.js?v=25'),import('./tracking7.js?v=11'),import('./allege.js?v=25'),import('./lissage.js?v=24')])
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(70,1,.045,110)
  const renderer=new T.WebGLRenderer({antialias:soigne,alpha:false})
  renderer.xr.enabled=true;renderer.xr.setFramebufferScaleFactor(echelle(.68))

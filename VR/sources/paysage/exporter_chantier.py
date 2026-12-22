@@ -11,11 +11,26 @@ def comble(a,vide):
 def carte(asset,g):
     A=np.load(O+f'carte-{asset}.npy')[...,:3]; S=np.load(O+f'soleil-{asset}.npy'); H,W=S.shape; dedans=np.zeros((H,W),bool)
     for c in g['cartes']: dedans[max(0,c['py']-3):c['py']+c['ph']+3,max(0,c['px']-3):c['px']+c['pw']+3]=True
-    vide=A.sum(-1)<.006; A=comble(A,vide); S=comble(S,vide)
+    vide=A.sum(-1)<.006; A=comble(A,vide); S=comble(S,vide); degage(g,A,S)
     # Le ciel et les rebonds sont lissés par le débruiteur ; le bord des ombres du soleil garde sa netteté.
     ciel=np.maximum(A-S[...,None]*DIRECT,.0).astype(np.float32); ciel=np.ascontiguousarray(pyoidn.denoise(ciel,hdr=True,filter_type='RTLightmap')); S=cv2.bilateralFilter(S.astype(np.float32),5,.12,1.1)
     L=ciel+S[...,None]*DIRECT; L=remonte(L,ciel); L,S=salissures(g,L,S); L[~dedans]=0; S=np.where(dedans,S,0)
     return L,S
+def degage(g,A,S):
+    """Dessus d'une planche posée par terre : il partage sa place dans la carte avec la terre qu'il cache, d'où des taches
+    sombres au bord libre. Le bord reprend la lumière mesurée un peu plus loin sur la même planche."""
+    k=np.flatnonzero((g['nom']=='bois')&(g['num']>=0)&(g['n'][:,2]>.9)); k=[t for t in k if g['cartes'][g['num'][t]]['genre']=='terrain']
+    for t in k[::2]:
+        c=g['cartes'][g['num'][t]]; q=np.unique(np.round(np.concatenate([g['uv'][t],g['uv'][t+1]])*c['r'],2),axis=0)+[c['px'],c['py']]; d=np.linalg.norm(q-q[0],axis=1); o=np.argsort(d); a,b,e=q[0],q[o[1]],q[o[2]]; l,w=d[o[2]],d[o[1]]
+        if l<3*w: continue
+        ul,uw=(e-a)/l,(b-a)/w; x0,y0=np.floor(q.min(0)-3).astype(int); x1,y1=np.ceil(q.max(0)+4).astype(int); X,Y=np.meshgrid(np.arange(x0,x1),np.arange(y0,y1)); P=np.stack([X,Y],-1)-a; s,v=P@ul,P@uw
+        def lu(M,s_,v_): z=a+s_[...,None]*ul+v_[...,None]*uw; return cv2.remap(M.astype(np.float32),z[...,0].astype(np.float32),z[...,1].astype(np.float32),cv2.INTER_LINEAR)
+        m=np.linspace(.1,.9,40)*l; bas,haut=[lu(S,m[None],np.full((1,40),f*w)).mean() for f in(.36,.64)]
+        if haut>bas: v=w-v; sens=lambda f:w-f
+        else: sens=lambda f:f
+        ici=(v>-1.6)&(v<.30*w)&(s>-1)&(s<l+1); s_=np.clip(s,1,l-1); f=sens(np.full(s.shape,.37*w))
+        for M in(A,S): n=lu(M,s_,f); M[y0:y1,x0:x1][ici]=n[ici]
+        print('planche dégagée',g['X'][t].mean(0).round(2),int(ici.sum()),'points')
 def salissures(g,L,S):
     """Vie du chantier, rangée dans la carte de lumière : terre humide, poussière de ciment, passages, taches. Rien ne se répète."""
     r=np.random.default_rng(77)

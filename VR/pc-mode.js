@@ -1,5 +1,5 @@
 import * as T from './three.js'
-import {workshop} from './atelier7.js?v=16'
+import {workshop} from './atelier7.js?v=25'
 export function station(scene,cue){
  const rig=new T.Group(),bench=workshop(scene,rig,cue),{piece,root}=bench
  rig.matrixWorld.copy(root.matrixWorld)

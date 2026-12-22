@@ -191,3 +191,17 @@ Essai 3 sur un vrai HTC, avant ces changements : A 70, B 71, C 84, D 85, E 84, s
 - **Réglage par casque** · À la fin de l’essai 3, `essai.html` garde dans le navigateur du casque le réglage lissé le plus net qui reste fluide. L’appli s’en sert ensuite. Relancer l’essai 3 pour le refaire. Sans effet sur un navigateur qui lisse lui-même.
 - Pour de très petits mouvements de tête, la part de pixels qui sautent passe de 0,54 % à 0,10 % sur HTC. Elle était de 0,22 % sur Quest.
 - `tests/allege.test.mjs` contrôle la porte du vestiaire et la remise en état en sortant.
+
+## 22 décembre 2026 · Bois en matières réalistes, banc du vestiaire refait
+
+Deux remarques sur le vestiaire et le chantier : une latte du banc paraissait pleine et les autres creuses, et le bois manquait de matière.
+
+- **Banc** · Les côtés des lattes avaient été retirés avec les faces jugées cachées, parce que l’espace entre deux lattes faisait moins de 12 mm. La règle de `geo_local.py` passe à 5 mm pour le bois. Le banc a maintenant quatre lattes égales de 28 mm, boulonnées sur deux traverses d’acier. La lumière du local a été recalculée.
+- **`sources/bois/`** · `planche.c` calcule un tronc en volume (cernes, fibres, nœuds, fentes) et y débite les planches. Dessus, chants et bouts se répondent. S’y ajoutent le trait de scie, les clous, le grisaillement, la terre et le ciment. `fabriquer.py` écrit `chantier/bois.webp`, `local/bois.webp`, leurs hauteurs `-h.webp` et les découpes dans `planches.js`.
+- **`planches.js`** · Donne à chaque pièce de bois sa découpe selon sa forme : planche, palette, patin, montant, rondin, bout, porte, manche. Le relief est lu dans l’image des hauteurs et réagit au soleil calculé. L’établi de la mission maçonnerie s’en sert aussi.
+- **Lumière du chantier** · La planche posée par terre partageait sa place dans la carte avec le sol, d’où des taches sombres. `degage` les corrige à l’export, sans refaire le calcul.
+- **Sol** · Les deux nappes de terre se rejoignent en z = -9 sans se toucher partout : on voyait des traits noirs. Un rebord de 5 cm les ferme (`ourlet`, dans `chantier.js`).
+- **Visite** · Le panneau au-dessus de la table d’examen était noir. Il reçoit un tableau clair (`poste.js`), celui que la lumière du local prévoyait.
+- Images en mémoire graphique : 288 Mo au lieu de 250. Pas de scintillement en plus.
+- `tests/planches.test.mjs` contrôle que chaque face de bois tient dans sa découpe.
+

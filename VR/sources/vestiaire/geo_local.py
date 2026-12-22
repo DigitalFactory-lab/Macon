@@ -24,9 +24,9 @@ def prepare():
     F=faces(); X=np.concatenate([boites()[0].reshape(-1,3,3)]); import bpy; from mathutils.bvhtree import BVHTree
     arbre=BVHTree.FromPolygons(X.reshape(-1,3).tolist(),np.arange(len(X)*3).reshape(-1,3).tolist(),all_triangles=True); cartes=[]; ex=np.eye(3)
     def cachee(f):
-        k=0
+        k=0; portee=.005 if f['panneau']==1 else .012   # bois : les côtés des lattes du banc se voient entre deux lattes
         for s,t in((.5,.5),(.12,.2),(.88,.8),(.2,.85),(.8,.15)):
-            p=f['c'].copy(); p[f['a']]=f['lo'][f['a']]+f['w']*s; p[f['h']]=f['lo'][f['h']]+f['t']*t; p+=f['n']*.0006; k+=arbre.ray_cast(p.tolist(),f['n'].tolist(),.012)[3] is not None
+            p=f['c'].copy(); p[f['a']]=f['lo'][f['a']]+f['w']*s; p[f['h']]=f['lo'][f['h']]+f['t']*t; p+=f['n']*.0006; k+=arbre.ray_cast(p.tolist(),f['n'].tolist(),portee)[3] is not None
         return k>=5
     for f in F: f['carte']=-1; f['cachee']=cachee(f)
     # Six grandes surfaces, chacune d'un seul tenant même si elle est faite de plusieurs lames.

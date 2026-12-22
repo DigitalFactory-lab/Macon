@@ -3,9 +3,10 @@
 // Grandes faces : carte de lumière. Petits objets : lumière par sommet.
 import * as T from './three.js'
 import {geom} from './model.js?v=24'
-import {concrete,timber} from './matieres.js?v=15'
+import {concrete} from './matieres.js?v=15'
+import {images,debiter,relief as pente} from './planches.js?v=25'
 
-const dossier='chantier/',version='?v=1'
+const dossier='chantier/',version='?v=2'
 const SOLEIL='vec3(.5753,.6786,-.4573)',DIRECT='vec3(1.62,1.43,1.22)'
 // f0 : reflet de face. rasant : part du reflet en vue rasante. flou : niveau de
 // détail du décor reflété. eclat, dur : tache du soleil. metal : reflet teinté.
@@ -15,7 +16,7 @@ const aspect={
  metal:{f0:.42,rasant:.35,flou:3.4,eclat:1.1,dur:34,metal:1},
  mat:{f0:.04,rasant:.30,flou:3.6,eclat:.35,dur:28,metal:0},
  dalle:{f0:.016,rasant:.30,flou:4.2,eclat:.10,dur:12,metal:0},
- bois:{f0:.02,rasant:.14,flou:4.6,eclat:.10,dur:14,metal:0}
+ bois:{f0:.03,rasant:.22,flou:4.6,eclat:.20,dur:11,metal:0}
 }
 
 export async function chantier(asset){
@@ -25,8 +26,8 @@ export async function chantier(asset){
   t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=repeat?T.RepeatWrapping:T.ClampToEdgeWrapping
   t.anisotropy=anisotropy;return t
  }
- const [lightMap,reflet,data,bloc,sol,gravier,grain]=await Promise.all([image('lumiere-'+asset,false),image('reflet',true),geom(dossier+'lumiere-'+asset+'.dat'+version),
-  image('bloc',true,2),image('terre',true,4),image('gravier',true,4),image('grain',true,2)])
+ const [lightMap,reflet,data,bloc,sol,gravier,grain,planches]=await Promise.all([image('lumiere-'+asset,false),image('reflet',true),geom(dossier+'lumiere-'+asset+'.dat'+version),
+  image('bloc',true,2),image('terre',true,4),image('gravier',true,4),image('grain',true,2),images(dossier)])
  lightMap.channel=1;reflet.wrapT=T.ClampToEdgeWrapping
  // Reliefs calculés : couleur au soleil, et clarté à l'ombre dans l'alpha.
  const relief={bloc,sol}
@@ -82,6 +83,22 @@ export async function chantier(asset){
    h.setAttribute('uv',new T.BufferAttribute(uv,2));h.setAttribute('color',new T.BufferAttribute(rgb,3,true))
    const mesh=new T.Mesh(h,matiere(name,map,true));mesh.name=name;ajouts.push(mesh)
   }
+  // Les deux nappes de terre se rejoignent en z = -9 sans se toucher partout : un petit rebord ferme la fente.
+  function ourlet(g,m){
+   const p=g.attributes.position.array,cotes=[],h=new T.BufferGeometry()
+   for(let i=0;i<p.length/3;i+=3)for(let k=0;k<3;k++){
+    const a=i+k,b=i+(k+1)%3
+    if(Math.abs(p[a*3+2]+9)<.002&&Math.abs(p[b*3+2]+9)<.002)cotes.push([a,b])
+   }
+   for(const [key,at] of Object.entries(g.attributes)){
+    const w=at.itemSize,to=new at.array.constructor(cotes.length*12*w)
+    cotes.forEach(([a,b],j)=>[a,b,b,a,b,a,b,a,a,b,a,b].forEach((v,k)=>to.set(at.array.subarray(v*w,v*w+w),(j*12+k)*w)))
+    // Points du bas : 5 cm sous le bord.
+    if(key==='position')for(let j=0;j<cotes.length;j++)for(const k of [2,4,5,8,10,11])to[(j*12+k)*3+1]-=.05
+    h.setAttribute(key,new T.BufferAttribute(to,w,at.normalized))
+   }
+   const mesh=new T.Mesh(h,m);mesh.name='Rebord du sol';ajouts.push(mesh)
+  }
   return {count:total,ajouts,garde:(first,n)=>genre.subarray(first,first+n).map(v=>v?1:0),material(name,g,start,map){
    attributs(g,start)
    if(name==='joint'){
@@ -93,18 +110,23 @@ export async function chantier(asset){
    // Traces de pneus : la même terre, tassée et un peu plus sombre.
    if(name==='mat')extraire(g,start,'Empreintes',sol,2.4,{[0x1b1c1c]:[158,152,144]})
    if(name==='sol')terre(g)
-   if(name==='bois')timber(g)
+   if(name==='bois'){
+    debiter(g)
+    const m=matiere(name,planches.couleur);m.userData.planches=planches;return m
+   }
    if(name==='bloc'){concrete(g);varier(g)}
-   return matiere(name,relief[name]||(name==='mat'?null:map),!!relief[name])
+   const m=matiere(name,relief[name]||(name==='mat'?null:map),!!relief[name])
+   if(name==='sol')ourlet(g,m)
+   return m
   }}
  }
  function matiere(name,map,double){
-  const m=new T.MeshBasicMaterial({map,lightMap,vertexColors:true,side:T.DoubleSide}),a=aspect[name],bloc=name==='bloc',lisse=name==='dalle'
+  const m=new T.MeshBasicMaterial({map,lightMap,vertexColors:true,side:T.DoubleSide}),a=aspect[name],bloc=name==='bloc',lisse=name==='dalle',bois=name==='bois'
   // Béton et bois ne renvoient qu'une lueur de ciel : inutile d'y lire le décor.
-  const simple=lisse||name==='bois'
-  m.customProgramCacheKey=()=>'chantier-'+(bloc?'bloc':a?'reflet'+(a.metal?'-metal':lisse?'-grain':simple?'-ciel':''):double?'relief':'simple')
+  const simple=lisse||bois
+  m.customProgramCacheKey=()=>'chantier-'+(bloc?'bloc':a?'reflet'+(a.metal?'-metal':lisse?'-grain':bois?'-bois':''):double?'relief':'simple')
   m.onBeforeCompile=shader=>{
-   Object.assign(shader.uniforms,{reflet:{value:reflet},grain:{value:grain},aspect:{value:a?new T.Vector4(a.f0,a.rasant,a.flou,a.eclat):new T.Vector4()},dur:{value:a?.dur||1}})
+   Object.assign(shader.uniforms,{reflet:{value:reflet},grain:{value:grain},aspect:{value:a?new T.Vector4(a.f0,a.rasant,a.flou,a.eclat):new T.Vector4()},dur:{value:a?.dur||1}},bois?{hauteurs:{value:planches.hauteur}}:null)
    shader.vertexShader=`attribute vec4 lum;varying vec4 vLum;varying vec3 vPos;varying vec3 vNor;${bloc?'attribute vec4 edge;varying vec4 vEdge;':''}\n`+
     shader.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
      vLum=vec4(lum.rgb*lum.rgb*2.25,lum.a);vPos=position;vNor=normal;${bloc?'vEdge=edge;':''}`)
@@ -118,7 +140,12 @@ export async function chantier(asset){
     // Au soleil, la couleur est prise telle quelle. À l'ombre, elle retrouve la clarté sans micro-ombres.
     vec3 plein=min(direct*1.58,jour);
     float clarte=clarteOmbre*clarteOmbre*.7/max(dot(couleurSoleil,vec3(.2126,.7152,.0722)),.01);
-    reflectedLight.indirectDiffuse+=plein+(jour-plein)*clarte;`:'reflectedLight.indirectDiffuse+=jour;'}
+    reflectedLight.indirectDiffuse+=plein+(jour-plein)*clarte;`:bois?`
+    // Fil, traits de scie, fentes et arêtes : le relief accroche le soleil, ses creux reçoivent moins de ciel.
+    vec3 V=normalize(cameraPosition-vPos),G=normalize(vNor);G*=dot(G,V)<0.?-1.:1.;
+    float creux;vec3 N=penteBois(hauteurs,vMapUv,dFdx(vMapUv),dFdy(vMapUv),dFdx(vPos),dFdy(vPos),G,${planches.relief.toFixed(5)},creux);
+    vec3 franc=min(direct,jour);
+    reflectedLight.indirectDiffuse+=franc*clamp((.10+max(dot(N,${SOLEIL}),0.))/(.10+max(dot(G,${SOLEIL}),0.)),0.,1.9)+(jour-franc)*creux*(1.+.5*(N.y-G.y));`:'reflectedLight.indirectDiffuse+=jour;'}
     ${bloc?`
     // Arête du bloc : ombre dans le joint, chant légèrement écorné et plus clair.
     vec2 face=min(vEdge.xy,vEdge.zw);
@@ -128,8 +155,7 @@ export async function chantier(asset){
     float arete=contact+chant*.40*pres;
     diffuseColor.rgb*=arete;`:''}
     ${a?`
-    vec3 V=normalize(cameraPosition-vPos),N=normalize(vNor);
-    N*=sign(dot(N,V)+1e-5);
+    ${bois?'':'vec3 V=normalize(cameraPosition-vPos),N=normalize(vNor);N*=sign(dot(N,V)+1e-5);'}
     float nv=max(dot(N,V),.02),fresnel=aspect.x+aspect.y*pow(1.-nv,5.);
     vec3 R=reflect(-V,N);
     ${simple?'vec3 decor=mix(vec3(.50,.55,.55),vec3(.26,.42,.66),clamp(R.y*1.6,0.,1.));':'vec3 decor=textureLod(reflet,vec2(atan(R.z,R.x)*.15915494+.5,asin(clamp(R.y,-1.,1.))*.31830989+.5),aspect.z).rgb;'}
@@ -142,7 +168,7 @@ export async function chantier(asset){
    `)
    f=f.replace('vec3 outgoingLight = reflectedLight.indirectDiffuse;','vec3 outgoingLight = reflectedLight.indirectDiffuse + ajout;')
    if(double)f=f.replace('#include <map_fragment>','vec4 lu=texture2D(map,vMapUv);vec3 couleurSoleil=lu.rgb;float clarteOmbre=lu.a;diffuseColor.rgb*=lu.rgb;')
-   shader.fragmentShader='uniform sampler2D reflet,grain;uniform vec4 aspect;uniform float dur;varying vec4 vLum;varying vec3 vPos;varying vec3 vNor;'+(bloc?'varying vec4 vEdge;':'')+'\n'+f
+   shader.fragmentShader='uniform sampler2D reflet,grain;uniform vec4 aspect;uniform float dur;varying vec4 vLum;varying vec3 vPos;varying vec3 vNor;'+(bloc?'varying vec4 vEdge;':'')+(bois?'uniform sampler2D hauteurs;'+pente:'')+'\n'+f
   }
   return m
  }

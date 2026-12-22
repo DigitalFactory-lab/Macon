@@ -3,7 +3,7 @@ import {mains} from './mains.js?v=24'
 import {exitSign} from './sortie.js?v=21'
 import {navigation} from './navigation.js?v=24'
 import {attente} from './attente.js?v=24'
-import {ordonner} from './allege.js?v=24'
+import {ordonner} from './allege.js?v=25'
 
 // Prépare la carte graphique avant l'entrée en VR : images envoyées et programmes compilés un par un,
 // pendant que la page est encore à l'écran. Sans cela, 250 Mo d'images et 24 programmes partent d'un
@@ -20,6 +20,7 @@ export async function prechauffe(renderer,scene,camera,avance=()=>{}){
   for(const m of[].concat(o.material)){
    for(const v of Object.values(m))image(v)
    for(const u of Object.values(m.uniforms||{}))image(u&&u.value)
+   for(const v of Object.values(m.userData?.planches||{}))image(v)
   }
  })
  let fait=0

@@ -8,7 +8,7 @@ import { concrete, blockFinish, groundTint, timber, enamel, facades } from './ma
 export async function daylight(asset='lumiere') {
   if(!soigne) return ordinaire(asset)
   try {
-    const lighting = await (await import('./chantier.js?v=24')).chantier(asset==='lumiere'?'releve':'visite')
+    const lighting = await (await import('./chantier.js?v=25')).chantier(asset==='lumiere'?'releve':'visite')
     // Repris par model.js si la maquette a changé depuis le calcul de la lumière soignée.
     lighting.repli = () => ordinaire(asset)
     return lighting
