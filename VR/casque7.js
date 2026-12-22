@@ -1,12 +1,12 @@
 import {soundControl} from './son.js?v=17'
 const sound=soundControl(document.querySelector('#sound'),[10.75,-13.14,-.65,.76])
-import {landmark,rendu} from './poste.js?v=23'
-import {loadGround} from './sol.js?v=19'
+import {landmark,rendu} from './poste.js?v=24'
+import {loadGround} from './sol.js?v=24'
 import * as T from './three.js'
-import {buildScene} from './model.js?v=19'
-import {soigne,echelle} from './qualite.js?v=17'
-import {daylight} from './lumiere.js?v=19'
-import {preparer,pourcent} from './prechauffe.js?v=23'
+import {buildScene} from './model.js?v=24'
+import {soigne,echelle} from './qualite.js?v=24'
+import {daylight} from './lumiere.js?v=24'
+import {preparer,pourcent} from './prechauffe.js?v=24'
 import {interruption} from './trace.js?v=22'
 const start=document.querySelector('#start'),status=document.querySelector('#status')
 const params=new URLSearchParams(location.search)
@@ -51,7 +51,7 @@ async function init(){
 function retry(message){
  start.disabled=false;status.textContent=message
 }
-import {enter} from './session7.js?v=23'
+import {enter} from './session7.js?v=24'
 start.onclick=async()=>{
  if(active||start.disabled)return
  sound?.arm()

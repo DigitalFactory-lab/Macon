@@ -28,7 +28,7 @@ function montrer(){
   if(b.coupe)l.push('<b>Interrompu.</b> '+b.coupe)
   if(b.preparation)l.push('Préparation sur la page : <b>'+(b.preparation/1000).toFixed(0)+' s</b>')
   if(b.premiere)l.push('Premier affichage dans le casque : <b>'+(b.premiere/1000).toFixed(1)+' s</b>')
-  if(b.n)l.push('Rythme : <b>'+Math.round((b.n-1)*1000/Math.max(1,b.fin-b.debut))+' images par seconde</b>'+(b.trou>400?', plus longue attente '+(b.trou/1000).toFixed(1)+' s':''))
+  if(b.n>1)l.push('Rythme : <b>'+Math.round((b.n-1)*1000/Math.max(1,b.fin-b.debut))+' images par seconde</b>'+(b.trou>400?', plus longue attente '+(b.trou/1000).toFixed(1)+' s':''))
   if(b.pose)l.push('Position du casque : <b>'+b.pose+'</b>')
   if(b.message)l.push(b.message)
   lignes('bilan2',l)
@@ -197,8 +197,8 @@ let pret=null
 async function preparerChantier(etat){
  const t0=maintenant(),dire=t=>{$(etat).textContent=t}
  $('barre').hidden=false;dire('Chargement du chantier…');$('trois').disabled=$('deux').disabled=true
- const [T,{landmark,rendu},{loadGround},{buildScene},{soigne,echelle},{daylight},{preparer},{enter},{anchor}]=await Promise.all([
-  import('./three.js'),import('./poste.js?v=23'),import('./sol.js?v=19'),import('./model.js?v=19'),import('./qualite.js?v=17'),import('./lumiere.js?v=19'),import('./prechauffe.js?v=23'),import('./session7.js?v=23'),import('./tracking7.js?v=11')])
+ const [T,{landmark,rendu},{loadGround},{buildScene},{soigne,echelle,retenir},{daylight},{preparer},{enter},{anchor},{allege},{lissage}]=await Promise.all([
+  import('./three.js'),import('./poste.js?v=24'),import('./sol.js?v=24'),import('./model.js?v=24'),import('./qualite.js?v=24'),import('./lumiere.js?v=24'),import('./prechauffe.js?v=24'),import('./session7.js?v=24'),import('./tracking7.js?v=11'),import('./allege.js?v=24'),import('./lissage.js?v=24')])
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(70,1,.045,110)
  const renderer=new T.WebGLRenderer({antialias:soigne,alpha:false})
  renderer.xr.enabled=true;renderer.xr.setFramebufferScaleFactor(echelle(.68))
@@ -209,7 +209,7 @@ async function preparerChantier(etat){
  const [ground]=await Promise.all([loadGround('visite'),buildScene(scene,renderer,{bake:daylight('eclairage-visite')}),rendu])
  landmark(scene,ground)
  const bilan=await preparer({renderer,scene,camera,ground,avance(n,total){$('barre').value=100*n/total;dire('Préparation : '+Math.round(100*n/total)+' %')}})
- pret={T,scene,camera,renderer,ground,enter,anchor,duree:maintenant()-t0,bilan}
+ pret={T,scene,camera,renderer,ground,enter,anchor,allege,lissage,retenir,duree:maintenant()-t0,bilan}
  $('barre').hidden=true;$('deux').textContent='Entrer dans le chantier';$('deux').disabled=$('trois').disabled=false
  $('trois').textContent='Entrer pour l’essai 3'
  dire('Chantier prêt en '+Math.round(pret.duree/1000)+' s. Tu peux entrer.')
@@ -222,14 +222,16 @@ async function essai2(){
  const compte=(t,frame)=>{
   if(fini)return
   session.requestAnimationFrame(compte)
-  const m=maintenant();if(!r.n){r.n=0;r.debut=m;r.trou=0;r.etape='première image demandée';garder()}else r.trou=Math.max(r.trou,m-avant)
-  r.n++;r.fin=avant=m
+  const m=maintenant();if(r.n===undefined){r.n=0;r.trou=0;r.etape='première image demandée';garder()}else if(r.debut)r.trou=Math.max(r.trou,m-avant)
+  avant=m
+  // Le rythme se mesure deux secondes après l'affichage du chantier.
+  if(vu&&m-vuA>2000){if(!r.debut)r.debut=m;r.n++;r.fin=m}
   if(r.n%60===0)garder()
   try{const p=frame.getViewerPose(pret.renderer.xr.getReferenceSpace());r.pose=p?(p.emulatedPosition?'estimée':'réelle'):'aucune'}catch(e){}
  }
  session.requestAnimationFrame(compte)
- const rendu0=pret.renderer.render;let vu=false
- pret.renderer.render=function(s,c){const x=rendu0.call(this,s,c);if(s===pret.scene&&!vu){vu=true;r.premiere=maintenant()-debut;r.etape='chantier affiché';garder()}return x}
+ const rendu0=pret.renderer.render;let vu=false,vuA=0
+ pret.renderer.render=function(s,c){const x=rendu0.call(this,s,c);if(s===pret.scene&&!vu){vu=true;vuA=maintenant();r.premiere=maintenant()-debut;r.etape='chantier affiché';garder()}return x}
  await pret.enter({renderer:pret.renderer,scene:pret.scene,camera:pret.camera,ground:pret.ground,bench:null,session,done(message){
   fini=true;pret.renderer.render=rendu0;delete r.encours;r.message=message;garder();montrer()
   $('deux').disabled=false;$('etat2').textContent='Essai 2 terminé. As-tu vu le chantier ?'
@@ -244,44 +246,70 @@ $('deux').onclick=async()=>{
 }
 
 // ---------- 3. Le même chantier, avec plusieurs réglages d'image ----------
-const REGLAGES=[['A','réglage actuel',.68,true],['B','sans contours lissés',.68,false],['C','image un peu plus petite',.56,true],['D','un peu plus petite, sans contours lissés',.56,false],['E','image nettement plus petite',.45,true],['F','réglage actuel, sans les arbres',.68,true,'arbres'],['G','écran vide',.68,true,'tout']]
+// Lettre, description, taille de l'image, échantillons par pixel, objets retirés.
+const REGLAGES=[['A','sans lissage',.68,0],['B','lissé, taille actuelle',.68,4],['C','lissé léger, taille actuelle',.68,2],['D','lissé, un peu plus petit',.56,4],['E','lissé, nettement plus petit',.46,4],['F','lissé, sans les arbres',.68,4,'arbres'],['G','écran vide',.68,0,'tout']]
 // ?duree=8000 : temps passé sur chaque réglage, en millisecondes.
-const DUREE=+new URLSearchParams(location.search).get('duree')||5200
+const DUREE=+new URLSearchParams(location.search).get('duree')||6200
+// La lettre du réglage, posée devant soi, un peu sous les yeux.
+function etiquette(T){
+ const c=document.createElement('canvas');c.width=c.height=256
+ const x=c.getContext('2d'),map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace
+ const m=new T.Mesh(new T.PlaneGeometry(.2,.2),new T.MeshBasicMaterial({map,transparent:true,depthTest:false,toneMapped:false,fog:false}))
+ m.renderOrder=9999;m.frustumCulled=false
+ m.userData.ecrire=t=>{x.clearRect(0,0,256,256);x.beginPath();x.arc(128,128,122,0,7);x.fillStyle='#8c4292';x.fill();x.fillStyle='#fff';x.font='700 170px Poppins, sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(t,128,138);map.needsUpdate=true}
+ return m
+}
+// Le plus net des réglages lissés qui reste fluide. Il est gardé dans le navigateur, et l'appli s'en sert ensuite.
+// Un navigateur qui lisse lui-même, comme celui du Quest, garde le réglage d'origine.
+function choisir(r,retenir){
+ if(r.natif){retenir();return 'Ce navigateur lisse déjà les contours : l’appli garde son réglage d’origine.'}
+ const ips=Object.fromEntries(r.reglages.map(x=>[x.lettre,x.ips])),seuil=.92*(ips.G||90),lisses=['B','C','D','E'].filter(l=>ips[l])
+ const l=lisses.find(l=>ips[l]>=seuil)||lisses.sort((a,b)=>ips[b]-ips[a])[0]
+ if(!l)return ''
+ const [,nom,echelle,points]=REGLAGES.find(x=>x[0]===l)
+ retenir(echelle/.68,points);r.retenu=l
+ return 'Réglage retenu pour ce casque : <b>'+l+'</b>, '+nom+'. L’appli s’en sert dès maintenant.'
+}
 async function essai3(){
- const {T,scene,renderer,anchor}=pret,r=journal.trois={quand:Date.now(),reglages:[]}
+ const {T,scene,renderer,anchor,allege,lissage,retenir}=pret,r=journal.trois={quand:Date.now(),reglages:[]}
  $('etat3').textContent='Connexion au casque…'
- const session=await ouvrir(r),gl=renderer.getContext(),arbres=[]
- let fini=false,arret=''
+ const session=await ouvrir(r),gl=renderer.getContext(),leger=allege(scene),lettre=etiquette(T),arbres=[]
+ let fini=false,arret='',vu=maintenant(),lisse=null
  const refermer=t=>{if(fini||arret)return;arret=t;session.end().catch(()=>{arret=''})}
  const garde=setInterval(()=>{if(maintenant()-vu>20000)refermer('Plus aucune image demandée par le casque pendant 20 secondes.')},500)
- let vu=maintenant()
  session.addEventListener('end',()=>{
   fini=true;clearInterval(garde);for(const a of arbres)a.visible=true
+  leger.fin();lisse?.liberer();scene.remove(lettre)
   renderer.setRenderTarget(null);renderer.xr.enabled=true
-  delete r.encours;r.message=arret==='fini'?'':arret||'La VR a été refermée par le casque.'
-  garder();montrer();$('trois').disabled=$('deux').disabled=false;$('etat3').textContent='Essai 3 terminé. Donne-moi la ligne en grand ci-dessous.'
+  delete r.encours;r.message=arret==='fini'?choisir(r,retenir):arret||'La VR a été refermée par le casque.'
+  garder();montrer();$('trois').disabled=$('deux').disabled=false;$('etat3').textContent='Essai 3 terminé. Donne-moi la ligne en grand, et la lettre qui scintillait le moins.'
  })
  try{
   if(gl.makeXRCompatible)await gl.makeXRCompatible()
   let base,sol=true;try{base=await session.requestReferenceSpace('local-floor')}catch(e){sol=false;base=await session.requestReferenceSpace('local')}
-  scene.traverse(o=>{if(o.isInstancedMesh&&o.material.alphaToCoverage)arbres.push(o)})
+  for(const o of scene.children)if(o.name==='Arbres')arbres.push(o)
+  scene.add(lettre)
+  r.natif=new XRWebGLLayer(session,gl,{antialias:true,framebufferScaleFactor:.2}).antialias===true
   // Deux yeux dessinés comme le fait Three.js, mais avec une image que l'on peut changer en route.
   renderer.xr.enabled=false
   const yeux=[0,1].map(()=>{const c=new T.PerspectiveCamera();c.matrixAutoUpdate=c.matrixWorldAutoUpdate=false;c.viewport=new T.Vector4();return c})
   const double=new T.ArrayCamera(yeux);double.matrixAutoUpdate=double.matrixWorldAutoUpdate=false
   double.projectionMatrix.copy(new T.PerspectiveCamera(118,1.15,.045,110).projectionMatrix)
+  const tete=new T.Vector3(),devant=new T.Vector3()
   let i=-1,depuis=0,couche=null,cible=null,espace=null,mesure=null
   function toile(){
    cible=new T.WebGLRenderTarget(couche.framebufferWidth,couche.framebufferHeight,{colorSpace:renderer.outputColorSpace})
    cible.isXRRenderTarget=true
   }
   function suivant(t){
-   if(mesure&&mesure.n>1){const [lettre,nom]=REGLAGES[i];r.reglages.push({lettre,nom,ips:Math.round((mesure.n-1)*1000/(mesure.fin-mesure.debut)),calcul:mesure.js/mesure.n,taille:cible.width+' × '+cible.height});garder()}
+   if(mesure&&mesure.n>1){const [l,nom]=REGLAGES[i];r.reglages.push({lettre:l,nom,ips:Math.round((mesure.n-1)*1000/(mesure.fin-mesure.debut)),calcul:mesure.js/mesure.n,taille:cible.width+' × '+cible.height});garder()}
    if(++i===REGLAGES.length){refermer('fini');return false}
-   const [lettre,,echelle,lisse,sans]=REGLAGES[i];r.etape='réglage '+lettre;garder()
-   couche=new XRWebGLLayer(session,gl,{antialias:lisse,alpha:true,depth:true,stencil:true,framebufferScaleFactor:echelle})
+   const [l,,echelle,points,sans]=REGLAGES[i];r.etape='réglage '+l;garder()
+   lisse?.liberer();lisse=points?lissage(renderer,points):null
+   couche=new XRWebGLLayer(session,gl,{antialias:false,alpha:true,depth:true,stencil:true,framebufferScaleFactor:echelle})
    session.updateRenderState({baseLayer:couche,depthNear:.045,depthFar:110});toile()
    for(const a of arbres)a.visible=sans!=='arbres'
+   lettre.userData.ecrire(l);lettre.userData.posee=false
    depuis=t;mesure={n:0,js:0}
    return true
   }
@@ -302,13 +330,16 @@ async function essai3(){
     renderer.setRenderTargetFramebuffer(cible,L.framebuffer);renderer.setRenderTarget(cible)
     if(!pose||REGLAGES[i][4]==='tout'){renderer.setClearColor(0xabdaef,1);renderer.clear();return}
     double.matrixWorld.fromArray(pose.transform.matrix);double.matrixWorldInverse.copy(double.matrixWorld).invert()
+    tete.setFromMatrixPosition(double.matrixWorld);devant.set(0,0,-1).transformDirection(double.matrixWorld);leger.tick(tete,devant)
+    if(!lettre.userData.posee){lettre.position.copy(tete).addScaledVector(devant.setY(0).normalize(),1.5);lettre.position.y=tete.y-.38;lettre.lookAt(tete);lettre.userData.posee=true}
     pose.views.forEach((v,k)=>{
      const c=yeux[k],p=L.getViewport(v)
      c.matrixWorld.fromArray(v.transform.matrix);c.matrixWorldInverse.copy(c.matrixWorld).invert()
      c.projectionMatrix.fromArray(v.projectionMatrix);c.projectionMatrixInverse.copy(c.projectionMatrix).invert()
      c.viewport.set(p.x,p.y,p.width,p.height)
     })
-    renderer.render(scene,double)
+    if(lisse)lisse.dessiner(scene,double,L)
+    else renderer.render(scene,double)
     if(mesure.n)mesure.js+=maintenant()-t
    }catch(x){refermer('Erreur au réglage '+(REGLAGES[i]||['?'])[0]+' : '+x.name+' '+x.message)}
   }

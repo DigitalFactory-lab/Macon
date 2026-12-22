@@ -1,4 +1,4 @@
-import {CanvasTexture,Color,Mesh,MeshBasicMaterial,PlaneGeometry,Quaternion,Scene,SRGBColorSpace,Vector3} from './three.js'
+import {CanvasTexture,Color,LinearSRGBColorSpace,Mesh,MeshBasicMaterial,PlaneGeometry,Quaternion,Scene,SRGBColorSpace,Vector3} from './three.js'
 
 // Ce que le casque montre quand le chantier n'est pas encore là, ou que le suivi se perd :
 // un fond uni tout de suite, puis une phrase devant les yeux si ça dure.
@@ -34,7 +34,8 @@ export function attente(renderer,camera){
   const t=performance.now()
   if(t-dernier>400){depuis=t;posee=vue=false}
   dernier=t
-  scene.background.set(fond)
+  // Teinte donnée telle quelle : cette version de Three.js oublie de convertir le fond dans le casque.
+  scene.background.setHex(fond,LinearSRGBColorSpace)
   if(texte!==ecrit)ecrire(texte)
   if(suivi&&vue&&camera){
    // Devant les yeux de l'image précédente, dans le repère où l'on dessine. Replacée seulement si on se détourne.

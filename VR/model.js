@@ -1,5 +1,5 @@
 import * as T from './three.js'
-import {soigne} from './qualite.js?v=17'
+import {soigne} from './qualite.js?v=24'
 export async function geom(path){
  const resp=await fetch(path)
  if(!resp.ok)throw Error('Modèle indisponible')
@@ -31,7 +31,7 @@ export async function buildScene(scene,renderer,{asset='visite',version=7,bake=n
  if(lighting && lighting.count!==data.byteLength/22)throw Error('Éclairage incompatible avec le modèle')
  const points=new Int16Array(data),bytes=new Uint8Array(data)
  // Avec le réglage soigné, les maisons, haies et pelouses viennent de voisinage.js.
- const voisins=soigne&&lighting&&lighting===eclairage?await import('./voisinage.js?v=19'):null
+ const voisins=soigne&&lighting&&lighting===eclairage?await import('./voisinage.js?v=24'):null
  let p=0
  const materials=groups.map(async ([name,count])=>{
   const first=p/22
@@ -93,7 +93,7 @@ export async function buildScene(scene,renderer,{asset='visite',version=7,bake=n
       vec3 sky=mix(air,vapor,veil)+vec3(.31,.28,.22)*pow(light,80.0);
       gl_FragColor=vec4(sky,1.);
     }`}))
-  scene.add(sky)
+  sky.name='Ciel';scene.add(sky)
  })
  const woods=soigne?[0,1,2,3].map(id=>feuillage(scene,texture,trees,id)):[0,1].map(async id=>{
   const map=await texture('a'+id+'.webp')
@@ -111,13 +111,17 @@ export async function buildScene(scene,renderer,{asset='visite',version=7,bake=n
  for(const mesh of lighting?.ajouts||[])scene.add(mesh)
 }
 
+// Bord des feuilles réparti sur les échantillons du lissage. Avec le mélange normal, Three.js remettrait
+// l'opacité à 1 et le bord resterait dur. Celui-ci garde la couleur telle quelle et laisse l'image opaque.
+export const bordReparti={alphaToCoverage:true,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.ZeroFactor,blendSrcAlpha:T.ZeroFactor,blendDstAlpha:T.OneFactor}
+
 // Quatre arbres, avec une vraie vue par plan : le tronc et les branches se
 // rejoignent au croisement au lieu de se répéter trois fois.
 async function feuillage(scene,texture,trees,id){
- const map=await texture('feuillage'+id+'.webp')
+ const [map,{silhouettes}]=await Promise.all([texture('feuillage'+id+'.webp'),import('./silhouettes.js?v=24')])
  map.wrapS=map.wrapT=T.ClampToEdgeWrapping
  const src=trees.filter((t,i)=>t[0]*2+i%2===id)
- const material=new T.MeshBasicMaterial({map,vertexColors:true,side:T.DoubleSide,alphaToCoverage:true})
+ const material=new T.MeshBasicMaterial({map,vertexColors:true,side:T.DoubleSide,...bordReparti})
  // Bord d'un pixel, réparti sur les échantillons du lissage, et feuillage qui
  // garde sa densité au loin. Un plan vu par la tranche s'efface : c'est lui qui
  // étirait les feuilles en rayures. Les deux autres couvrent l'arbre.
@@ -125,7 +129,8 @@ async function feuillage(scene,texture,trees,id){
   shader.vertexShader='varying float vFace;\n'+shader.vertexShader.replace('#include <project_vertex>',`#include <project_vertex>
    mat4 pose=modelMatrix*instanceMatrix;
    vec2 vers=normalize(cameraPosition.xz-pose[3].xz);
-   vFace=abs(dot(vers,normalize(pose[2].xz)));`)
+   vFace=abs(dot(vers,normalize((pose*vec4(normal,0.)).xz)));
+   if(vFace<.3)gl_Position=vec4(2.,2.,2.,1.);`)
   shader.fragmentShader='varying float vFace;\n'+shader.fragmentShader
   shader.fragmentShader=shader.fragmentShader.replace('#include <alphatest_fragment>',`
    vec2 px=vMapUv*vec2(textureSize(map,0));
@@ -134,12 +139,23 @@ async function feuillage(scene,texture,trees,id){
    diffuseColor.a=clamp((diffuseColor.a-.5)/max(fwidth(diffuseColor.a),.0001)+.5,0.,1.);
    if(diffuseColor.a<.02)discard;`)
  }
- for(let k=0;k<3;k++){
-  const plane=new T.PlaneGeometry(7.52,9.4),uv=plane.attributes.uv
-  for(let i=0;i<4;i++)uv.setX(i,(uv.getX(i)+k)/3)
-  plane.setAttribute('color',new T.Float32BufferAttribute([1.12,1.1,1, 1.12,1.1,1, .74,.77,.78, .74,.77,.78],3))
-  const o=new T.InstancedMesh(plane,material,src.length)
-  src.forEach(([,x,y,z,size,rot],i)=>o.setMatrixAt(i,new T.Matrix4().makeRotationY(rot+k*Math.PI/3).scale(new T.Vector3(size,size,size)).setPosition(x,z+4.14*size,-y)))
-  o.castShadow=true;scene.add(o)
- }
+ // Les trois vues en une seule forme, découpée au plus près des feuilles : les deux tiers
+ // d'un plan entier sont vides, et le casque les calculait pour rien.
+ const pos=[],uv=[],teinte=[],normale=[],faces=[],haut=[1.12,1.1,1],bas=[.74,.77,.78]
+ silhouettes[id].forEach((paliers,k)=>{
+  const c=Math.cos(k*Math.PI/3),s=Math.sin(k*Math.PI/3)
+  paliers.forEach(([y,gauche,droite],j)=>{
+   for(const x of[gauche,droite]){
+    pos.push((x-.5)*7.52*c,(y-.5)*9.4,-(x-.5)*7.52*s);uv.push((x+k)/3,y);normale.push(s,0,c)
+    teinte.push(...haut.map((h,n)=>bas[n]+(h-bas[n])*y))
+   }
+   if(j){const n=pos.length/3;faces.push(n-4,n-2,n-3,n-3,n-2,n-1)}
+  })
+ })
+ const g=new T.BufferGeometry()
+ for(const [nom,liste,n] of[['position',pos,3],['uv',uv,2],['color',teinte,3],['normal',normale,3]])g.setAttribute(nom,new T.Float32BufferAttribute(liste,n))
+ g.setIndex(faces)
+ const o=new T.InstancedMesh(g,material,src.length)
+ src.forEach(([,x,y,z,size,rot],i)=>o.setMatrixAt(i,new T.Matrix4().makeRotationY(rot).scale(new T.Vector3(size,size,size)).setPosition(x,z+4.14*size,-y)))
+ o.name='Arbres';o.castShadow=true;scene.add(o)
 }

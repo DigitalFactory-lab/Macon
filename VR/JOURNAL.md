@@ -178,3 +178,16 @@ Sur un casque HTC et son navigateur, l’entrée en VR restait noire, sans autre
 - `essai.html` · Page d’essai à garder pour tout nouveau casque, sans lien depuis l’accueil. Essai 1 : quatre couleurs numérotées, sans contours lissés puis avec, puis 260 Mo d’images. Essai 2 : le chantier préparé avant l’entrée. Essai 3 : le même chantier avec sept réglages d’image, pour choisir le plus fluide. Les images par seconde s’affichent en dessous et restent en mémoire.
 - Essayé sur un vrai casque HTC : dans la page d’essai, les quatre couleurs, le chantier, les mains et la sortie par la montre fonctionnent, à 57 images par seconde. Fluidité à améliorer.
 - Pas d’accent dans le nom d’un `ShaderMaterial` : les anciens Firefox refusent alors tout le programme, et l’objet disparaît.
+
+## 22 décembre 2026 · Moins de scintillement, moins de travail pour le casque
+
+Essai 3 sur un vrai HTC, avant ces changements : A 70, B 71, C 84, D 85, E 84, sans arbres 87, écran vide 90. Les contours scintillaient partout, presque pas sur Quest.
+
+- **Cause du scintillement** · Le navigateur des HTC est de la famille Firefox. Son code refuse le lissage demandé pour l’image du casque (`XRWebGLLayer`, « antialiasing is not supported »). `lissage.js` dessine alors le chantier dans une image à quatre échantillons par pixel, puis la copie dans celle du casque. Il ne s’active que si le navigateur a répondu non : rien ne change sur Quest.
+- **Bord des feuilles** · Three.js r160 remet l’opacité à 1 après la découpe, le bord n’était donc réparti sur aucun casque. `bordReparti`, dans `model.js`, corrige les arbres, les haies et la lisière.
+- **Brume** · La même version oublie de convertir la teinte de la brume et du fond dans le casque. Les lointains y étaient plus sombres et plus bleus qu’à l’écran. Corrigé au début de la séance dans `session7.js`, à retirer si Three.js est mis à jour.
+- **Arbres** · Les deux tiers d’un plan d’arbre sont vides. `silhouettes.js` découpe chaque vue au plus près des feuilles, et les trois plans ne font plus qu’une forme. Après un changement des images `feuillage*.webp`, relancer `sources/paysage/silhouettes.py`.
+- **`allege.js`** · Ce qui cache est dessiné avant ce qui est caché, les faces arrière des formes fermées sont laissées de côté, et l’intérieur du vestiaire n’est dessiné que si on le voit par la porte. Dans le vestiaire, le dehors disparaît quand la porte n’est pas dans le champ de vision. Un nouvel élément du décor posé directement dans la scène gagne à être ajouté à `RANG`. Au départ de la visite : 35 dessins par œil au lieu de 79, et 40 % de pixels calculés en moins. Images contrôlées sur 26 points de vue, dans les deux maquettes.
+- **Réglage par casque** · À la fin de l’essai 3, `essai.html` garde dans le navigateur du casque le réglage lissé le plus net qui reste fluide. L’appli s’en sert ensuite. Relancer l’essai 3 pour le refaire. Sans effet sur un navigateur qui lisse lui-même.
+- Pour de très petits mouvements de tête, la part de pixels qui sautent passe de 0,54 % à 0,10 % sur HTC. Elle était de 0,22 % sur Quest.
+- `tests/allege.test.mjs` contrôle la porte du vestiaire et la remise en état en sortant.

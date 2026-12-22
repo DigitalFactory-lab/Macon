@@ -2,7 +2,7 @@
 // réglage ?qualite=normale. Géométrie, textures et ombres sont calculées
 // hors ligne (sources/voisinage). Rien n'est accessible ni saisissable ici.
 import * as T from './three.js'
-import {geom} from './model.js?v=19'
+import {geom,bordReparti} from './model.js?v=24'
 
 const dossier='voisins/',version='?v=1'
 const charge=fetch(dossier+'voisinage.json'+version).then(r=>r.json())
@@ -180,7 +180,7 @@ export async function voisinage(scene,renderer){
  }
  // Feuillages découpés : le bord reste net de près et dense de loin.
  function decoupe(material){
-  material.alphaToCoverage=true
+  Object.assign(material,bordReparti)
   material.onBeforeCompile=shader=>{
    shader.fragmentShader=shader.fragmentShader.replace('#include <alphatest_fragment>',`
     vec2 px=vMapUv*vec2(textureSize(map,0));

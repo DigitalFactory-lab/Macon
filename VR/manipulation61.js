@@ -1,6 +1,6 @@
 import {workshop} from './atelier-v61.js'
 import * as T from './three.js'
-import {buildScene} from './model.js?v=19'
+import {buildScene} from './model.js?v=24'
 import {anchor,controls} from './tracking61.js'
 const start=document.querySelector('#start'),status=document.querySelector('#status')
 const scene=new T.Scene(),rig=new T.Group(),camera=new T.PerspectiveCamera(70,1,.045,110)

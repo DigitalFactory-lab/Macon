@@ -2,7 +2,7 @@
 // Le soleil, le ciel et leurs rebonds sont calculés dans Blender (sources/chantier).
 // Grandes faces : carte de lumière. Petits objets : lumière par sommet.
 import * as T from './three.js'
-import {geom} from './model.js?v=19'
+import {geom} from './model.js?v=24'
 import {concrete,timber} from './matieres.js?v=15'
 
 const dossier='chantier/',version='?v=1'

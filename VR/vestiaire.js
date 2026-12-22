@@ -4,16 +4,16 @@ import * as T from './three.js'
 import {equipment} from './equipement.js?v=14.1'
 import {inspectionRow} from './fiches-epi.js?v=14.1'
 import {gear} from './tenue.js?v=18'
-import {cabin,rendu} from './cabine.js?v=23'
+import {cabin,rendu} from './cabine.js?v=24'
 import {board,actions} from './panneau.js?v=14'
-import {interactions,vestiaireXR} from './gestes.js?v=23'
-import {buildScene} from './model.js?v=19'
-import {soigne,echelle} from './qualite.js?v=17'
-import {daylight} from './lumiere.js?v=19'
-import {loadGround} from './sol.js?v=19'
-import {preparer,pourcent} from './prechauffe.js?v=23'
+import {interactions,vestiaireXR} from './gestes.js?v=24'
+import {buildScene} from './model.js?v=24'
+import {soigne,echelle} from './qualite.js?v=24'
+import {daylight} from './lumiere.js?v=24'
+import {loadGround} from './sol.js?v=24'
+import {preparer,pourcent} from './prechauffe.js?v=24'
 import {interruption} from './trace.js?v=22'
-import {enter} from './session7.js?v=23'
+import {enter} from './session7.js?v=24'
 
 const $=id=>document.getElementById(id)
 const model=equipment(),canvas=$('room'),detail=$('detail')
@@ -263,7 +263,7 @@ start.onclick=async()=>{
   let summary=false
   endSession=()=>{summary=true;session.end().catch(()=>{summary=false})}
   const activity=vestiaireXR({cabin:camp,board:wall,session,scene,model,invoke,render:highlight,inside(on){xr=on}})
-  await enter({sound,renderer,scene,camera:tracked,session,ground,activity,done(msg){
+  await enter({sound,renderer,scene,camera:tracked,session,ground,activity,atelier:true,done(msg){
    xr=loading=false;start.disabled=false
    sound?.listen(-1.60,4.59,0,-1)
    resize();refresh()
