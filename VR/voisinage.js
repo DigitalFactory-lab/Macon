@@ -2,7 +2,7 @@
 // réglage ?qualite=normale. Géométrie, textures et ombres sont calculées
 // hors ligne (sources/voisinage). Rien n'est accessible ni saisissable ici.
 import * as T from './three.js'
-import {geom} from './model.js?v=17'
+import {geom} from './model.js?v=19'
 
 const dossier='voisins/',version='?v=1'
 const charge=fetch(dossier+'voisinage.json'+version).then(r=>r.json())

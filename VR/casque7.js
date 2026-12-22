@@ -1,11 +1,11 @@
 import {soundControl} from './son.js?v=17'
 const sound=soundControl(document.querySelector('#sound'),[10.75,-13.14,-.65,.76])
-import {landmark,rendu} from './poste.js?v=18'
-import {loadGround} from './sol.js?v=17'
+import {landmark,rendu} from './poste.js?v=19'
+import {loadGround} from './sol.js?v=19'
 import * as T from './three.js'
-import {buildScene} from './model.js?v=17'
+import {buildScene} from './model.js?v=19'
 import {soigne,echelle} from './qualite.js?v=17'
-import {daylight} from './lumiere.js?v=17'
+import {daylight} from './lumiere.js?v=19'
 const start=document.querySelector('#start'),status=document.querySelector('#status')
 const params=new URLSearchParams(location.search)
 const orientation=params.get('depuis')==='02'

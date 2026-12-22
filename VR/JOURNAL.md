@@ -140,7 +140,7 @@ Chaque fichier modifié reçoit un nouveau numéro `?v=` partout où il est appe
 
 - `voisinage.js` et `voisins/` · Maisons en brique, vitrages avec une pièce et des reflets, pelouses, haies et lisière.
 - `chantier.js` et `chantier/` · Lumière calculée dans Cycles avec soleil, ciel et rebonds. Grandes faces dans une carte de 4096 × 2048, petits objets éclairés par sommet. Terre, concassé, enrobé et blocs tirés de vrais reliefs. L’alpha de la carte contient la part du soleil, celui des matières leur clarté à l’ombre.
-- La maquette `visite` et celle du mètre `releve` ont chacune leur lumière. Toute modification de `visite.dat` ou `releve.dat` demande de relancer `cuire.py` puis `exporter_chantier.py`.
+- La maquette `visite` et celle du mètre `releve` ont chacune leur lumière. Toute modification de `visite.dat` ou `releve.dat` demande de relancer `cuire.py` puis `exporter_chantier.py`. Si le nombre de triangles ne correspond plus, les pages s’ouvrent avec l’ancienne lumière et un avertissement dans la console. `tests/chantier.test.mjs` signale aussi les formes simplement déplacées.
 - Les scripts sont dans `sources/paysage`, avec leurs paramètres en tête de fichier. Ordre pour le voisinage : `haie`, `rameaux`, `cime`, `gazon`, `brique`, `interieurs`, `lisiere`, `cuisson`, `exporter_voisins`. Pour le chantier : `sols`, `matieres`, `detail`, `cuire`, `exporter_chantier`. Il faut Python avec bpy 5.3, NumPy, SciPy, OpenCV, Pillow et pyoidn.
 
 ## 22 décembre 2026 · Vestiaire en rendu soigné

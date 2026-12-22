@@ -1,12 +1,23 @@
 import * as T from './three.js'
-import { geom } from './model.js?v=17'
+import { geom } from './model.js?v=19'
 import {soigne} from './qualite.js?v=17'
 import { concrete, blockFinish, groundTint, timber, enamel, facades } from './matieres.js?v=15'
 
 // Un seul échantillon de la texture d'éclairage par pixel, partagé par les yeux.
 // Les objets mobiles et le mètre restent indépendants de cet éclairage statique.
 export async function daylight(asset='lumiere') {
-  if(soigne) return (await import('./chantier.js?v=17')).chantier(asset==='lumiere'?'releve':'visite')
+  if(!soigne) return ordinaire(asset)
+  try {
+    const lighting = await (await import('./chantier.js?v=19')).chantier(asset==='lumiere'?'releve':'visite')
+    // Repris par model.js si la maquette a changé depuis le calcul de la lumière soignée.
+    lighting.repli = () => ordinaire(asset)
+    return lighting
+  } catch(e) {
+    console.warn('Chantier sans rendu soigné',e)
+    return ordinaire(asset)
+  }
+}
+async function ordinaire(asset) {
   const [lightMap, data] = await Promise.all([
     new T.TextureLoader().loadAsync(asset+'.webp?v=15'), geom(asset+'.dat?v=9')
   ])
