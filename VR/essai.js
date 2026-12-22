@@ -33,10 +33,20 @@ function montrer(){
   if(b.message)l.push(b.message)
   lignes('bilan2',l)
  }
+ const c=journal.trois
+ if(c){
+  const l=[],faits=c.reglages||[]
+  if(c.coupe)l.push('<b>Interrompu.</b> '+c.coupe)
+  $('dicter').hidden=!faits.length
+  $('dicter').textContent=faits.map(x=>x.lettre+' '+x.ips).join(' · ')
+  for(const x of faits)l.push(x.lettre+' : <b>'+x.ips+' image'+(x.ips>1?'s':'')+' par seconde</b>, '+x.nom+' ('+x.taille+', calcul '+x.calcul.toFixed(1)+' ms)')
+  if(c.message)l.push(c.message)
+  lignes('bilan3',l)
+ }
  $('details').textContent=[navigator.userAgent,journal.carte,journal.webxr].filter(Boolean).join(' · ')
 }
 // Un essai jamais refermé : le navigateur a été quitté ou la page rechargée en route.
-for(const [k,nom] of [['un','premier'],['deux','second']]){
+for(const [k,nom] of [['un','premier'],['deux','deuxième'],['trois','troisième']]){
  const e=journal[k]
  if(e&&e.encours){
   delete e.encours
@@ -184,11 +194,11 @@ $('un').onclick=async()=>{
 
 // ---------- 2. Le chantier, entièrement préparé avant l'entrée ----------
 let pret=null
-async function preparerChantier(){
- const t0=maintenant()
- $('barre').hidden=false;$('etat2').textContent='Chargement du chantier…'
- const [T,{landmark,rendu},{loadGround},{buildScene},{soigne,echelle},{daylight},{preparer},{enter}]=await Promise.all([
-  import('./three.js'),import('./poste.js?v=23'),import('./sol.js?v=19'),import('./model.js?v=19'),import('./qualite.js?v=17'),import('./lumiere.js?v=19'),import('./prechauffe.js?v=23'),import('./session7.js?v=23')])
+async function preparerChantier(etat){
+ const t0=maintenant(),dire=t=>{$(etat).textContent=t}
+ $('barre').hidden=false;dire('Chargement du chantier…');$('trois').disabled=$('deux').disabled=true
+ const [T,{landmark,rendu},{loadGround},{buildScene},{soigne,echelle},{daylight},{preparer},{enter},{anchor}]=await Promise.all([
+  import('./three.js'),import('./poste.js?v=23'),import('./sol.js?v=19'),import('./model.js?v=19'),import('./qualite.js?v=17'),import('./lumiere.js?v=19'),import('./prechauffe.js?v=23'),import('./session7.js?v=23'),import('./tracking7.js?v=11')])
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(70,1,.045,110)
  const renderer=new T.WebGLRenderer({antialias:soigne,alpha:false})
  renderer.xr.enabled=true;renderer.xr.setFramebufferScaleFactor(echelle(.68))
@@ -198,10 +208,11 @@ async function preparerChantier(){
  scene.add(sun,sun.target,new T.HemisphereLight(0xe4f3ff,0xd3bea6,1.77))
  const [ground]=await Promise.all([loadGround('visite'),buildScene(scene,renderer,{bake:daylight('eclairage-visite')}),rendu])
  landmark(scene,ground)
- const bilan=await preparer({renderer,scene,camera,ground,avance(n,total){$('barre').value=100*n/total;$('etat2').textContent='Préparation : '+Math.round(100*n/total)+' %'}})
- pret={T,scene,camera,renderer,ground,enter,duree:maintenant()-t0,bilan}
- $('barre').hidden=true;$('deux').textContent='Entrer dans le chantier';$('deux').disabled=false
- $('etat2').textContent='Chantier prêt en '+Math.round(pret.duree/1000)+' s. Tu peux entrer.'
+ const bilan=await preparer({renderer,scene,camera,ground,avance(n,total){$('barre').value=100*n/total;dire('Préparation : '+Math.round(100*n/total)+' %')}})
+ pret={T,scene,camera,renderer,ground,enter,anchor,duree:maintenant()-t0,bilan}
+ $('barre').hidden=true;$('deux').textContent='Entrer dans le chantier';$('deux').disabled=$('trois').disabled=false
+ $('trois').textContent='Entrer pour l’essai 3'
+ dire('Chantier prêt en '+Math.round(pret.duree/1000)+' s. Tu peux entrer.')
 }
 async function essai2(){
  const r=journal.deux={quand:Date.now(),preparation:Math.round(pret.duree)}
@@ -226,14 +237,94 @@ async function essai2(){
 }
 $('deux').onclick=async()=>{
  $('deux').disabled=true
- try{if(pret)await essai2();else await preparerChantier()}catch(e){
+ try{if(pret)await essai2();else await preparerChantier('etat2')}catch(e){
   const r=journal.deux=journal.deux||{};delete r.encours;r.message=(pret?'Entrée refusée : ':'Préparation impossible : ')+e.name+' '+e.message;garder();montrer()
   $('barre').hidden=true;$('deux').disabled=false;$('etat2').textContent='L’essai 2 n’a pas pu démarrer.'
  }
 }
 
+// ---------- 3. Le même chantier, avec plusieurs réglages d'image ----------
+const REGLAGES=[['A','réglage actuel',.68,true],['B','sans contours lissés',.68,false],['C','image un peu plus petite',.56,true],['D','un peu plus petite, sans contours lissés',.56,false],['E','image nettement plus petite',.45,true],['F','réglage actuel, sans les arbres',.68,true,'arbres'],['G','écran vide',.68,true,'tout']]
+// ?duree=8000 : temps passé sur chaque réglage, en millisecondes.
+const DUREE=+new URLSearchParams(location.search).get('duree')||5200
+async function essai3(){
+ const {T,scene,renderer,anchor}=pret,r=journal.trois={quand:Date.now(),reglages:[]}
+ $('etat3').textContent='Connexion au casque…'
+ const session=await ouvrir(r),gl=renderer.getContext(),arbres=[]
+ let fini=false,arret=''
+ const refermer=t=>{if(fini||arret)return;arret=t;session.end().catch(()=>{arret=''})}
+ const garde=setInterval(()=>{if(maintenant()-vu>20000)refermer('Plus aucune image demandée par le casque pendant 20 secondes.')},500)
+ let vu=maintenant()
+ session.addEventListener('end',()=>{
+  fini=true;clearInterval(garde);for(const a of arbres)a.visible=true
+  renderer.setRenderTarget(null);renderer.xr.enabled=true
+  delete r.encours;r.message=arret==='fini'?'':arret||'La VR a été refermée par le casque.'
+  garder();montrer();$('trois').disabled=$('deux').disabled=false;$('etat3').textContent='Essai 3 terminé. Donne-moi la ligne en grand ci-dessous.'
+ })
+ try{
+  if(gl.makeXRCompatible)await gl.makeXRCompatible()
+  let base,sol=true;try{base=await session.requestReferenceSpace('local-floor')}catch(e){sol=false;base=await session.requestReferenceSpace('local')}
+  scene.traverse(o=>{if(o.isInstancedMesh&&o.material.alphaToCoverage)arbres.push(o)})
+  // Deux yeux dessinés comme le fait Three.js, mais avec une image que l'on peut changer en route.
+  renderer.xr.enabled=false
+  const yeux=[0,1].map(()=>{const c=new T.PerspectiveCamera();c.matrixAutoUpdate=c.matrixWorldAutoUpdate=false;c.viewport=new T.Vector4();return c})
+  const double=new T.ArrayCamera(yeux);double.matrixAutoUpdate=double.matrixWorldAutoUpdate=false
+  double.projectionMatrix.copy(new T.PerspectiveCamera(118,1.15,.045,110).projectionMatrix)
+  let i=-1,depuis=0,couche=null,cible=null,espace=null,mesure=null
+  function toile(){
+   cible=new T.WebGLRenderTarget(couche.framebufferWidth,couche.framebufferHeight,{colorSpace:renderer.outputColorSpace})
+   cible.isXRRenderTarget=true
+  }
+  function suivant(t){
+   if(mesure&&mesure.n>1){const [lettre,nom]=REGLAGES[i];r.reglages.push({lettre,nom,ips:Math.round((mesure.n-1)*1000/(mesure.fin-mesure.debut)),calcul:mesure.js/mesure.n,taille:cible.width+' × '+cible.height});garder()}
+   if(++i===REGLAGES.length){refermer('fini');return false}
+   const [lettre,,echelle,lisse,sans]=REGLAGES[i];r.etape='réglage '+lettre;garder()
+   couche=new XRWebGLLayer(session,gl,{antialias:lisse,alpha:true,depth:true,stencil:true,framebufferScaleFactor:echelle})
+   session.updateRenderState({baseLayer:couche,depthNear:.045,depthFar:110});toile()
+   for(const a of arbres)a.visible=sans!=='arbres'
+   depuis=t;mesure={n:0,js:0}
+   return true
+  }
+  suivant(maintenant())
+  const image=(temps,frame)=>{
+   if(fini||arret)return
+   session.requestAnimationFrame(image)
+   try{
+    const t=vu=maintenant()
+    if(t-depuis>DUREE&&!suivant(t))return
+    // La première seconde de chaque réglage ne compte pas : le casque change d'image.
+    if(t-depuis>1000){if(!mesure.n)mesure.debut=t;mesure.n++;mesure.fin=t}
+    const L=session.renderState.baseLayer
+    if(L!==couche)return
+    if(L.framebufferWidth!==cible.width)toile()
+    let pose=frame.getViewerPose(espace||base)
+    if(pose&&!espace){espace=anchor(base,0,pose,sol);pose=frame.getViewerPose(espace)}
+    renderer.setRenderTargetFramebuffer(cible,L.framebuffer);renderer.setRenderTarget(cible)
+    if(!pose||REGLAGES[i][4]==='tout'){renderer.setClearColor(0xabdaef,1);renderer.clear();return}
+    double.matrixWorld.fromArray(pose.transform.matrix);double.matrixWorldInverse.copy(double.matrixWorld).invert()
+    pose.views.forEach((v,k)=>{
+     const c=yeux[k],p=L.getViewport(v)
+     c.matrixWorld.fromArray(v.transform.matrix);c.matrixWorldInverse.copy(c.matrixWorld).invert()
+     c.projectionMatrix.fromArray(v.projectionMatrix);c.projectionMatrixInverse.copy(c.projectionMatrix).invert()
+     c.viewport.set(p.x,p.y,p.width,p.height)
+    })
+    renderer.render(scene,double)
+    if(mesure.n)mesure.js+=maintenant()-t
+   }catch(x){refermer('Erreur au réglage '+(REGLAGES[i]||['?'])[0]+' : '+x.name+' '+x.message)}
+  }
+  session.requestAnimationFrame(image)
+ }catch(x){refermer('Erreur au démarrage : '+x.name+' '+x.message)}
+}
+$('trois').onclick=async()=>{
+ $('trois').disabled=true
+ try{if(pret)await essai3();else await preparerChantier('etat3')}catch(e){
+  const r=journal.trois=journal.trois||{};delete r.encours;r.message=(pret?'Entrée refusée : ':'Préparation impossible : ')+e.name+' '+e.message;garder();montrer()
+  $('trois').disabled=false;$('etat3').textContent='L’essai 3 n’a pas pu démarrer.'
+ }
+}
+
 Promise.resolve(navigator.xr&&navigator.xr.isSessionSupported('immersive-vr')).catch(()=>false).then(possible=>{
  if(!possible){$('etat1').textContent='Ce navigateur ne propose pas la VR. Ouvre cette page dans le navigateur du casque.';return}
- $('un').disabled=$('deux').disabled=false
+ $('un').disabled=$('deux').disabled=$('trois').disabled=false
  $('etat1').textContent=journal.un?'Résultat du dernier essai ci-dessous. Tu peux le refaire.':'Prêt.'
 })
