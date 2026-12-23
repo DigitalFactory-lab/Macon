@@ -214,3 +214,58 @@ dialog.enlarge{max-width:none;max-height:none;width:96vw;height:95dvh;padding:14
 @media(max-width:760px){.upcoming{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:510px){.upcoming{grid-template-columns:1fr}.upcoming article{position:relative}.upcoming span{position:absolute;top:25px;right:14px;border:none;padding:0;font-size:.68rem}.upcoming p{margin:0}.upcoming article>div>svg,.upcoming img{width:33px;height:33px}}
 
+
+/* Trois missions : trois colonnes sur grand écran, une carte par ligne sur tablette étroite. */
+.feature-list,.pair.equal.trois{grid-template-columns:repeat(3,minmax(0,1fr))}
+.feature{display:flex;flex-direction:column}.story{flex:1;display:flex;flex-direction:column}.story p{flex:1}
+.trois .panel{display:flex;flex-direction:column;align-items:flex-start;height:100%}.trois .panel p{flex:1}
+@media(min-width:841px){.feature-list .story{padding:18px 20px}.feature-list .story h3{font-size:clamp(1.05rem,1.55vw,1.35rem)}.feature-list .equipment{font-size:.76rem}.feature-list .photo img{height:clamp(150px,15vw,190px)}}
+@media(max-width:1000px){
+ .feature-list{grid-template-columns:1fr}
+ .feature-list .feature{display:grid;grid-template-columns:42% 1fr}.feature-list .photo img{height:100%;min-height:190px;position:absolute;inset:0}.feature-list .photo{min-height:190px}
+}
+@media(max-width:840px){.pair.equal.trois{grid-template-columns:1fr}}
+@media(max-width:600px){.feature-list .feature{display:block}.feature-list .photo img{position:static;height:clamp(170px,48vw,240px);min-height:0}.feature-list .photo{min-height:0}}
+
+/* Mission 03 : page de calcul. */
+.calcul .tabs{margin:0 0 16px;max-width:420px}
+.calcul .pair{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:stretch}
+.calcul .box,.calcul .panel{padding:20px 22px}
+.calcul .box h2,.calcul .panel h2{margin-top:5px}
+.lu{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.croquis{position:relative;margin:10px 0 6px}
+.croquis svg{width:100%;height:auto;display:block}
+.croquis text{font:600 15px Poppins,sans-serif;fill:#626877;stroke:#f7f5fa;stroke-width:6px;paint-order:stroke;text-anchor:middle}
+.croquis text.plein{stroke:#dcd3ee;fill:#4b5263}
+.croquis text.petit{font-size:12.5px;text-anchor:start;font-weight:500}
+.cote{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;width:68px;height:38px;border:1px solid #a69fb7;border-radius:9px;background:#fff;font-size:1rem;font-weight:600;cursor:text}
+.cote input{border:0;background:none;padding:0;width:100%;height:100%;text-align:center;font-weight:600;font-size:16px;border-radius:9px}
+.cote input::placeholder{font-size:11.5px;font-weight:500;color:var(--grey);opacity:1}
+.cote input:focus{outline:0}
+.cote:focus-within{outline:2px solid var(--blue);outline-offset:1px}
+.cote span{display:none}.cote.plein span{display:block}
+.surf{display:grid;grid-template-columns:1fr auto auto;gap:8px 12px;align-items:center;margin:12px 0 0;font-size:.95rem}
+.surf i{font-style:normal;text-align:right;color:var(--grey);font-variant-numeric:tabular-nums}
+.surf>span:nth-child(3n){white-space:nowrap}
+.brouillon{display:block;margin-top:14px;color:var(--grey);font-size:.85rem}.brouillon textarea{margin-top:6px;color:var(--ink)}
+.calcul .v{width:72px;padding:7px 6px;text-align:center;font-weight:600;font-size:16px;margin-right:6px}
+.calcul table{margin:14px 0 2px;font-size:1rem;table-layout:fixed}
+.calcul td,.calcul th{padding:10px 6px;text-align:center}
+.calcul th{font-size:.85rem}
+.calcul td{font-weight:600}.calcul td:first-child{text-align:left;font-weight:500}.calcul .donne td:first-child,.calcul .final td:first-child{font-weight:600}
+.calcul td .v{margin:0}
+.calcul .v.nombre{border:2px solid var(--purple);color:var(--purple);font-size:1.5rem;font-weight:700;width:104px;padding:3px 8px}
+.calcul .permis{font-size:.82rem;color:var(--grey);margin:4px 0 0}
+.calcul .clue{margin-top:8px}
+.calcul .clue p{font-size:.88rem}
+.calcul .feedback{margin-top:14px;font-size:.95rem}
+.calcul input[aria-invalid=true]{outline:2px solid var(--purple);background:var(--tint)}
+.regard{margin-top:16px}.regard h3{font-size:1rem}
+.choix{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.choix .button{padding:8px 13px;min-height:42px;font-size:.84rem;flex:auto}
+.choix [aria-pressed=true]{background:var(--blue);color:#fff}
+.calcul .question{font-size:.92rem;margin:12px 0 0;border-left:3px solid var(--purple);padding:2px 14px}
+.calcul .panel .actions{justify-content:space-between;margin-top:18px}
+#empty{font-size:.82rem;color:var(--blue);text-decoration:underline;padding:10px 0}
+@media(max-width:840px){.calcul .pair{grid-template-columns:1fr}}
+@media(max-width:520px){.calcul .box,.calcul .panel{padding:15px 14px}.calcul .tabs button{font-size:.85rem}.cote{width:60px;height:34px}.cote input::placeholder{font-size:10.5px}.surf{gap:8px 7px;font-size:.88rem}.calcul .v{width:62px}.calcul .v.nombre{width:88px}}

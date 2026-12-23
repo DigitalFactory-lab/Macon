@@ -2,9 +2,9 @@
 // réglage ?qualite=normale. Géométrie, textures et ombres sont calculées
 // hors ligne (sources/voisinage). Rien n'est accessible ni saisissable ici.
 import * as T from './three.js'
-import {geom,bordReparti} from './model.js?v=26'
+import {geom,bordReparti} from './model.js?v=27'
 
-const dossier='voisins/',version='?v=1'
+const dossier='voisins/',version='?v=2'
 const charge=fetch(dossier+'voisinage.json'+version).then(r=>r.json())
 
 // Retire de la maquette les triangles remplacés. Les attributs restent alignés.

@@ -1,7 +1,7 @@
 import * as T from './three.js'
 import { aim } from './releves.js?v=14.2'
-import { board } from './ruban.js?v=21'
-import { boutDoigt } from './mains.js?v=26'
+import { board } from './ruban.js?v=27'
+import { boutDoigt } from './mains.js?v=27'
 
 // Même plan de mesure à la souris et avec le rayon de chaque manette.
 export function cast(site, ray, inVR, radius = .14) {
@@ -24,10 +24,10 @@ export function cast(site, ray, inVR, radius = .14) {
 }
 
 const buttons = ['select','squeeze']
-function sourceState() {
+export function sourceState() {
   return { select:false, squeeze:false, pending:null, pressed:false, clearing:false, changing:false }
 }
-function actionOf(input, state, ready) {
+export function actionOf(input, state, ready) {
   const keys = input.gamepad?.mapping === 'xr-standard' ? input.gamepad.buttons : []
   const pressed = state.select || !!keys[0]?.pressed || (keys[0]?.value || 0) > (state.pressed ? .32 : .68)
   const clearing = state.squeeze || !!keys[1]?.pressed || !!keys[4]?.pressed

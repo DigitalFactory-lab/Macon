@@ -1,4 +1,4 @@
-import {geom} from './model.js?v=26'
+import {geom} from './model.js?v=27'
 import {Matrix4,Vector3} from './three.js'
 
 // Même emprise que sources/navigation.py. Le Y du plan correspond à -Z en VR.
@@ -15,8 +15,10 @@ export function groundMap(bytes){
   let inverse, block
   const local=new Vector3()
   const poles=[]
-  let boxes=[],floor
+  let boxes=[],floor,ajouts=[]
   function enclosure(bounds,base){boxes=bounds;floor=base}
+  // Ce qui se monte pendant une mission : [x min, z min, x max, z max].
+  function obstacles(liste){ajouts=liste}
   function index(x,z){
     const i=Math.floor((x+4)*50), j=Math.floor((14.68-z)*50)
     return i>=0&&i<width&&j>=0&&j<rows ? j*width+i : -1
@@ -49,6 +51,7 @@ export function groundMap(bytes){
         Math.hypot(u-block.x,v-block.z)-.22)
     }
     for(const p of poles)gap=Math.min(gap,Math.hypot(p.x-x,p.z-z)-.13)
+    for(const b of ajouts)gap=Math.min(gap,Math.hypot(Math.max(b[0]-x,0,x-b[2]),Math.max(b[1]-z,0,z-b[3])))
     return Math.max(0,gap)
   }
   function allows(start,end){
@@ -65,5 +68,5 @@ export function groundMap(bytes){
     }
     return true
   }
-  return {room,level,allows,workshop,pole,enclosure}
+  return {room,level,allows,workshop,pole,enclosure,obstacles}
 }

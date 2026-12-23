@@ -1,0 +1,66 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
+import {gunzipSync} from 'node:zlib'
+import {groundMap} from '../sol.js'
+import {murs,surface,nombre,pieces,pleins,poser,compte,mesures,rangs,EXEMPLE,MAXIMUM,metres} from '../murs.js'
+
+const regle=m2=>m2*EXEMPLE.blocs/EXEMPLE.surface
+test('la règle de trois donne exactement le nombre de blocs dessinés',()=>{
+ assert.deepEqual(murs.map(surface),[6.4,5.2,6.8])
+ assert.deepEqual(murs.map(nombre),[80,65,85])
+ for(const m of murs)assert.ok(Math.abs(regle(surface(m))-nombre(m))<1e-9)
+})
+test('aucun mur ne reprend l’exemple ni l’exercice 4 de la page « règle de trois »',()=>{
+ for(const m of murs)assert.ok(![4,6,10,13].includes(surface(m)))
+})
+test('chaque rang est couvert sans trou ni chevauchement, avec des blocs entiers et des demi-blocs',()=>{
+ for(const m of murs)for(let r=0;r<rangs(m);r++){
+  const l=pieces(m).filter(p=>p.r===r)
+  for(const [a,b] of pleins(m,r)){
+   let u=a
+   for(const p of l.filter(p=>p.u>=a-1e-6&&p.u<b-1e-6)){assert.ok(Math.abs(p.u-u)<1e-6);assert.ok([.2,.4].includes(p.l));u+=p.l}
+   assert.ok(Math.abs(u-b)<1e-6)
+  }
+  assert.ok(l.every((p,i)=>!i||p.u>l[i-1].u))
+ }
+})
+test('les joints montants sont croisés d’un rang à l’autre',()=>{
+ for(const m of murs)for(let r=1;r<rangs(m);r++){
+  const joints=k=>pieces(m).filter(p=>p.r===k).map(p=>Math.round((p.u+p.l)*1000)),bords=new Set([m.baie.u,m.baie.u+m.baie.large,m.long].map(v=>Math.round(v*1000)))
+  const dessous=new Set(joints(r-1))
+  assert.ok(joints(r).every(j=>bords.has(j)||!dessous.has(j)),m.nom+' rang '+r)
+ }
+})
+test('erreurs typiques : porte oubliée, règle à l’envers',()=>{
+ for(const [i,reste] of [[0,20],[1,25],[2,15]]){
+  const oubli=regle(murs[i].long*murs[i].haut),r=poser(murs[i],oubli)
+  assert.equal(r.complet,true);assert.equal(r.reste,reste);assert.equal(r.poses,nombre(murs[i]))
+  const envers=Math.floor(EXEMPLE.surface*EXEMPLE.blocs/surface(murs[i])),s=poser(murs[i],envers)
+  assert.equal(s.complet,false);assert.equal(s.reste,0);assert.equal(s.poses,envers);assert.ok(s.pieces<pieces(murs[i]).length*.62)
+ }
+ assert.deepEqual(poser(murs[0],80),{pieces:pieces(murs[0]).length,complet:true,reste:0,poses:80})
+ assert.equal(poser(murs[0],79).complet,false)
+ assert.equal(poser(murs[1],MAXIMUM).reste,135)
+})
+test('le compteur finit sur le bon nombre',()=>{
+ for(const m of murs){const c=compte(m);assert.equal(c.at(-1),nombre(m));assert.ok(c.every((v,i)=>!i||v>=c[i-1]))}
+})
+test('quatre mesures, égales à la distance entre leurs repères',()=>{
+ for(const m of murs)for(const q of mesures(m))assert.ok(Math.abs(Math.hypot(q.a.x-q.b.x,q.a.y-q.b.y)-q.valeur)<1e-6,q.nom)
+ assert.equal(metres(.8),'0,80 m')
+})
+
+test('on passe par la porte, jamais à travers le mur, même avant qu’il soit monté',()=>{
+ const sol=groundMap(gunzipSync(readFileSync(new URL('../nav-visite.dat',import.meta.url)))),ANGLE=10.63,AVANT=-4.75
+ const devant=x=>({x,z:-5.6}),derriere=x=>({x,z:-3.95})
+ assert.ok(sol.allows(devant(9.83),derriere(9.83)),'passage libre dans la maquette')
+ for(const [i,porte] of [[0,9.83],[1,9.73]]){
+  const m=murs[i],x=u=>ANGLE-m.amorce-u,l=pleins(m,0).map(([a,b])=>[x(b),AVANT,x(a),AVANT+.19]);if(m.amorce)l.push([x(0),AVANT,ANGLE,AVANT+.19])
+  sol.obstacles(l)
+  assert.ok(sol.allows(devant(porte),derriere(porte)),m.nom+' : par la porte')
+  assert.ok(!sol.allows(devant(8.3),derriere(9)),m.nom+' : à travers le mur')
+ }
+ const f=murs[2];sol.obstacles(pleins(f,0).map(([a,b])=>[ANGLE-b,AVANT,ANGLE-a,AVANT+.19]))
+ assert.ok(!sol.allows(devant(9.83),derriere(9.83)),'sous la fenêtre')
+})

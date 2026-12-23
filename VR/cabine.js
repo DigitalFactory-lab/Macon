@@ -2,10 +2,10 @@ import * as T from './three.js'
 import {group,bake,box,shade,plaque} from './formes.js?v=12'
 import {finishRoom,soin} from './finitions.js?v=18'
 import {mannequin,gear,fitting} from './tenue.js?v=18'
-import {soigne} from './qualite.js?v=26'
+import {soigne} from './qualite.js?v=27'
 
 // Lumière et matières calculées : le vestiaire garde son ancien aspect si elles manquent.
-export const rendu=soigne?import('./local.js?v=26').then(m=>m.pret).catch(e=>console.warn('Vestiaire sans rendu soigné',e)):Promise.resolve()
+export const rendu=soigne?import('./local.js?v=27').then(m=>m.pret).catch(e=>console.warn('Vestiaire sans rendu soigné',e)):Promise.resolve()
 
 export const origin=[-1.60,-.045,1.55]
 export const departure=[origin[0],-4.04,origin[1],origin[0],-1.7]

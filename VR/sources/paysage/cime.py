@@ -7,9 +7,11 @@ L,H=2.8,.35
 def cime(dos,spp,w,h):
     s=scene(w,h,spp,transparent=True,soleil=False); rng=np.random.default_rng(31)
     mat=matiere('Feuille',rugosite=.65 if dos else .42,attribut='teinte',translucide=.42 if dos else .26,reflet=.05 if dos else .35); brun=matiere('Bois',(.05,.045,.02),.9)
-    # Masse dense en bas, bord irrégulier.
-    n=5200; x=rng.uniform(0,L,n); bord=.135+.022*np.sin(2*np.pi*(x/L*3+.2))+.016*np.sin(2*np.pi*(x/L*8+.6))+.010*np.sin(2*np.pi*(x/L*19))
-    z=bord*np.sqrt(rng.uniform(0,1,n))*1.06-.01; y=rng.normal(0,.05,n)
+    # Masse dense, bord irrégulier.
+    n=3900; x=rng.uniform(0,L,n); bord=.135+.022*np.sin(2*np.pi*(x/L*3+.2))+.016*np.sin(2*np.pi*(x/L*8+.6))+.010*np.sin(2*np.pi*(x/L*19))
+    # Le bas est irrégulier lui aussi : une coupe droite se verrait comme une rainure tout le long de la haie.
+    bas=.064+.017*np.sin(2*np.pi*(x/L*2+.1))+.013*np.sin(2*np.pi*(x/L*7+.45))+.008*np.sin(2*np.pi*(x/L*17+.3))
+    z=bas+(bord*1.06-.01-bas)*rng.uniform(0,1,n)**.8; y=rng.normal(0,.05,n)
     P=[np.column_stack([x,y,z])]; N=[np.column_stack([rng.normal(0,.6,n),rng.normal(.55,.5,n),rng.normal(.65,.4,n)])]
     # Pousses de l'année qui dépassent.
     tiges=[]

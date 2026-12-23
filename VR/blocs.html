@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#8C4292">
+  <title>Combien de blocs ? · Déclic Chantier VR</title>
+  <link rel="preload" href="fonts/poppins-700.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="mesure.css?v=14">
+  <link rel="stylesheet" href="son.css?v=16">
+  <link rel="stylesheet" href="blocs.css?v=1">
+</head>
+<body>
+  <canvas id="scene" aria-label="Mur à monter dans la maison, avec huit repères à mesurer"></canvas>
+  <div id="effects"></div>
+  <header>
+    <div class="identity">
+      <a class="circle" href="./?v=16#mission-03" title="Retour à la mission" aria-label="Retour à la mission">
+        <svg viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg>
+      </a>
+      <div>
+        <small>Mission 03</small>
+        <h1>Combien de blocs ?</h1>
+      </div>
+    </div>
+    <nav aria-label="Mur à monter">
+      <button aria-pressed="true" disabled>Mur 1</button>
+      <button aria-pressed="false" disabled>Mur 2</button>
+      <button aria-pressed="false" disabled>Mur 3</button>
+    </nav>
+    <div class="links">
+      <button type="button" id="sound" class="circle" aria-label="Activer le son" title="Activer le son" aria-pressed="false" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path class="off" d="m16 10 5 5m0-5-5 5"/><path class="on" d="M16 9q3 3 0 6M19 5q6 7 0 14"/></svg></button>
+      <button id="help" class="circle" aria-label="Consignes de la mission" title="Consignes de la mission">
+        <svg viewBox="0 0 24 24"><path d="M7.5 8a4.5 4.5 0 1 1 7 3.7C12.8 12.8 12 13 12 15m0 4h.01"/></svg>
+      </button>
+      <button id="vr" class="primary" aria-label="Casque VR" disabled>
+        <svg viewBox="0 0 24 24"><path d="M3 6h18l1 10a2 2 0 0 1-2 2h-4l-3-3h-2l-3 3H4a2 2 0 0 1-2-2Z"/><circle cx="7" cy="11.5" r="1"/><circle cx="17" cy="11.5" r="1"/></svg>
+        <span>Casque VR</span>
+      </button>
+    </div>
+  </header>
+  <div id="loading" role="status">Préparation du chantier…</div>
+  <section id="meter" aria-label="Le mur et ses blocs" hidden>
+    <small id="etape">Mur 1</small>
+    <div id="p-mesurer">
+      <div class="ligne"><strong id="consigne" role="status">Vise un repère</strong><button id="entrer" type="button">Entrer le nombre de blocs</button></div>
+      <dl id="mesures" aria-live="polite"></dl>
+    </div>
+    <div id="p-compter" hidden>
+      <div class="ligne saisie">
+        <button type="button" data-pas="-10">− 10</button><button type="button" data-pas="-1">− 1</button>
+        <input id="nombre" type="number" inputmode="numeric" min="0" max="200" value="0" aria-label="Nombre de blocs">
+        <button type="button" data-pas="1">+ 1</button><button type="button" data-pas="10">+ 10</button>
+        <button type="button" id="monter" class="primary">Monter le mur</button>
+      </div>
+      <p id="plafond" role="status" hidden>200 au maximum. Vérifiez votre calcul.</p>
+      <button type="button" id="revoir" class="lien">Revoir les mesures</button>
+    </div>
+    <div id="p-monter" hidden><p class="bilan"><b id="compteur">0</b> blocs posés</p></div>
+    <div id="p-resultat" hidden>
+      <div class="ligne"><p class="bilan" id="bilan" role="status"></p><button type="button" id="apres">Recommencer</button></div>
+      <p id="suite"></p>
+    </div>
+  </section>
+  <dialog id="guide" aria-labelledby="guide-title">
+    <form method="dialog"><button class="circle close" aria-label="Fermer">×</button></form>
+    <small>Mission 03 · En binôme</small>
+    <h2 id="guide-title">Monter le mur avec le bon nombre de blocs</h2>
+    <p id="device" hidden>Pour entrer en immersion, ouvre cette page dans le navigateur du casque et choisis « Entrer en VR ».</p>
+    <p><b>Mesure</b> Relie deux repères face à face : la longueur et la hauteur du mur, puis la largeur et la hauteur de l’ouverture. Annonce chaque mesure à ton collègue.</p>
+    <p><b>Attends son calcul</b> Il note tes mesures sur la tablette et cherche le nombre de blocs avec la règle de trois.</p>
+    <p><b>Monte le mur</b> Entre le nombre qu’il t’annonce. Le mur se monte avec ce nombre exact. S’il manque des blocs, le mur reste ouvert. S’il y en a trop, ils restent sur la palette.</p>
+    <p><b>À deux</b> D’où vient l’écart ? Corrigez, recommencez, puis échangez les rôles pour le mur suivant.</p>
+    <div class="controls">
+      <p><b>Dans le casque</b> · Vise un repère et appuie sur la gâchette. Vise le panneau à droite du mur pour entrer le nombre. Garde la gâchette appuyée sur + ou − pour aller plus vite. A ou X rembobine le mètre.</p>
+      <p><b>Pour te déplacer</b>, pousse le joystick gauche, vise le sol et relâche sur le cercle vert. Le joystick droit te fait tourner par pas de 30°.</p>
+      <p><b>Pour sortir</b>, regarde la montre à ton poignet gauche : le menu s’ouvre. Vise « Quitter la VR » avec la main droite et appuie sur la gâchette.</p>
+    </div>
+    <div class="actions"><a class="primary" href="./?v=16#blocs" target="_blank" rel="noopener">Ouvrir la page de calcul</a></div>
+  </dialog>
+  <dialog id="return" aria-labelledby="return-title">
+    <small>Mission 03</small>
+    <h2 id="return-title">Retour sur écran</h2>
+    <p>Le mur et les mesures restent affichés sur cette page. Tu peux continuer ici ou rentrer dans le casque.</p>
+    <form method="dialog" class="actions">
+      <button class="primary">Revoir le mur</button>
+      <a href="./?v=16#mission-03">Quitter la mission</a>
+    </form>
+  </dialog>
+  <script type="module" src="blocs.js?v=27"></script>
+</body>
+</html>

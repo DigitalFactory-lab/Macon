@@ -55,7 +55,7 @@ function graduations(reverse) {
   return texture
 }
 
-function tape(parent) {
+export function tape(parent) {
   const hook = new T.Group(), body = new T.Group()
   parent.add(hook, body)
   const steel = new T.MeshLambertMaterial({color:0xc9d2d6})

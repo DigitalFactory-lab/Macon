@@ -1,13 +1,13 @@
 import {LinearSRGBColorSpace,Matrix4,Quaternion,SRGBColorSpace,Vector3} from './three.js'
 import {attente} from './attente.js?v=24'
-import {allege} from './allege.js?v=26'
-import {lissage,aLisser} from './lissage.js?v=26'
+import {allege} from './allege.js?v=27'
+import {lissage,aLisser} from './lissage.js?v=27'
 import {noter} from './trace.js?v=22'
 import {anchor,controls,offsetSpace} from './tracking7.js?v=11'
-import {navigation,relocate} from './navigation.js?v=26'
+import {navigation,relocate} from './navigation.js?v=27'
 import {exitSign} from './sortie.js?v=21'
 import {stops} from './stations.js?v=8'
-import {mains} from './mains.js?v=26'
+import {mains} from './mains.js?v=27'
 export async function enter({renderer,scene,camera,bench,activity,session,done,initialStop=0,ground,sound=null,atelier=false}){
  let ended=false,closing=false,reason='',space=null,point=bench?2:initialStop
  let landing=null

@@ -1,14 +1,14 @@
 import * as T from './three.js'
-import { geom } from './model.js?v=26'
-import {soigne} from './qualite.js?v=26'
+import { geom } from './model.js?v=27'
+import {soigne} from './qualite.js?v=27'
 import { concrete, blockFinish, groundTint, timber, enamel, facades } from './matieres.js?v=15'
 
 // Un seul échantillon de la texture d'éclairage par pixel, partagé par les yeux.
 // Les objets mobiles et le mètre restent indépendants de cet éclairage statique.
-export async function daylight(asset='lumiere') {
+export async function daylight(asset='lumiere',options={}) {
   if(!soigne) return ordinaire(asset)
   try {
-    const lighting = await (await import('./chantier.js?v=26')).chantier(asset==='lumiere'?'releve':'visite')
+    const lighting = await (await import('./chantier.js?v=27')).chantier(asset==='lumiere'?'releve':'visite',options)
     // Repris par model.js si la maquette a changé depuis le calcul de la lumière soignée.
     lighting.repli = () => ordinaire(asset)
     return lighting

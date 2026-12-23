@@ -1,5 +1,5 @@
 import * as T from './three.js'
-import {soigne} from './qualite.js?v=26'
+import {soigne} from './qualite.js?v=27'
 export async function geom(path){
  const resp=await fetch(path)
  if(!resp.ok)throw Error('Modèle indisponible')
@@ -11,7 +11,7 @@ export async function geom(path){
  const {gunzipSync}=await import('./inflate.js')
  return gunzipSync(new Uint8Array(compressed)).slice().buffer
 }
-export async function buildScene(scene,renderer,{asset='visite',version=7,bake=null}={}){
+export async function buildScene(scene,renderer,{asset='visite',version=8,bake=null}={}){
  const loader=new T.TextureLoader()
  async function texture(path,color=true){
   const t=await loader.loadAsync(path);t.colorSpace=color?T.SRGBColorSpace:T.NoColorSpace
@@ -31,7 +31,7 @@ export async function buildScene(scene,renderer,{asset='visite',version=7,bake=n
  if(lighting && lighting.count!==data.byteLength/22)throw Error('Éclairage incompatible avec le modèle')
  const points=new Int16Array(data),bytes=new Uint8Array(data)
  // Avec le réglage soigné, les maisons, haies et pelouses viennent de voisinage.js.
- const voisins=soigne&&lighting&&lighting===eclairage?await import('./voisinage.js?v=26'):null
+ const voisins=soigne&&lighting&&lighting===eclairage?await import('./voisinage.js?v=27'):null
  let p=0
  const materials=groups.map(async ([name,count])=>{
   const first=p/22
@@ -120,7 +120,8 @@ export const bordReparti={alphaToCoverage:true,blending:T.CustomBlending,blendSr
 async function feuillage(scene,texture,trees,id){
  const [map,{silhouettes}]=await Promise.all([texture('feuillage'+id+'.webp'),import('./silhouettes.js?v=24')])
  map.wrapS=map.wrapT=T.ClampToEdgeWrapping
- const src=trees.filter((t,i)=>t[0]*2+i%2===id)
+ // Du plus proche du chantier au plus lointain : les arbres de devant évitent au casque de calculer ceux de derrière.
+ const loin=t=>Math.hypot(t[1]-5.5,t[2]-4.5),src=trees.filter((t,i)=>t[0]*2+i%2===id).sort((a,b)=>loin(a)-loin(b))
  const material=new T.MeshBasicMaterial({map,vertexColors:true,side:T.DoubleSide,...bordReparti})
  // Bord d'un pixel, réparti sur les échantillons du lissage, et feuillage qui
  // garde sa densité au loin. Un plan vu par la tranche s'efface : c'est lui qui

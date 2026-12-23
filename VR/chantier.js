@@ -2,7 +2,7 @@
 // Le soleil, le ciel et leurs rebonds sont calculés dans Blender (sources/chantier).
 // Grandes faces : carte de lumière. Petits objets : lumière par sommet.
 import * as T from './three.js'
-import {geom} from './model.js?v=26'
+import {geom} from './model.js?v=27'
 import {concrete} from './matieres.js?v=15'
 import {images,debiter,relief as pente} from './planches.js?v=25'
 
@@ -19,7 +19,29 @@ const aspect={
  bois:{f0:.03,rasant:.22,flou:4.6,eclat:.20,dur:11,metal:0}
 }
 
-export async function chantier(asset){
+// Ce qui se construit pendant une mission fait de l'ombre sur le chantier déjà éclairé : on retire la part
+// du soleil là où sa ligne traverse une de ces boîtes. zone : [x min, x max, z min, z max] où cela peut arriver.
+export const ombres={boites:8,bas:{value:Array.from({length:8},()=>new T.Vector3(1e3,1e3,1e3))},haut:{value:Array.from({length:8},()=>new T.Vector3(1e3,1e3,1e3))},zone:{value:new T.Vector4(1,0,1,0)},
+ poser(liste,zone){
+  for(let i=0;i<this.boites;i++){const b=liste[i];if(b){this.bas.value[i].set(b[0],b[1],b[2]);this.haut.value[i].set(b[3],b[4],b[5])}else{this.bas.value[i].setScalar(1e3);this.haut.value[i].setScalar(1e3)}}
+  this.zone.value.set(...(liste.length?zone:[1,0,1,0]))
+ }}
+const OMBRE=`
+uniform vec3 neufBas[8],neufHaut[8];uniform vec4 neufZone;
+float ombreNeuve(vec3 p){
+ if(p.x<neufZone.x||p.x>neufZone.y||p.z<neufZone.z||p.z>neufZone.w)return 0.;
+ float o=0.;
+ for(int i=0;i<8;i++){
+  vec3 a=(neufBas[i]-p)/${SOLEIL},b=(neufHaut[i]-p)/${SOLEIL},u=min(a,b),v=max(a,b);
+  float entre=max(max(u.x,u.y),max(u.z,.004)),sort=min(v.x,min(v.y,v.z));
+  o=max(o,clamp((sort-entre)*30.,0.,1.));
+ }
+ return o;
+}
+`
+
+// construit : la page monte quelque chose pendant la mission, voir ombres.
+export async function chantier(asset,{construit=false}={}){
  const loader=new T.TextureLoader()
  async function image(name,repeat=true,anisotropy=1){
   const t=await loader.loadAsync(dossier+name+'.webp'+version)
@@ -83,6 +105,40 @@ export async function chantier(asset){
    h.setAttribute('uv',new T.BufferAttribute(uv,2));h.setAttribute('color',new T.BufferAttribute(rgb,3,true))
    const mesh=new T.Mesh(h,matiere(name,map,true));mesh.name=name;ajouts.push(mesh)
   }
+  // Joints montants des angles et du retour de cloison : la maquette les avait oubliés, on voyait un trait noir.
+  // Chaque joint reprend la lumière du bloc voisin.
+  function angles(g){
+   const {position:{array:p},uv1:{array:u},lum:{array:l}}=g.attributes,h={position:[],normal:[],uv:[],color:[],uv1:[],lum:[]}
+   const X=[.3515,10.6485],Z=[-8.6485,-.3515]
+   for(const [a,plan,sens,places] of [[2,-8.84,-1,X],[2,-.16,1,X],[0,10.84,1,Z],[0,.16,-1,Z],[2,-4.698,-1,[6.448]],[0,3.7,1,Z],[0,3.55,-1,Z]])for(const c of places){
+    const w=2-a,pres=[]
+    const plat=i=>Math.abs(p[i*3+a]-plan)<.007,retire=t=>u[t*2]===32768&&u[t*2+1]===65400&&!l[t*4]&&!l[t*4+1]
+    for(let t=0;t<p.length/3;t+=3)if(plat(t)&&plat(t+1)&&plat(t+2)&&!retire(t))for(let i=t;i<t+3;i++)if(Math.abs(p[i*3+w]-c)<.02)pres.push(i)
+    for(let r=0;r<12;r++){
+     const rang=pres.filter(i=>p[i*3+1]>r*.2-.01&&p[i*3+1]<r*.2+.21)
+     // Un joint demande un bloc de chaque côté, sur toute la hauteur du rang.
+     const la=(cote,y)=>rang.some(i=>(p[i*3+w]-c)*cote>0&&Math.abs(p[i*3+1]-y)<.03)
+     if(![-1,1].every(q=>la(q,r*.2)&&la(q,r*.2+.2)))continue
+     const [bas,haut]=[r*.2,r*.2+.2].map(y=>rang.reduce((a,b)=>Math.abs(p[b*3+1]-y)<Math.abs(p[a*3+1]-y)?b:a))
+     for(const [d,k] of [[-1,0],[1,0],[1,1],[-1,0],[1,1],[-1,1]]){
+      const v=[0,r*.2+(k?.2:0),0],n=[0,0,0,0],i=k?haut:bas
+      v[a]=plan-sens*.001;v[w]=c+d*.004;n[a]=sens*127
+      h.position.push(...v);h.normal.push(...n);h.uv.push(v[w]*.82,v[1]*.82);h.color.push(106,103,95);h.lum.push(...l.subarray(i*4,i*4+4))
+      // Un peu à l'intérieur de la face : au bord exact, la carte peut être vide.
+      const t=i-i%3;for(const e of[0,1])h.uv1.push(u[i*2+e]*.8+(u[t*2+e]+u[t*2+2+e]+u[t*2+4+e])*.2/3)
+     }
+    }
+   }
+   const m=new T.BufferGeometry()
+   for(const [nom,type,taille,norme] of [['position',Float32Array,3],['normal',Int8Array,4,true],['uv',Float32Array,2],['color',Uint8Array,3,true],['uv1',Uint16Array,2,true],['lum',Uint8Array,4,true]])m.setAttribute(nom,new T.BufferAttribute(new type(h[nom]),taille,!!norme))
+   return m
+  }
+  // Blocs et mortier arrivent chacun à leur tour : le second complète les angles.
+  const coins={}
+  function completer(){
+   if(!coins.g||!coins.map)return
+   const m=new T.Mesh(coins.g,matiere('joint',coins.map));m.name='Joints des angles';ajouts.push(m)
+  }
   // Les deux nappes de terre se rejoignent en z = -9 sans se toucher partout : un petit rebord ferme la fente.
   function ourlet(g,m){
    const p=g.attributes.position.array,cotes=[],h=new T.BufferGeometry()
@@ -99,13 +155,17 @@ export async function chantier(asset){
    }
    const mesh=new T.Mesh(h,m);mesh.name='Rebord du sol';ajouts.push(mesh)
   }
-  return {count:total,ajouts,garde:(first,n)=>genre.subarray(first,first+n).map(v=>v?1:0),material(name,g,start,map){
+  return {count:total,ajouts,ombres:construit?ombres:null,
+   // Mêmes matières pour ce qui se construit pendant la mission, avec sa propre carte de lumière.
+   neuf(name,carte,map){const m=matiere(name,name==='bloc'?bloc:name==='bois'?planches.couleur:map,name==='bloc');m.lightMap=carte;if(name==='bois')m.userData.planches=planches;return m},
+   garde:(first,n)=>genre.subarray(first,first+n).map(v=>v?1:0),material(name,g,start,map){
    attributs(g,start)
    if(name==='joint'){
     extraire(g,start,'Accès livraisons',gravier,1.2,{[0xe0e6ed]:[226,222,214],[0x7f786b]:[142,122,98]})
     extraire(g,start,'Chaussée',bloc,1.7,{[0x2f3236]:[80,80,84]})
     // Le mortier est en retrait de quelques millimètres : il reçoit un peu moins de jour.
     const c=g.attributes.color.array;for(let i=0;i<c.length;i++)c[i]=Math.round(c[i]*.76)
+    coins.map=map;completer()
    }
    // Traces de pneus : la même terre, tassée et un peu plus sombre.
    if(name==='mat')extraire(g,start,'Empreintes',sol,2.4,{[0x1b1c1c]:[158,152,144]})
@@ -114,7 +174,7 @@ export async function chantier(asset){
     debiter(g)
     const m=matiere(name,planches.couleur);m.userData.planches=planches;return m
    }
-   if(name==='bloc'){concrete(g);varier(g)}
+   if(name==='bloc'){coins.g=angles(g);completer();concrete(g);varier(g)}
    const m=matiere(name,relief[name]||(name==='mat'?null:map),!!relief[name])
    if(name==='sol')ourlet(g,m)
    return m
@@ -124,9 +184,9 @@ export async function chantier(asset){
   const m=new T.MeshBasicMaterial({map,lightMap,vertexColors:true,side:T.DoubleSide}),a=aspect[name],bloc=name==='bloc',lisse=name==='dalle',bois=name==='bois'
   // Béton et bois ne renvoient qu'une lueur de ciel : inutile d'y lire le décor.
   const simple=lisse||bois
-  m.customProgramCacheKey=()=>'chantier-'+(bloc?'bloc':a?'reflet'+(a.metal?'-metal':lisse?'-grain':bois?'-bois':''):double?'relief':'simple')
+  m.customProgramCacheKey=()=>'chantier-'+(bloc?'bloc':a?'reflet'+(a.metal?'-metal':lisse?'-grain':bois?'-bois':''):double?'relief':'simple')+(construit?'-ombres':'')
   m.onBeforeCompile=shader=>{
-   Object.assign(shader.uniforms,{reflet:{value:reflet},grain:{value:grain},aspect:{value:a?new T.Vector4(a.f0,a.rasant,a.flou,a.eclat):new T.Vector4()},dur:{value:a?.dur||1}},bois?{hauteurs:{value:planches.hauteur}}:null)
+   Object.assign(shader.uniforms,{reflet:{value:reflet},grain:{value:grain},aspect:{value:a?new T.Vector4(a.f0,a.rasant,a.flou,a.eclat):new T.Vector4()},dur:{value:a?.dur||1}},bois?{hauteurs:{value:planches.hauteur}}:null,construit?{neufBas:ombres.bas,neufHaut:ombres.haut,neufZone:ombres.zone}:null)
    shader.vertexShader=`attribute vec4 lum;varying vec4 vLum;varying vec3 vPos;varying vec3 vNor;${bloc?'attribute vec4 edge;varying vec4 vEdge;':''}\n`+
     shader.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
      vLum=vec4(lum.rgb*lum.rgb*2.25,lum.a);vPos=position;vNor=normal;${bloc?'vEdge=edge;':''}`)
@@ -134,6 +194,7 @@ export async function chantier(asset){
    f=f.replace('reflectedLight.indirectDiffuse += lightMapTexel.rgb * lightMapIntensity * RECIPROCAL_PI;',`
     vec3 jour=lightMapTexel.rgb*2.25+vLum.rgb;
     float soleil=lightMapTexel.a+vLum.a;
+    ${construit?`float couvert=ombreNeuve(vPos);jour=max(jour-${DIRECT}*soleil*couvert,jour*.16);soleil*=1.-couvert;`:''}
     ${lisse?'diffuseColor.rgb*=2.*texture2D(grain,(abs(vNor.y)>.5?vPos.xz:vec2(vPos.x+vPos.z,vPos.y))/.9).r;':''}
     vec3 direct=${DIRECT}*soleil,ajout=vec3(0.);
     ${double?`
@@ -168,7 +229,7 @@ export async function chantier(asset){
    `)
    f=f.replace('vec3 outgoingLight = reflectedLight.indirectDiffuse;','vec3 outgoingLight = reflectedLight.indirectDiffuse + ajout;')
    if(double)f=f.replace('#include <map_fragment>','vec4 lu=texture2D(map,vMapUv);vec3 couleurSoleil=lu.rgb;float clarteOmbre=lu.a;diffuseColor.rgb*=lu.rgb;')
-   shader.fragmentShader='uniform sampler2D reflet,grain;uniform vec4 aspect;uniform float dur;varying vec4 vLum;varying vec3 vPos;varying vec3 vNor;'+(bloc?'varying vec4 vEdge;':'')+(bois?'uniform sampler2D hauteurs;'+pente:'')+'\n'+f
+   shader.fragmentShader='uniform sampler2D reflet,grain;uniform vec4 aspect;uniform float dur;varying vec4 vLum;varying vec3 vPos;varying vec3 vNor;'+(bloc?'varying vec4 vEdge;':'')+(bois?'uniform sampler2D hauteurs;'+pente:'')+(construit?OMBRE:'')+'\n'+f
   }
   return m
  }

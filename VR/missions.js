@@ -1,5 +1,6 @@
 import {methodes} from './demarche.js?v=10'
 import {jobs,sites} from './ordre.js?v=14.1'
+import {calculBlocs} from './calcul-blocs.js?v=27'
 const $ = s=>document.querySelector(s)
 const root = $('#app')
 const icon = path=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg>`
@@ -10,8 +11,8 @@ const back = `<a class="back" href="#missions">${icon('M20 12H4m7-7-7 7 7 7')}To
 const plan = 'Declic-Chantier-VR-RDC.pdf?v=12'
 const link = (url,txt)=>`<a href="${url}" target="_blank" rel="noopener">${txt}</a>`
 const code = id=>String(id).padStart(2,'0')
-const titles = ['','S’équiper avant d’intervenir','Du plan au chantier','','','Réceptionner les matériaux','Préparer le mortier','Préparer l’implantation d’un mur','Contrôler la qualité du travail']
-const modes = ['','Choix des EPI','Observation en VR ou sur écran','Écran ou casque VR','Plan coté','Bon de livraison','Calcul de volume','Calcul du rang','Compte rendu']
+const titles = ['','S’équiper avant d’intervenir','Du plan au chantier','Combien de blocs ?','','Réceptionner les matériaux','Préparer le mortier','Préparer l’implantation d’un mur','Contrôler la qualité du travail']
+const modes = ['','Choix des EPI','Observation en VR ou sur écran','Règle de trois','Plan coté','Bon de livraison','Calcul de volume','Calcul du rang','Compte rendu']
 const symbol = (id,size=54)=>`<img src="pictos/${code(id)}.svg" alt="" width="${size}" height="${size}">`
 const entry = (kicker,part,accent,intro='')=>`<header><small>${kicker}</small><h1>${part} <span>${accent}</span></h1>${intro?`<p>${intro}</p>`:''}</header>`
 const planImage = `<button type="button" class="zoom" aria-label="Agrandir le plan du rez-de-chaussée"><img src="plan-rdc.webp?v=12" alt="Plan coté du rez-de-chaussée. Jardin en haut, rue en bas. Les cotes extérieures sont en centimètres."></button>`
@@ -53,7 +54,8 @@ function home(){
  <div class="feature-list">
  ${[
  ['vestiaire.webp?v=18','Le vestiaire et le mannequin','Inspectez les équipements et préparez le mannequin pour le mortier et la découpe d’un bloc.','Fiches de prévention'],
- ['baie.webp?v=17','Le séjour côté jardin','Retrouvez deux cotes manquantes, guidez votre collègue sur le chantier et expliquez les écarts.','Plan et relevés']
+ ['baie.webp?v=17','Le séjour côté jardin','Retrouvez deux cotes manquantes, guidez votre collègue sur le chantier et expliquez les écarts.','Plan et relevés'],
+ ['blocs.webp?v=1','Un mur en blocs en train de se monter dans la maison','Mesurez un mur, calculez le nombre de blocs et montez-le avec ce nombre exact.','Page de calcul']
  ].map(([src,alt,body,tools],i)=>`<a class="feature" href="#mission-0${i+1}">
  <div class="photo"><img src="${src}?v=17" alt="${alt}"><small>Mission 0${i+1}</small></div>
  <div class="story"><h3>${titles[i+1]}</h3><p>${body}</p><div class="equipment"><span>${vr} Casque VR</span><span>${screen} ${tools}</span><b>${arrow}</b></div></div></a>`).join('')}
@@ -66,7 +68,7 @@ function home(){
   [0,'Réaliser un premier rang','Répartir les blocs et les joints, puis contrôler le niveau et l’alignement au cordeau.'],
   [8,'Contrôler la qualité du travail','Repérer un défaut, mesurer l’écart et expliquer le contrôle à effectuer.']
  ].map(([pic,title,goal],i)=>`<article aria-disabled="true">
- <div>${pic?symbol(pic,42):icon('M2 5h20v14H2zM2 12h20M12 5v7M7 12v7m10-7v7')}<small>Mission 0${i+3}</small></div>
+ <div>${pic?symbol(pic,42):icon('M2 5h20v14H2zM2 12h20M12 5v7M7 12v7m10-7v7')}<small>Mission 0${i+4}</small></div>
  <h3>${title}</h3><p>${goal}</p>
  <span>${icon('M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3M12 14v3')} En construction</span></article>`).join('')}</div>
  </section>
@@ -74,24 +76,50 @@ function home(){
 }
 function companion(){
  root.innerHTML=`<div class="page">${back}${entry('Tablette ou ordinateur','Espace','binôme','Ouvrez la même mission que votre collègue. Échangez les informations à voix haute. Les deux appareils restent indépendants.')}
- <div class="pair equal">${[1,2].map((id,i)=>`<article class="panel">
- ${symbol(i?4:1)}<small>Mission 0${id}</small><h2>${titles[id]}</h2>
- <p>${i?'Retrouvez les cotes A et B et consignez les mesures annoncées depuis le chantier.':'Consultez les consignes et les documents professionnels pendant que votre collègue examine les équipements.'}</p>
- <a href="#${i?'plan':'documents'}" class="button">${i?'Plan et relevés':'Fiches de prévention'} ${arrow}</a></article>`).join('')}</div></div>`
+ <div class="pair equal trois">${[
+  [1,'Consultez les consignes et les documents professionnels pendant que votre collègue examine les équipements.','documents','Fiches de prévention'],
+  [4,'Retrouvez les cotes A et B et consignez les mesures annoncées depuis le chantier.','plan','Plan et relevés'],
+  [9,'Notez les mesures annoncées, puis trouvez le nombre de blocs avec la règle de trois.','blocs','Page de calcul']
+ ].map(([picto,texte,route,nom],i)=>`<article class="panel">
+ ${symbol(picto)}<small>Mission 0${i+1}</small><h2>${titles[i+1]}</h2>
+ <p>${texte}</p>
+ <a href="#${route}" class="button">${nom} ${arrow}</a></article>`).join('')}</div></div>`
+}
+const briefs={
+ 1:{titre:['S’équiper','avant d’intervenir'],intro:'Le chef d’équipe vous demande de préparer les équipements de protection individuelle (EPI) pour deux interventions.',
+  etapes:jobs.map(j=>[j.title,j.brief]),aide:['Comment examiner un EPI ?','Saisis un équipement et tourne-le pour contrôler les deux faces. Lis sa fiche à ton collègue. Dépose-le sur le mannequin puis justifie ce choix.'],
+  casque:'Ouvre le vestiaire, puis choisis « Entrer en VR ». Tu peux aussi manipuler les objets sur écran.',page:'vestiaire.html?v=16',ouvrir:'Ouvrir le vestiaire',
+  route:'documents',label:'Fiches de prévention',code:'docs-epi.png?v=12',
+  ref:'Exercice de préparation. Le binôme ne met aucune machine en route.'},
+ 2:{titre:['Du plan','au chantier'],intro:'Le chef d’équipe vous demande de contrôler deux baies avant de poursuivre les travaux. Lisez la même consigne et convenez des repères à utiliser.',
+  etapes:sites.map(s=>[s.name,s.brief]),aide:['Vocabulaire de chantier','Une baie est une ouverture. Ses tableaux sont les faces latérales qui l’encadrent. Une cote hors tout donne la longueur totale. Sur la maquette, la mire rouge et blanche matérialise l’angle de la dalle.'],
+  casque:'Ouvre le chantier, puis choisis « Entrer en VR ». Tu démarres dans la rue. Passe le portail et rejoins la baie indiquée. Sur écran, sélectionne la façade. L’historique garde tes trois dernières mesures par façade. En VR, regarde la montre à ton poignet gauche, vise « Quitter la VR » et presse la gâchette pour revenir sur écran.',page:'mesure.html?v=16&amp;depart=rue',ouvrir:'Ouvrir le chantier',
+  route:'plan',label:'Plan et relevés',code:'binome.png?v=12',
+  ref:'Support · Forem Formation / Construform, Lecture de plans bâtiments, p. 3 à 9, 16 et 20. Les écarts de la maquette sont pédagogiques.'},
+ 3:{titre:['Combien','de blocs ?'],intro:'Il reste un mur à monter dans le séjour. Le chef d’équipe vous demande combien de blocs il faut, pour ne pas en manquer et ne pas en rapporter.',
+  etapes:[
+   ['Mesurer','Dans le casque, relie deux repères face à face : la longueur et la hauteur du mur, puis la largeur et la hauteur de l’ouverture. Annonce chaque mesure à voix haute.'],
+   ['Calculer','Sur la tablette, note les mesures et cherche le nombre de blocs avec la règle de trois.'],
+   ['Monter','Dans le casque, entre le nombre annoncé. Le mur se monte avec ce nombre exact.'],
+   ['Expliquer','Le mur reste ouvert ou des blocs restent sur la palette ? Cherchez ensemble d’où vient l’écart et recommencez. Échangez les rôles pour le mur suivant.']],
+  aide:['Pourquoi la règle de trois ?','Chaque mètre carré (m²) de mur demande le même nombre de blocs. Si tu sais combien il en faut pour une surface, tu peux le trouver pour une autre.'],
+  casque:'Ouvre le chantier, puis choisis « Entrer en VR ». Tu arrives face au mur à monter. Le panneau à droite du mur te guide. Il y a trois murs, de plus en plus difficiles.',page:'blocs.html?v=16',ouvrir:'Ouvrir le chantier',
+  route:'blocs',label:'Page de calcul',code:'blocs.png?v=1',
+  ref:'Exercice de calcul. Les dimensions comprennent les joints. Le compte ne prévoit pas de réserve pour la casse et les coupes.'}
 }
 function brief(id){
- const first=id===1,list=first?jobs:sites,label=first?'Fiches de prévention':'Plan et relevés'
- root.innerHTML=`<div class="page">${back}${entry('Mission 0'+id+'   /   En binôme',first?'S’équiper':'Du plan',first?'avant d’intervenir':'au chantier',first?'Le chef d’équipe vous demande de préparer les équipements de protection individuelle (EPI) pour deux interventions.':'Le chef d’équipe vous demande de contrôler deux baies avant de poursuivre les travaux. Lisez la même consigne et convenez des repères à utiliser.')}
+ const m=briefs[id]
+ root.innerHTML=`<div class="page">${back}${entry('Mission 0'+id+'   /   En binôme',...m.titre,m.intro)}
  <div class="pair briefing"><article class="panel"><h2>Consigne commune</h2>
- ${list.map((job,i)=>`<div class="step"><b>${i+1}</b><div><h3>${job.title||job.name}</h3><p>${job.brief}</p></div></div>`).join('')}
- <details class="clue"><summary>${first?'Comment examiner un EPI ?':'Vocabulaire de chantier'}</summary><p>${first?'Saisis un équipement et tourne-le pour contrôler les deux faces. Lis sa fiche à ton collègue. Dépose-le sur le mannequin puis justifie ce choix.':'Une baie est une ouverture. Ses tableaux sont les faces latérales qui l’encadrent. Une cote hors tout donne la longueur totale. Sur la maquette, la mire rouge et blanche matérialise l’angle de la dalle.'}</p></details>
+ ${m.etapes.map(([titre,texte],i)=>`<div class="step"><b>${i+1}</b><div><h3>${titre}</h3><p>${texte}</p></div></div>`).join('')}
+ <details class="clue"><summary>${m.aide[0]}</summary><p>${m.aide[1]}</p></details>
  </article><aside><div class="box roles"><h2>${vr} Dans le casque</h2>
- <p>${first?'Ouvre le vestiaire, puis choisis « Entrer en VR ». Tu peux aussi manipuler les objets sur écran.':'Ouvre le chantier, puis choisis « Entrer en VR ». Tu démarres dans la rue. Passe le portail et rejoins la baie indiquée. Sur écran, sélectionne la façade. L’historique garde tes trois dernières mesures par façade. En VR, regarde la montre à ton poignet gauche, vise « Quitter la VR » et presse la gâchette pour revenir sur écran.'}</p>
- <a class="button" href="${first?'vestiaire.html?v=16':'mesure.html?v=16&amp;depart=rue'}">${first?'Ouvrir le vestiaire':'Ouvrir le chantier'} ${arrow}</a>
+ <p>${m.casque}</p>
+ <a class="button" href="${m.page}">${m.ouvrir} ${arrow}</a>
  </div><div class="panel partner"><div><h2>${screen} Sur la tablette</h2><p>Scanne le code ou ouvre le lien. Guide ton collègue à voix haute.</p>
- <a class="back" href="#${first?'documents':'plan'}">${label} ${arrow}</a></div>
- <img src="${first?'docs-epi':'binome'}.png?v=12" alt="Code QR vers la fiche du binôme"></div></aside></div>
- <p class="ref">${first?'Exercice de préparation. Le binôme ne met aucune machine en route.':'Support · Forem Formation / Construform, Lecture de plans bâtiments, p. 3 à 9, 16 et 20. Les écarts de la maquette sont pédagogiques.'}</p></div>`
+ <a class="back" href="#${m.route}">${m.label} ${arrow}</a></div>
+ <img src="${m.code}" alt="Code QR vers la fiche du binôme"></div></aside></div>
+ <p class="ref">${m.ref}</p></div>`
 }
 function documents(index=0){
  const job=jobs[index]
@@ -271,7 +299,7 @@ function notebook(side=book.side===1?1:0){
       <p class="sub">Écart = relevé − cote prévue. ${job.debrief}</p>
       <details class="clue discuss"><summary>Interpréter nos mesures</summary><p class="deduce"></p><div class="drill"></div></details>
       <label>Message au chef d’équipe<textarea name="note${side}" rows="2" maxlength="500" placeholder="Baie, écart constaté, contrôle demandé…"></textarea></label>
-      <div id="follow" hidden><div class="oral"><b>Bilan des deux façades</b><p>Comparez les anomalies. Expliquez ce que vos mesures permettent de conclure et ce qui reste à vérifier.</p><a class="back" href="#missions">Terminer le parcours ${arrow}</a></div></div>
+      <div id="follow" hidden><div class="oral"><b>Bilan des deux façades</b><p>Comparez les anomalies. Expliquez ce que vos mesures permettent de conclure et ce qui reste à vérifier.</p><a class="back" href="#mission-03">Passer à la mission 03 ${arrow}</a></div></div>
     </div>
     <div class="actions"><button class="button soft" id="swap">${side?'Revoir le jardin':'Passer au garage'} ${arrow}</button><button id="empty">Effacer les deux relevés</button></div>
     </section></div><p class="ref" id="save">Le casque et la tablette sont indépendants. Les calculs et relevés restent dans cet onglet. Efface-les avant le binôme suivant.</p>
@@ -355,10 +383,11 @@ function render(){
   else if(route==='binome')companion()
   else if(route==='documents')documents()
   else if(route==='plan')notebook()
-  else if(id&&id<5)brief(id===1?1:2)
+  else if(route==='blocs')calculBlocs(root,{entry,arrow})
+  else if(id&&id<5)brief(briefs[id]?id:2)
   else if(id)task(id)
   else home()
-  const section=route==='prise'?route:['plan','documents','binome'].includes(route)?'binome':'missions'
+  const section=route==='prise'?route:['plan','documents','blocs','binome'].includes(route)?'binome':'missions'
   document.querySelectorAll('.mast a').forEach(a=>{
     if(a.hash==='#'+section)a.setAttribute('aria-current','page')
     else a.removeAttribute('aria-current')

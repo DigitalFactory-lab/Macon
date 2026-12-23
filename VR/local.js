@@ -2,7 +2,7 @@
 // (sources/vestiaire), matières fines, reflets du local. Aucune forme n'est modifiée et
 // les défauts à repérer gardent leur dessin. Sans ces fichiers, l'ancien aspect reste.
 import * as T from './three.js'
-import {geom} from './model.js?v=26'
+import {geom} from './model.js?v=27'
 import {soin} from './finitions.js?v=18'
 import {images,dansImage,plans,relief as pente} from './planches.js?v=25'
 

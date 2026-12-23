@@ -2,8 +2,8 @@ import * as T from './three.js'
 import {gear} from './tenue.js?v=18'
 import {soin} from './finitions.js?v=18'
 import {group,shade} from './formes.js?v=12'
-import {origin,departure} from './cabine.js?v=26'
-import {boutDoigt} from './mains.js?v=26'
+import {origin,departure} from './cabine.js?v=27'
+import {boutDoigt} from './mains.js?v=27'
 
 const v=new T.Vector3()
 export function interactions(cabin,board){

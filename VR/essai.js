@@ -198,7 +198,7 @@ async function preparerChantier(etat){
  const t0=maintenant(),dire=t=>{$(etat).textContent=t}
  $('barre').hidden=false;dire('Chargement du chantier…');$('trois').disabled=$('deux').disabled=true
  const [T,{landmark,rendu},{loadGround},{buildScene},{soigne,echelle,retenir},{daylight},{preparer},{enter},{anchor},{allege},{lissage}]=await Promise.all([
-  import('./three.js'),import('./poste.js?v=26'),import('./sol.js?v=26'),import('./model.js?v=26'),import('./qualite.js?v=26'),import('./lumiere.js?v=26'),import('./prechauffe.js?v=26'),import('./session7.js?v=26'),import('./tracking7.js?v=11'),import('./allege.js?v=26'),import('./lissage.js?v=26')])
+  import('./three.js'),import('./poste.js?v=27'),import('./sol.js?v=27'),import('./model.js?v=27'),import('./qualite.js?v=27'),import('./lumiere.js?v=27'),import('./prechauffe.js?v=27'),import('./session7.js?v=27'),import('./tracking7.js?v=11'),import('./allege.js?v=27'),import('./lissage.js?v=27')])
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(70,1,.045,110)
  const renderer=new T.WebGLRenderer({antialias:soigne,alpha:false})
  renderer.xr.enabled=true;renderer.xr.setFramebufferScaleFactor(echelle(.68))
@@ -246,8 +246,15 @@ $('deux').onclick=async()=>{
 }
 
 // ---------- 3. Le même chantier, avec plusieurs réglages d'image ----------
-// Lettre, description, taille de l'image, échantillons par pixel, objets retirés.
-const REGLAGES=[['A','sans lissage',.68,0],['B','lissé, grande image',.68,4],['C','lissé, image à 93 %',.63,4],['D','lissé, image à 85 %, réglage de départ',.58,4],['E','lissé, image à 78 %',.53,4],['F','lissé, sans les arbres',.68,4,'arbres'],['G','écran vide',.68,0,'tout']]
+// Lettre, description, taille de l'image, échantillons par pixel, netteté de la copie, objets retirés.
+const REGLAGES=[
+ ['A','lissé, image à 85 %, sans netteté : le réglage du 22 décembre',.58,4,0],
+ ['B','lissé et net, image à 85 % : le réglage de départ',.58,4,.4],
+ ['C','lissé et net, image à 93 %',.63,4,.4],
+ ['D','lissé et net, grande image',.68,4,.35],
+ ['E','lissé et net, image à 78 %',.53,4,.5],
+ ['F','comme B, sans les arbres',.58,4,.4,'arbres'],
+ ['G','écran vide',.68,0,0,'tout']]
 // ?duree=8000 : temps passé sur chaque réglage, en millisecondes.
 const DUREE=+new URLSearchParams(location.search).get('duree')||6200
 // La lettre du réglage, posée devant soi, un peu sous les yeux.
@@ -263,11 +270,11 @@ function etiquette(T){
 // Un navigateur qui lisse lui-même, comme celui du Quest, garde le réglage d'origine.
 function choisir(r,retenir){
  if(r.natif){retenir();return 'Ce navigateur lisse déjà les contours : l’appli garde son réglage d’origine.'}
- const ips=Object.fromEntries(r.reglages.map(x=>[x.lettre,x.ips])),seuil=.95*(ips.G||90),lisses=['B','C','D','E'].filter(l=>ips[l])
+ const ips=Object.fromEntries(r.reglages.map(x=>[x.lettre,x.ips])),seuil=.95*(ips.G||90),lisses=['D','C','B','E'].filter(l=>ips[l])
  const l=lisses.find(l=>ips[l]>=seuil)||lisses.sort((a,b)=>ips[b]-ips[a])[0]
  if(!l)return ''
- const [,nom,echelle,points]=REGLAGES.find(x=>x[0]===l)
- retenir(echelle/.68,points);r.retenu=l
+ const [,nom,echelle,points,pique]=REGLAGES.find(x=>x[0]===l)
+ retenir(echelle/.68,points,pique);r.retenu=l
  return 'Réglage retenu pour ce casque : <b>'+l+'</b>, '+nom+'. L’appli s’en sert dès maintenant.'
 }
 async function essai3(){
@@ -282,7 +289,7 @@ async function essai3(){
   leger.fin();lisse?.liberer();scene.remove(lettre)
   renderer.setRenderTarget(null);renderer.xr.enabled=true
   delete r.encours;r.message=arret==='fini'?choisir(r,retenir):arret||'La VR a été refermée par le casque.'
-  garder();montrer();$('trois').disabled=$('deux').disabled=false;$('etat3').textContent='Essai 3 terminé. Donne-moi la ligne en grand, et la lettre qui scintillait le moins.'
+  garder();montrer();$('trois').disabled=$('deux').disabled=false;$('etat3').textContent='Essai 3 terminé. Donne-moi la ligne en grand, et la lettre de l’image que tu préfères.'
  })
  try{
   if(gl.makeXRCompatible)await gl.makeXRCompatible()
@@ -304,8 +311,8 @@ async function essai3(){
   function suivant(t){
    if(mesure&&mesure.n>1){const [l,nom]=REGLAGES[i];r.reglages.push({lettre:l,nom,ips:Math.round((mesure.n-1)*1000/(mesure.fin-mesure.debut)),calcul:mesure.js/mesure.n,taille:cible.width+' × '+cible.height});garder()}
    if(++i===REGLAGES.length){refermer('fini');return false}
-   const [l,,echelle,points,sans]=REGLAGES[i];r.etape='réglage '+l;garder()
-   lisse?.liberer();lisse=points?lissage(renderer,points):null
+   const [l,,echelle,points,pique,sans]=REGLAGES[i];r.etape='réglage '+l;garder()
+   lisse?.liberer();lisse=points?lissage(renderer,points,pique):null
    couche=new XRWebGLLayer(session,gl,{antialias:false,alpha:true,depth:true,stencil:true,framebufferScaleFactor:echelle})
    session.updateRenderState({baseLayer:couche,depthNear:.045,depthFar:110});toile()
    for(const a of arbres)a.visible=sans!=='arbres'
@@ -328,7 +335,7 @@ async function essai3(){
     let pose=frame.getViewerPose(espace||base)
     if(pose&&!espace){espace=anchor(base,0,pose,sol);pose=frame.getViewerPose(espace)}
     renderer.setRenderTargetFramebuffer(cible,L.framebuffer);renderer.setRenderTarget(cible)
-    if(!pose||REGLAGES[i][4]==='tout'){renderer.setClearColor(0xabdaef,1);renderer.clear();return}
+    if(!pose||REGLAGES[i][5]==='tout'){renderer.setClearColor(0xabdaef,1);renderer.clear();return}
     double.matrixWorld.fromArray(pose.transform.matrix);double.matrixWorldInverse.copy(double.matrixWorld).invert()
     tete.setFromMatrixPosition(double.matrixWorld);devant.set(0,0,-1).transformDirection(double.matrixWorld);leger.tick(tete,devant)
     if(!lettre.userData.posee){lettre.position.copy(tete).addScaledVector(devant.setY(0).normalize(),1.5);lettre.position.y=tete.y-.38;lettre.lookAt(tete);lettre.userData.posee=true}

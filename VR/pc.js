@@ -1,8 +1,8 @@
 import {soundControl} from './son.js?v=17'
 const sound=soundControl(document.querySelector('#sound'),[9.65,-5.95,-.31,-.95])
 import * as T from './three.js'
-import {buildScene} from './model.js?v=26'
-import {daylight} from './lumiere.js?v=26'
+import {buildScene} from './model.js?v=27'
+import {daylight} from './lumiere.js?v=27'
 import {station} from './pc-mode.js?v=25'
 const $=q=>document.querySelector(q),canvas=$('canvas'),msg=$('#msg'),hint=$('#hint'),action=$('#action')
 async function start(){

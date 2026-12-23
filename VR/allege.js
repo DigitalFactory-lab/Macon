@@ -1,11 +1,11 @@
 import {FrontSide,Box3,Color,Sphere,Vector3} from './three.js'
-import {origin} from './cabine.js?v=26'
+import {origin} from './cabine.js?v=27'
 
 // Moins de travail pour le casque, sans rien changer à l'image :
 // ce qui cache est dessiné avant ce qui est caché, les faces arrière des formes fermées sont laissées
 // de côté, et le vestiaire n'est dessiné que si on peut le voir par sa porte.
 const RANG=new Map([
- ...['mat','metallic','bloc','peinture','metal','bois'].map(n=>[n,-30]),...['dalle','joint'].map(n=>[n,-29]),
+ ...['mat','metallic','bloc','peinture','metal','bois'].map(n=>[n,-30]),...['dalle','joint','Joints des angles'].map(n=>[n,-29]),
  ...['rouge','blanche','tuiles','garnitures'].map(n=>['Voisinage '+n,-20]),['Voisinage haies-soleil',-18],['Voisinage haies-ombre',-18],['Voisinage vitres',-17],
  ...['sol','Rebord du sol','Chaussée','Accès livraisons','Empreintes','Voisinage pelouse'].map(n=>[n,-15]),
  // Le feuillage à trous ne cache rien à l'avance : il passe après tout ce qui est plein. Le ciel ferme la marche.

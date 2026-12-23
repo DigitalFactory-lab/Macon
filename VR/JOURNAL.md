@@ -214,3 +214,34 @@ Essai 3 sur un vrai HTC, avec le bois et la scène allégée : A sans lissage 85
 - L’essai 3 ne propose plus que des lissages à quatre échantillons, de 100 à 78 % de la taille, et garde le plus grand qui tient 95 % du rythme de l’écran vide. Il devient facultatif.
 - `tests/qualite.test.mjs` contrôle le réglage selon le casque.
 
+
+## 23 décembre 2026 · Mission 03 · Combien de blocs ?
+
+Un binôme monte un mur dans le séjour. Dans le casque, on mesure et on annonce. Sur la tablette, l’autre calcule avec la règle de trois. Le mur se monte avec le nombre exact qu’on a entré : il reste ouvert, il est complet, ou des blocs restent sur la palette. La tablette ne dit jamais si le calcul est juste.
+
+- **Pages** · `blocs.html` pour le casque et l’écran, `./#blocs` pour la tablette, `./#mission-03` pour la consigne et le code QR (`blocs.png`). `blocs.html#mur-2` ouvre directement un mur. Les missions à venir commencent à 04.
+- **`murs.js`** · Les trois murs, en mètres, joints compris. Mur 1 : 4 × 2, porte de 0,80, 80 blocs. Mur 2 : 3,60 × 2 à côté d’un bout déjà monté, porte de 1 m, 65 blocs. Mur 3 : 4 × 2, fenêtre de 1,20 × 1, 85 blocs. Pour changer un mur, modifier cette liste : le croquis de la tablette, les repères, la pose et les tests suivent. Garder des dimensions multiples de 40 et 20 cm, sinon la règle de trois et le mur dessiné ne donnent plus le même nombre.
+- **Aide dégressive** · `AIDE`, dans `calcul-blocs.js` : étapes posées au mur 1, surface à trouver seul au mur 2, sans l’étape « pour 1 m² » au mur 3. Les indices restent disponibles.
+- **`comptage.js`** · Le déroulé, partagé par l’écran et le casque. **`panneau-blocs.js`** · Le panneau du casque. **`mur-neuf.js`** · La pose bloc par bloc, la porte, les palettes.
+- **Lumière** · Le mur neuf a sa carte, calculée par `sources/paysage/mur_neuf.py`. Il fait de l’ombre sur le chantier déjà éclairé grâce à `ombres`, dans `chantier.js` (option `construit` de `daylight`). Les autres pages ne le calculent pas.
+- **Déplacements** · `ground.obstacles()` interdit de se téléporter dans le mur, sur une palette ou sur le panneau. On passe par la porte.
+- À valider avec les formateurs maçons : 50 blocs pour 4 m², joints compris, sans réserve pour la casse.
+- `tests/murs.test.mjs` et `tests/comptage.test.mjs`. Déroulé complet essayé dans un Quest 3 simulé. Entrée en VR et affichage vérifiés dans Firefox 91, 102 et 128 avec un casque simulé.
+
+## 23 décembre 2026 · Image plus nette sur les casques HTC
+
+Retour sur un vrai HTC : beaucoup moins de scintillement, mais une image un peu trop douce. À 85 % de la taille, il ne restait que 70 % du détail d’une image de référence.
+
+- `lissage.js` · Après le lissage, une dernière passe renforce chaque point par rapport à ses quatre voisins, sans dépasser leurs valeurs extrêmes. Si le navigateur la refuse, l’image lissée est copiée comme avant.
+- `qualite.js` · `finesse` choisit des textures plus fines d’un demi-niveau, `pique` règle la force de la passe (0,4). Seulement pour les navigateurs de la famille Firefox. Rien ne change sur Quest.
+- Simulé sur ordinateur : 92 % du détail. Les pixels qui sautent passent de 0,06 % à 0,12 %, contre 0,53 % sans lissage. Le coût pour le casque reste à mesurer.
+- `essai.html` · L’essai 3 compare l’ancien réglage et quatre réglages avec netteté, et garde le plus net qui reste fluide.
+- Les arbres sont dessinés du plus proche au plus lointain : image identique, jusqu’à 18 % de points d’arbre en moins à calculer.
+
+## 23 décembre 2026 · Retouches du chantier
+
+- **Brouette** · Le bout du tube orange et celui de la poignée noire étaient exactement au même endroit et clignotaient. `sources/paysage/retouches.py` recule le tube de 12 mm.
+- **Terre** · Le même script raccorde les deux nappes en z = -9, derrière la maison : une marche allait jusqu’à 16 mm.
+- **Haie** · Le bas de la bande de feuilles du sommet était coupé droit : une ligne traversait toute la haie du jardin. `cime.py` lui donne un bord irrégulier.
+- **Angles des murs** · Les joints montants manquaient aux quatre angles et au retour de la cloison. `angles()`, dans `chantier.js`, les ajoute.
+- Ces retouches ne changent pas la lumière calculée. Les empreintes de `tests/chantier.test.mjs` sont à jour.

@@ -1,17 +1,17 @@
 import {soundControl} from './son.js?v=17'
 import {sites as orders} from './ordre.js?v=14.1'
-import {landmark,rendu} from './poste.js?v=26'
+import {landmark,rendu} from './poste.js?v=27'
 import * as T from './three.js'
-import { buildScene } from './model.js?v=26'
-import {soigne,echelle} from './qualite.js?v=26'
-import { daylight } from './lumiere.js?v=26'
-import { enter } from './session7.js?v=26'
-import { loadGround } from './sol.js?v=26'
-import { preparer, pourcent } from './prechauffe.js?v=26'
+import { buildScene } from './model.js?v=27'
+import {soigne,echelle} from './qualite.js?v=27'
+import { daylight } from './lumiere.js?v=27'
+import { enter } from './session7.js?v=27'
+import { loadGround } from './sol.js?v=27'
+import { preparer, pourcent } from './prechauffe.js?v=27'
 import { interruption } from './trace.js?v=22'
 import { surveys, makeMeter, formatCM } from './releves.js?v=16'
-import { equipment, display, pointer } from './ruban.js?v=21'
-import { cast, immersiveMeter } from './vr-mesure.js?v=26'
+import { equipment, display, pointer } from './ruban.js?v=27'
+import { cast, immersiveMeter } from './vr-mesure.js?v=27'
 
 const el = id => document.getElementById(id)
 const canvas = el('scene'), guide = el('guide'), start = el('vr')
@@ -302,7 +302,7 @@ async function init() {
   lights()
   const [map] = await Promise.all([
     supported ? loadGround('releve') : null,
-    buildScene(scene,renderer,{asset:'releve',version:8,bake:daylight()}),rendu,
+    buildScene(scene,renderer,{asset:'releve',version:9,bake:daylight()}),rendu,
     document.fonts.load('700 36px Poppins').catch(()=>{})
   ])
   ground=map
