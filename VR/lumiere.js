@@ -19,7 +19,7 @@ export async function daylight(asset='lumiere',options={}) {
 }
 async function ordinaire(asset) {
   const [lightMap, data] = await Promise.all([
-    new T.TextureLoader().loadAsync(asset+'.webp?v=15'), geom(asset+'.dat?v=9')
+    new T.TextureLoader().loadAsync(asset+'.webp?v=15'), geom(asset+'.dat?v=10')
   ])
   lightMap.flipY = false
   lightMap.channel = 1

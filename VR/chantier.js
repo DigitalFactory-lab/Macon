@@ -48,7 +48,7 @@ export async function chantier(asset,{construit=false}={}){
   t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=repeat?T.RepeatWrapping:T.ClampToEdgeWrapping
   t.anisotropy=anisotropy;return t
  }
- const [lightMap,reflet,data,bloc,sol,gravier,grain,planches]=await Promise.all([image('lumiere-'+asset,false),image('reflet',true),geom(dossier+'lumiere-'+asset+'.dat'+version),
+ const [lightMap,reflet,data,bloc,sol,gravier,grain,planches]=await Promise.all([image('lumiere-'+asset,false),image('reflet',true),geom(dossier+'lumiere-'+asset+'.dat?v=3'),
   image('bloc',true,2),image('terre',true,4),image('gravier',true,4),image('grain',true,2),images(dossier)])
  lightMap.channel=1;reflet.wrapT=T.ClampToEdgeWrapping
  // Reliefs calculés : couleur au soleil, et clarté à l'ombre dans l'alpha.

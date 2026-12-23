@@ -302,7 +302,7 @@ async function init() {
   lights()
   const [map] = await Promise.all([
     supported ? loadGround('releve') : null,
-    buildScene(scene,renderer,{asset:'releve',version:9,bake:daylight()}),rendu,
+    buildScene(scene,renderer,{asset:'releve',version:10,bake:daylight()}),rendu,
     document.fonts.load('700 36px Poppins').catch(()=>{})
   ])
   ground=map

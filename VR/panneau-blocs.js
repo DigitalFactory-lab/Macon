@@ -20,10 +20,8 @@ export function panneau(scene,[x,y,z],vers){
  const k=toile.getContext('2d'),carte=new T.CanvasTexture(toile);carte.colorSpace=T.SRGBColorSpace;carte.generateMipmaps=false;carte.minFilter=T.LinearFilter
  const racine=new T.Group();racine.name='Panneau';racine.position.set(x,0,z);racine.rotation.y=Math.atan2(vers[0]-x,vers[1]-z);scene.add(racine)
  const face=new T.Mesh(new T.PlaneGeometry(L/1000*TAILLE,H/1000*TAILLE),new T.MeshBasicMaterial({map:carte,transparent:true,toneMapped:false}));face.position.y=y;face.rotation.x=-.05;racine.add(face)
- const encre=new T.MeshLambertMaterial({color:0x2f3a48})
- const dos=new T.Mesh(new T.BoxGeometry(L/1000*TAILLE-.1,H/1000*TAILLE-.1,.02),encre);dos.position.set(0,y,-.016);dos.rotation.x=-.05;racine.add(dos)
- const pied=new T.Mesh(new T.CylinderGeometry(.021,.021,y-.2,14),encre);pied.position.set(0,(y-.2)/2,-.03);racine.add(pied)
- const socle=new T.Mesh(new T.CylinderGeometry(.19,.21,.022,28),encre);socle.position.set(0,.011,-.03);racine.add(socle)
+ // Il flotte, comme les panneaux des autres missions. Le dos mince le garde visible quand on passe derrière.
+ const dos=new T.Mesh(new T.BoxGeometry(L/1000*TAILLE-.1,H/1000*TAILLE-.1,.02),new T.MeshLambertMaterial({color:0x2f3a48}));dos.position.set(0,y,-.016);dos.rotation.x=-.05;racine.add(dos)
  racine.updateMatrixWorld(true)
  const inverse=face.matrixWorld.clone().invert(),o=new T.Vector3(),d=new T.Vector3()
  const rond=(a,b,l,h,r,c)=>{k.fillStyle=c;k.beginPath();if(k.roundRect)k.roundRect(a,b,l,h,r);else k.rect(a,b,l,h);k.fill()}

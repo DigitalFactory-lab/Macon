@@ -75,7 +75,7 @@ function dessinerMesures(){
 }
 
 // ---------- Un mur ----------
-// On ne se téléporte ni dans le mur, ni sur une palette, ni sur le pied du panneau.
+// On ne se téléporte ni dans le mur, ni sur une palette, ni dans le panneau.
 const bloquer=()=>ground?.obstacles([...neuf.obstacles,[PANNEAU[0]-.2,PANNEAU[2]-.2,PANNEAU[0]+.2,PANNEAU[2]+.2]])
 function commencer(i){
  rang=i;jeu=partie(murs[i],son?.cue)

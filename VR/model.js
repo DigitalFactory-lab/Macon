@@ -11,7 +11,7 @@ export async function geom(path){
  const {gunzipSync}=await import('./inflate.js')
  return gunzipSync(new Uint8Array(compressed)).slice().buffer
 }
-export async function buildScene(scene,renderer,{asset='visite',version=8,bake=null}={}){
+export async function buildScene(scene,renderer,{asset='visite',version=9,bake=null}={}){
  const loader=new T.TextureLoader()
  async function texture(path,color=true){
   const t=await loader.loadAsync(path);t.colorSpace=color?T.SRGBColorSpace:T.NoColorSpace
