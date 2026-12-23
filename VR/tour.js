@@ -1,5 +1,5 @@
 import * as T from './three.js'
-import {landmark,rendu} from './poste.js?v=28'
+import {landmark,rendu} from './poste.js?v=29'
 import {free} from './obstacles.js?v=7'
 import {buildScene} from './model.js?v=28'
 import {daylight} from './lumiere.js?v=28'

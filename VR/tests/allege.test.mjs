@@ -1,3 +1,4 @@
+import './formes.mjs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Color,Group,Mesh,BoxGeometry,MeshBasicMaterial,Scene,Vector3} from '../three.js'

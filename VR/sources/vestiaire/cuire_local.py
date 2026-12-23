@@ -33,7 +33,7 @@ peint=satin('Peinture',.38,.45) if quoi==['reflet'] else teinte
 p=L.monde(P[~neon]).reshape(-1,3); maillage('Local',p,np.arange(len(p)).reshape(-1,3),peint,teinte=np.repeat(C[~neon]*.92,36,0))
 em=bpy.data.materials.new('Néon'); em.use_nodes=True; nt=em.node_tree; e=nt.nodes.new('ShaderNodeEmission'); e.inputs['Color'].default_value=(*TEINTE,1); e.inputs['Strength'].default_value=NEON if quoi==['reflet'] else 0; nt.links.new(e.outputs['Emission'],nt.nodes['Material Output'].inputs['Surface'])
 p=L.monde(P[neon]).reshape(-1,3); maillage('Diffuseurs',p,np.arange(len(p)).reshape(-1,3),em)
-for m in('corps_tenue','corps_gants','corps_bottes','corps_gilet'): p,n,c=L.lire(m); maillage(m,L.monde(p+L.MANNEQUIN),np.arange(len(p)).reshape(-1,3),teinte,teinte=c)
+for m in L.CORPS: p,n,c=L.lire(m); maillage(m,L.monde(p+L.MANNEQUIN),np.arange(len(p)).reshape(-1,3),teinte,teinte=c)
 def plaque(w,h,x,y,z,c,ry=0):
     a=np.array([[-w/2,-h/2,0],[w/2,-h/2,0],[w/2,h/2,0],[-w/2,h/2,0]]); q=a@np.array([[math.cos(ry),0,-math.sin(ry)],[0,1,0],[math.sin(ry),0,math.cos(ry)]]) if ry else a; maillage('Plaque',L.monde(q+[x,y,z]),[(0,1,2,3)],matiere('P',c,1.,reflet=0))
 plaque(.932,1.235,1.47,1.58,.279,(.86,.86,.9)); plaque(1.962,.174,-.8,2.007,.65,(.05,.08,.10)); plaque(.543,.121,.61,2.08,.111,(.75,.42,.05))

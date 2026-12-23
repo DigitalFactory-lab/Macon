@@ -1,7 +1,7 @@
-import {cabin} from './cabine.js?v=28'
-export {rendu} from './cabine.js?v=28'
+import {cabin} from './cabine.js?v=29'
+export {rendu} from './cabine.js?v=29'
 import {equipment} from './equipement.js?v=14.1'
-import {plaque} from './formes.js?v=12'
+import {plaque} from './formes.js?v=29'
 export function landmark(scene,ground){
  const camp=cabin(scene,ground)
  camp.update(equipment().state)

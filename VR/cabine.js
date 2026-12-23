@@ -1,11 +1,12 @@
 import * as T from './three.js'
-import {group,bake,box,shade,plaque} from './formes.js?v=12'
+import {group,bake,box,shade,plaque} from './formes.js?v=29'
 import {finishRoom,soin} from './finitions.js?v=18'
-import {mannequin,gear,fitting} from './tenue.js?v=18'
+import {mannequin,gear,porter} from './tenue.js?v=29'
 import {soigne} from './qualite.js?v=27'
+import {prets} from './modeles.js?v=29'
 
 // Lumière et matières calculées : le vestiaire garde son ancien aspect si elles manquent.
-export const rendu=soigne?import('./local.js?v=28').then(m=>m.pret).catch(e=>console.warn('Vestiaire sans rendu soigné',e)):Promise.resolve()
+export const rendu=Promise.all([prets,soigne&&import('./local.js?v=29').then(m=>m.pret).catch(e=>console.warn('Vestiaire sans rendu soigné',e))])
 
 export const origin=[-1.60,-.045,1.55]
 export const departure=[origin[0],-4.04,origin[1],origin[0],-1.7]
@@ -160,7 +161,7 @@ export function cabin(scene,ground){
   }
   // Remplacer les mains, chaussures et poches masquées pour éviter
   // que des doigts ou des détails de veste traversent la tenue.
-  for(const part of dummy.children)if(part.name)part.visible=!state.fitted[part.name]
+  for(const part of dummy.children)if(part.name)part.visible=part.name==='sous-gilet'?!!state.fitted.gilet:!state.fitted[part.name]
   for(const [key,model] of worn){
    if(state.fitted[key]!==model.userData.item){dummy.remove(model);worn.delete(key)}
   }
@@ -168,8 +169,7 @@ export function cabin(scene,ground){
    if(worn.has(key))continue
    const m=gear(item,true)
    dummy.add(m)
-   const [y,z]=fitting[key]
-   m.position.set(0,y,z);m.userData.item=item
+   porter(m,item);m.userData.item=item
    worn.set(key,m)
   }
   for(const o of items){

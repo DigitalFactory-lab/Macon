@@ -3,6 +3,15 @@ import sys; sys.path.insert(0,__import__('os').path.dirname(__import__('os').pat
 import numpy as np, json
 D=SORTIE; ORI=np.array([-1.60,-.045,1.55]); MANNEQUIN=np.array([.61,.092,.443]); LARG,HAUT=2048,1024
 LOT=json.load(open(D+'lot.json'))
+CORPS=[m for m in LOT if m.startswith('corps_')]      # tenue, puis les parties qui s'effacent sous un équipement
+def lie(nom):
+    """Point partagé de chaque coin, ou None."""
+    f=D+nom.replace('/','_')+'.idx'; return np.fromfile(f,'<u4') if __import__('os').path.exists(f) else None
+def par_point(nom,a):
+    """Valeur par coin ramenée aux points partagés : moyenne des coins."""
+    i=lie(nom)
+    if i is None: return a
+    n=LOT[nom]['points']; k=np.maximum(np.bincount(i,minlength=n),1); return np.stack([np.bincount(i,a[:,c],minlength=n)/k for c in range(a.shape[1])],-1)
 def lire(nom): a=np.fromfile(D+nom.replace('/','_')+'.f32','<f4').reshape(3,-1,3).astype(float); return a[0],a[1],a[2]
 def plan(p): return np.asarray(p)[...,[0,2,1]]*[1,-1,1]
 def monde(p): return plan(np.asarray(p)+ORI)          # repère local du vestiaire → plan
@@ -42,7 +51,7 @@ def prepare():
     # Ce qui reste porte sa lumière aux sommets, comme le mannequin.
     P,N,C=boites(); petits=[(f['b'],f['f']) for f in F if f['carte']<0 and not f['cachee']]
     T=[P[b,f].reshape(2,3,3) for b,f in petits]; M=[np.repeat(N[b,f][None],6,0).reshape(2,3,3) for b,f in petits]; X=np.concatenate(T); Nn=np.concatenate(M); nb=len(X); alb=np.concatenate([np.repeat(C[b][None],2,0) for b,f in petits])
-    for m in('corps_tenue','corps_gants','corps_bottes','corps_gilet'): p,n,c=lire(m); X=np.concatenate([X,(p+MANNEQUIN).reshape(-1,3,3)]); Nn=np.concatenate([Nn,n.reshape(-1,3,3)]); alb=np.concatenate([alb,c.reshape(-1,3,3).mean(1)])
+    for m in CORPS: p,n,c=lire(m); X=np.concatenate([X,(p+MANNEQUIN).reshape(-1,3,3)]); Nn=np.concatenate([Nn,n.reshape(-1,3,3)]); alb=np.concatenate([alb,c.reshape(-1,3,3).mean(1)])
     X=monde(X); Nn=plan(Nn); Nn/=np.maximum(np.linalg.norm(Nn,axis=-1,keepdims=True),1e-9); g=np.cross(X[:,1]-X[:,0],X[:,2]-X[:,0]); aire=np.linalg.norm(g,axis=1)/2; g/=np.maximum(2*aire,1e-12)[:,None]
     g*=np.sign(np.einsum('ij,ij->i',g,Nn.mean(1))+1e-9)[:,None]
     # Au bord d'une manche ou d'une poche, la normale lissée bascule vers la tranche : on y mesure la lumière de face.

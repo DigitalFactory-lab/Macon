@@ -1,3 +1,4 @@
+import './formes.mjs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from '../three.js'

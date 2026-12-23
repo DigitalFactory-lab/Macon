@@ -3,17 +3,17 @@ import {handling} from './bruitages.js?v=17'
 import * as T from './three.js'
 import {equipment} from './equipement.js?v=14.1'
 import {inspectionRow} from './fiches-epi.js?v=14.1'
-import {gear} from './tenue.js?v=18'
-import {cabin,rendu} from './cabine.js?v=28'
-import {board,actions} from './panneau.js?v=14'
-import {interactions,vestiaireXR} from './gestes.js?v=28'
+import {gear} from './tenue.js?v=29'
+import {cabin,rendu} from './cabine.js?v=29'
+import {board,actions} from './panneau.js?v=29'
+import {interactions,vestiaireXR} from './gestes.js?v=29'
 import {buildScene} from './model.js?v=28'
 import {soigne,echelle} from './qualite.js?v=27'
 import {daylight} from './lumiere.js?v=28'
 import {loadGround} from './sol.js?v=28'
-import {preparer,pourcent} from './prechauffe.js?v=28'
+import {preparer,pourcent} from './prechauffe.js?v=29'
 import {interruption} from './trace.js?v=22'
-import {enter} from './session7.js?v=28'
+import {enter} from './session7.js?v=29'
 
 const $=id=>document.getElementById(id)
 const model=equipment(),canvas=$('room'),detail=$('detail')
@@ -223,8 +223,8 @@ async function init(){
  await Promise.all([document.fonts.load('600 30px Poppins'),document.fonts.load('500 30px Poppins')]).catch(()=>{})
  if(!canvas.getContext('webgl2',{antialias:!supported})&&!canvas.getContext('webgl',{antialias:!supported})){
   fallback=true;canvas.hidden=true;$('fallback').hidden=false
-  $('fallback').querySelector('img').src='vestiaire.webp?v=18'
-  atlas.onload=()=>draw();atlas.src='inspection.webp?v=14.1'
+  $('fallback').querySelector('img').src='vestiaire.webp?v=29'
+  atlas.onload=()=>draw();atlas.src='inspection.webp?v=29'
   $('webhelp').textContent='Mode illustré. La photo est un exemple. Le lot actuel figure sous l’image. Utilise les flèches pour examiner chaque objet.'
  }else{
   renderer=new T.WebGLRenderer({canvas,antialias:soigne||!supported})

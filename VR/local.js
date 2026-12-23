@@ -6,7 +6,7 @@ import {geom} from './model.js?v=28'
 import {soin} from './finitions.js?v=18'
 import {images,dansImage,plans,relief as pente} from './planches.js?v=25'
 
-const dossier='local/',version='?v=2',N=512
+const dossier='local/',version='?v=3',N=512
 const ORIGINE=[-1.60,-.045,1.55],PORTEE=2.25
 // Les équipements et le mannequin reçoivent un peu plus de lumière que les murs : on est là pour les examiner.
 const GAIN=1.18
@@ -41,7 +41,11 @@ const etoffes={
  metal:[METAL,.05,.05,0, .46,.40,2.4,0, 0,1],
  sangle:[SANGLE,.034,.40,.2, .012,.08,4.5,.08, 0,0],
  feutre:[FEUTRE,.05,.22,0, 0,.03,5,.10, 0,0],
- vitrine:[PLASTIQUE,.22,.010,0, .036,.50,2.3,0, 0,0]
+ vitrine:[PLASTIQUE,.22,.010,0, .036,.50,2.3,0, 0,0],
+ // Mannequin façonné dans Blender : ses plis sont dans la forme, la trame n'en rajoute qu'un peu.
+ drap:[SERGE,.065,.42,.2, 0,.02,5,.16, .20,0],
+ renfort:[SERGE,.095,.52,.2, .008,.06,5,.08, .16,0],
+ cotes:[SANGLE,.052,.55,.2, 0,.02,5,.16, .12,0]
 }
 const rangs=o=>Object.fromEntries(Object.keys(o).map((k,i)=>[k,i]))
 const rang=rangs(murs),fibre=rangs(etoffes)
@@ -312,7 +316,7 @@ function local(mesh,panels,couleurs){
 const parTinte={
  casque:{0xff920b:'coque',0xffaf32:'plastique',0xdf6308:'plastique',0x172734:'plastique',0x385263:'sangle',0xe6eae9:'bande',0x361c19:'marque',0x405e78:'serge',0x2a4057:'serge',0x3e5870:'serge',0x31425a:'serge',0x83a6b8:'bande'},
  lunettes:{0x172734:(x,y,z)=>z<.056?'sangle':'caoutchouc',0x008e91:(x,y,z)=>z<.056?'sangle':'plastique',0x4877a6:(x,y,z)=>z<.056?'sangle':'plastique',0x385263:'plastique',0x84949c:'metal',0xb3c6cd:'metal',0xe6eae9:'marque',0x233d48:'marque'},
- masque:{0xfafaf6:'feutre',0xe4e6df:'feutre',0x84949c:'metal',0xe6eae9:(x,y,z,m)=>m==='confort'?'sangle':'plastique',0x263346:'caoutchouc',0x577080:'plastique',0x172734:(x,y,z)=>z<.086?'sangle':'plastique',0x008e91:'plastique',0xb64323:'plastique',0xabb9bd:'plastique'},
+ masque:{0x3d4d59:'sangle',0xfafaf6:'feutre',0xe4e6df:'feutre',0x84949c:'metal',0xe6eae9:(x,y,z,m)=>m==='confort'?'sangle':'plastique',0x263346:'caoutchouc',0x577080:'plastique',0x172734:(x,y,z)=>z<.086?'sangle':'plastique',0x008e91:'plastique',0xb64323:'plastique',0xabb9bd:'plastique'},
  oreilles:{0x20344a:'plastique',0xf38810:'coque',0xeb6212:'plastique',0x142230:'marque',0x405363:'feutre',0x293138:'caoutchouc',0x8c9aa0:'metal',0xe3c7a2:'feutre'},
  bottes:{0xc48237:'cuir',0x293138:'caoutchouc',0x142230:'caoutchouc',0x405363:'caoutchouc',0x93542b:'cuir',0x20344a:'sangle',0xffb330:'sangle',0x8c9aa0:'metal',0x784327:'cuir',0x456456:'botte',0x1b403e:'botte',0xb7bf98:'botte'},
  gilet:{0xe6ef25:'maille',0x516277:'serge',0x20344a:'sangle',0xd4e2e4:'bande',0x405363:'serge',0xffb330:'sangle',0x8c9aa0:'metal',0x142230:'marque'},
@@ -320,11 +324,11 @@ const parTinte={
  mannequin:{0xd4d8d6:'vitrine',0xb7bfbe:'vitrine',0x304966:'tenue',0x1d3046:'tenue',0x405e78:'serge',0xafbdc4:'bande',0x172734:'cuir',0x84949c:'metal',0x385263:'caoutchouc',0xff920b:'sangle'}
 }
 function vetir(g,kind,model,ombres,cuit){
- const {position,color}=g.attributes,n=position.count,c=color.array,p=position.array,t=new Uint8Array(n*3),f=new Uint8Array(n),net=new Uint8Array(n)
+ const matieres=g.userData.fibres||parTinte[kind],{position,color}=g.attributes,n=position.count,c=color.array,p=position.array,t=new Uint8Array(n*3),f=new Uint8Array(n),net=new Uint8Array(n)
  let avant=-1,choix
  for(let i=0;i<n;i++){
   const h=hexa(c,i*3)
-  if(h!==avant){choix=parTinte[kind][h]??'plastique';avant=h}
+  if(h!==avant){choix=matieres[h]??'plastique';avant=h}
   f[i]=fibre[typeof choix==='function'?choix(p[i*3],p[i*3+1],p[i*3+2],model):choix]
   net[i]=f[i]===fibre.marque||h===0xe3c7a2?1:0
   // Le jaune fluorescent renvoie plus de lumière visible qu'un jaune ordinaire.

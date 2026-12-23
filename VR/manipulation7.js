@@ -1,13 +1,13 @@
 import {soundControl} from './son.js?v=17'
 const sound=soundControl(document.querySelector('#sound'),[9.65,-5.95,-.31,-.95])
-import {landmark,rendu} from './poste.js?v=28'
+import {landmark,rendu} from './poste.js?v=29'
 import {loadGround} from './sol.js?v=28'
 import {workshop} from './atelier7.js?v=25'
 import * as T from './three.js'
 import {buildScene} from './model.js?v=28'
 import {soigne,echelle} from './qualite.js?v=27'
 import {daylight} from './lumiere.js?v=28'
-import {preparer,pourcent} from './prechauffe.js?v=28'
+import {preparer,pourcent} from './prechauffe.js?v=29'
 import {interruption} from './trace.js?v=22'
 const start=document.querySelector('#start'),status=document.querySelector('#status')
 const scene=new T.Scene(),rig=new T.Group(),camera=new T.PerspectiveCamera(70,1,.045,110)
@@ -47,7 +47,7 @@ async function init(){
 function retry(message){
  start.disabled=false;status.textContent=message
 }
-import {enter} from './session7.js?v=28'
+import {enter} from './session7.js?v=29'
 start.onclick=async()=>{
  if(active||start.disabled)return
  sound?.arm()

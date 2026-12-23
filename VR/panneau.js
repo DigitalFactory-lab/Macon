@@ -1,4 +1,4 @@
-import {panel} from './formes.js?v=12'
+import {panel} from './formes.js?v=29'
 
 export function actions(state){
  if(state.complete)return [state.stage<2?['next',state.stage===0?'Préparer le mortier':'Passer à la découpe']:['end','Voir le bilan']]

@@ -1,6 +1,6 @@
 import {LinearSRGBColorSpace,Matrix4,Quaternion,SRGBColorSpace,Vector3} from './three.js'
 import {attente} from './attente.js?v=24'
-import {allege} from './allege.js?v=28'
+import {allege} from './allege.js?v=29'
 import {lissage,aLisser} from './lissage.js?v=27'
 import {noter} from './trace.js?v=22'
 import {anchor,controls,offsetSpace} from './tracking7.js?v=11'

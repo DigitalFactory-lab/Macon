@@ -245,3 +245,40 @@ Retour sur un vrai HTC : beaucoup moins de scintillement, mais une image un peu 
 - **Haie** · Le bas de la bande de feuilles du sommet était coupé droit : une ligne traversait toute la haie du jardin. `cime.py` lui donne un bord irrégulier.
 - **Angles des murs** · Les joints montants manquaient aux quatre angles et au retour de la cloison. `angles()`, dans `chantier.js`, les ajoute.
 - Ces retouches ne changent pas la lumière calculée. Les empreintes de `tests/chantier.test.mjs` sont à jour.
+
+## 23 décembre 2026 · Mission 03 plus difficile
+
+Retour d’essai : l’exercice donnait trop de réponses. Cette version remplace les règles décrites plus haut pour les murs et l’aide.
+
+- **Murs** · Mur 1 au séjour, 4 × 2 avec une porte de 0,80 : 6,40 m², **80 blocs**. Mur 2 au séjour, 3,20 × 2 à côté d’un bout déjà monté, porte de 1 m : 4,40 m², **55 blocs**. Mur 3 au jardin, 3,60 × 2 avec une porte de 0,80 et une fenêtre de 1,20 × 0,80 : 4,64 m², **58 blocs**, soit **1 palette et 2 blocs en trop**.
+- **Dans le casque** · Au mur 1, les quatre mesures sont indiquées. Aux murs 2 et 3, tous les coins sont proposés et le mètre s’accroche de l’un à l’autre : c’est au binôme de choisir quoi mesurer. Le panneau dit si le mur est fini, pas fini, ou s’il y a trop de blocs. Il ne donne plus le nombre qui manque ou qui reste.
+- **Sur la tablette** · Le croquis est vide au départ. On y pose la porte et la fenêtre décrites par le collègue. Les blocs dessinés ne sont pas à l’échelle, et la page le dit. L’ouverture à retirer n’est plus donnée dans le calcul.
+- **Commande** · Le mur 3 se commande par palettes entières de 60 blocs, sans casse. Le binôme annonce aussi combien de blocs resteront, puis va les compter.
+- À valider avec les formateurs maçons : 50 blocs pour 4 m² et des palettes de 60.
+
+## 23 décembre 2026 · Seaux, truelle et panneau
+
+- `sources/paysage/seaux.py` refait les deux seaux du jardin et pose la truelle sur le mortier : elle traversait le seau.
+- Le panneau de la mission 03 flotte comme les autres, sans pied.
+- Essai 3 sur un vrai HTC, avec netteté : ancien réglage 87, réglage actuel 90, 93 % de la taille 90, taille normale 78, 78 % de la taille 90, sans les arbres 90, écran vide 89. La netteté ne coûte rien de mesurable. Le réglage de départ ne change pas.
+
+## 23 décembre 2026 · Mannequin, chaussures et défauts des EPI
+
+Retour d’essai : le mannequin ressemblait à un pantin, les chaussures et les défauts dessinés à la main faisaient faux.
+
+- **`local/modeles.dat`**, lu par **`modeles.js`** · Un seul fichier pour le mannequin, les bottes, les gilets, les gants et le casque, façonnés dans Blender. Les scripts et le mode d’emploi sont dans `sources/vestiaire/formes/`. Le corps vient de MakeHuman (CC0).
+- **Mannequin** · Un corps d’homme de 1,79 m, blanc et brillant comme en vitrine, un peu tourné sur une jambe d’appui. Il porte d’office un blouson et un pantalon de chantier : poches flottantes, poche de cuisse, poche à mètre, passants pour marteau, genouillères. Pas de bandes réfléchissantes sur le blouson, pour que le gilet reste nécessaire. Des baskets aux pieds, à remplacer par les bottes.
+- **Parties cachées** · Les mains, les baskets et les poches de poitrine s’effacent quand un équipement les couvre (`gants`, `bottes`, `gilet` ; `sous-gilet` fait l’inverse).
+- **Défauts** · Coque fendue depuis la visière, bords blanchis et éclat manquant. Bande du gilet arrachée, lambeau et fils. Paume usée jusqu’à la doublure. Soixante-quatre rayures fines sur l’écran. Sangle rompue et effilochée. Coussinet fendu avec sa mousse. Aucun trait noir, aucun symbole.
+- **Placement** · `porter()`, dans `tenue.js`, pose chaque équipement sur le mannequin. `fitting` ne contient plus que ce qui se porte sur la tête.
+- Après tout changement de forme, refaire la lumière du local, sinon `local.test.mjs` échoue. Dans les tests, importer `tests/formes.mjs` en premier.
+- `inspection.webp`, les vues de secours sans WebGL, est refait par `sources/vestiaire/secours.py`. `sources/vestiaire/vues.py` photographie le vestiaire et chaque équipement sans casque.
+- Vérifié dans un Quest 3 simulé et dans Firefox 102 avec un casque simulé. À regarder sur le HTC.
+
+## 23 décembre 2026 · Travailler sans Internet
+
+- **Pour le formateur** · `./#sans-internet`, en bas de l’accueil. Un bouton copie toute l’activité dans l’appareil (32 Mo). Ensuite, la même adresse s’ouvre sans connexion. À faire une fois par appareil et par navigateur.
+- **`sw.js`** · N’est installé que sur un appareil préparé. Avec Internet, tout passe par le réseau, comme avant. Sans Internet, ou si la page met plus de six secondes à répondre, la copie prend le relais.
+- **`hors-ligne.js`** · Télécharge, vérifie chaque fichier par son empreinte, reprend après une coupure. Un appareil préparé se met à jour quand on ouvre l’accueil avec Internet : seuls les fichiers changés sont repris.
+- **À chaque publication** · Lancer `python3 -I VR/sources/hors-ligne.py` en tout dernier. Il dresse `hors-ligne.json`, et `tests/hors-ligne.test.mjs` contrôle qu’elle est à jour. En cas d’oubli, la copie prend ce que le site sert et retrouve les fichiers cités dans les pages et les modules, mais pas ceux dont le nom est composé dans le code.
+- Essayé serveur coupé dans Chrome et dans Firefox 102, jusqu’à l’entrée en VR avec un casque simulé. À confirmer sur le HTC et le Quest.

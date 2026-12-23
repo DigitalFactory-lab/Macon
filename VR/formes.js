@@ -1,6 +1,7 @@
 import * as T from './three.js'
 // Un seul maillage par équipement. Les formes sont calculées en mètres.
 const material=new T.MeshStandardMaterial({vertexColors:true,roughness:.71,side:T.DoubleSide})
+export const maille=geo=>new T.Mesh(geo,material)
 export function group(parent,x=0,y=0,z=0){
  const o=new T.Group();o.position.set(x,y,z);parent?.add(o);return o
 }

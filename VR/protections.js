@@ -1,7 +1,7 @@
 // Géométrie en mètres. Même modèle pour le rayon, l'inspection et le port.
 // Les parties opaques sont regroupées par bake(). Seul le verre reste séparé.
 import * as T from './three.js'
-import {group,profile,box,line,oval,bake} from './formes.js?v=12'
+import {group,profile,box,line,oval,bake} from './formes.js?v=29'
 const dark=0x172734,slate=0x385263,steel=0x84949c,trim=0xb3c6cd,white=0xe6eae9
 const orange=0xff920b,honey=0xdf6308,teal=0x008e91,pair=[-1,1]
 const pi=Math.PI,tau=2*pi
@@ -33,18 +33,7 @@ function belt(g,c,pts,width,depth=.002){
   o.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(x,y,d.normalize()))
  }
 }
-// Le bord de la visière s'allonge vers l'avant et se relève aux tempes.
-function brim(g,col,radius,reach,y){
- const edge=(u,v)=>{
-  const a=u*tau,s=Math.sin(a),z=Math.cos(a),nose=Math.max(0,z)
-  return [s*(radius+v*.013+v*.036*nose*nose),y+v*(.005*s*s-.018*nose**3),z*(radius+.018+v*.014+v*reach*nose)]
- }
- grid(g,col,56,4,edge,true)
- grid(g,col,56,2,(u,v)=>{const [x,h,z]=edge(u,1);return [x,h-.006*v,z]},true)
- grid(g,col,56,2,(u,v)=>{const [x,h,z]=edge(u,1-v);return [x,h-.006,z]},true)
-}
-function hardhat(g,s,model){
- if(model==='casquette'){
+function casquette(g){
   profile(g,0x405e78,[[-.042,.098,.117],[-.008,.099,.115],[.042,.082,.09],[.062,.056,.067],[.071,.009,.009]],32)
   const peak=(u,v)=>{
    const a=(u-.5)*2.22
@@ -55,56 +44,42 @@ function hardhat(g,s,model){
   grid(g,0x31425a,32,1,(u,v)=>[.099*Math.sin(tau*u),-.046+.016*v,.118*Math.cos(tau*u)],true)
   oval(g,slate,0,.071,0,.012,.007,.012)
   for(const x of pair)box(g,0x83a6b8,.097*x,-.018,.006,.003,.009,.067)
-  return
+}
+// Tirage au sort toujours identique : un défaut garde la même forme d'une partie à l'autre.
+function alea(graine){return ()=>{graine=(Math.imul(graine,1664525)+1013904223)>>>0;return graine/4294967296}}
+// Un écran usé par le sable : beaucoup de rayures fines, quelques-unes plus profondes.
+function rayures(g,at,cote){
+ const r=alea(cote>0?905:4711),ecart=()=>r()+r()+r()-1.5
+ for(let k=0;k<64;k++){
+  const profonde=k%9===0,u0=.5+cote*.185+ecart()*.105,v0=.52+ecart()*.30
+  const a=-1.12*cote+ecart()*.42,l=(profonde?.30:.09+.20*r())*(.7+.6*r()),courbe=ecart()*.25,large=(profonde?.00072:.00028+.00022*r())
+  const point=t=>[u0+Math.cos(a+courbe*t)*l*(t-.5)*.42,Math.min(.95,Math.max(.05,v0+Math.sin(a+courbe*t)*l*(t-.5)*1.9))]
+  grid(g,white,5,1,(t,w)=>{
+   const [u,v]=point(t),e=(w-.5)*large*Math.sin(Math.PI*Math.min(1,.12+t*.9))
+   const p=at(u,v,.0007)
+   return [p[0]+e*Math.abs(Math.sin(a)),p[1]-e*Math.cos(a)*cote,p[2]]
+  })
  }
- const shell=[[-.037,.111,.134],[-.03,.114,.135],[-.018,.114,.135],[-.011,.111,.131],[.018,.106,.125],[.041,.097,.115],[.059,.083,.101],[.073,.064,.082],[.081,.047,.061],[.086,.026,.037],[.088,.001,.002]]
- // Calotte creuse, bord de renfort et gouttière.
- const point=(i,a,offset=0)=>{
-  const [y,w,d]=shell[i]
-  return [(w+offset)*Math.sin(a),y+offset*.55,(d+offset)*Math.cos(a)]
+}
+// Sangle qui pend, vrillée par son propre poids, avec des fils à la cassure.
+function lambeau(g,pts,largeur,graine){
+ const r=alea(graine),c=new T.CatmullRomCurve3(pts.map(p=>new T.Vector3(...p))),n=22,L=[],bout=Array.from({length:7},()=>.0015+.0050*r())
+ let w=new T.Vector3(0,1,0)
+ for(let k=0;k<=n;k++){
+  const t=c.getTangentAt(k/n);w=w.clone().addScaledVector(t,-w.dot(t)).normalize()
+  L.push([c.getPointAt(k/n),t,w,t.clone().cross(w)])
  }
- grid(g,orange,48,shell.length-1,(u,v)=>point(Math.round(v*(shell.length-1)),u*tau),true)
- grid(g,0xffaf32,40,shell.length-1,(u,v)=>point(Math.round((1-v)*(shell.length-1)),u*tau,-.003),true)
- brim(g,orange,.11,.041,-.035)
- grid(g,honey,48,1,(u,v)=>[.1143*Math.sin(tau*u),-.026+v*.003,.1354*Math.cos(tau*u)],true)
- // Trois nervures embouties.
- for(const n of [-1,0,1]){
-  const curve=(u,v)=>{
-   const a=(v-.5)*2.82,x=.043*n+(u-.5)*(n?.017:.034)
-   const f=Math.sqrt(1-(x/.112)**2)
-   return [x,-.011+.098*f*Math.cos(a)+(.013-.002*Math.abs(n))*Math.sin(u*pi)*Math.sin(v*pi),.132*f*Math.sin(a)]
-  }
-  grid(g,orange,10,26,curve)
+ const place=(u,v,e)=>{
+  const k=Math.min(n,Math.floor(v*n)),[p,t,lar,nor]=L[k],q=p.clone().addScaledVector(lar,(u-.5)*largeur).addScaledVector(nor,e)
+  if(k===n)q.addScaledVector(t,bout[Math.round(u*6)]-.003)
+  return q.toArray()
  }
- for(const i of pair){
-  // Fentes moulées, adaptateurs et bande réfléchissante.
-  const pad=group(g,i*.111,-.024,-.016)
-  pad.rotation.y=.097*i
-  box(pad,honey,0,0,0,.014,.025,.052)
-  box(pad,dark,i*.005,.012,0,.009,.004,.039)
-  box(pad,orange,i*.007,0,0,.004,.021,.047)
-  for(let n=0;n<5;n++){
-   const angle=i*(1.12+n*.156)
-   const p=group(g,.106*Math.sin(angle),.018,.125*Math.cos(angle))
-   p.rotation.y=angle;p.rotation.x=-.31
-   box(p,honey,0,0,0,.012,.008,.003)
-   box(p,dark,0,.001,.001,.009,.004,.002)
-  }
-  grid(g,white,13,1,(u,v)=>pointOnBand(i*(1.27+u*.88),v))
- }
- function pointOnBand(a,v){
-  return [(.1126-.0016*v)*Math.sin(a),-.014+.011*v,(.1332-.002*v)*Math.cos(a)]
- }
- grid(g,dark,36,1,(u,v)=>[.095*Math.sin(tau*u),-.053+.029*v,.109*Math.cos(tau*u)],true)
- for(const i of pair)for(const j of pair)
-  belt(g,slate,[[i*.084,-.037,j*.056],[i*.071,.011,j*.058],[i*.032,.049,j*.026],[0,.055,0]],.018,.004)
- box(g,slate,0,-.055,-.113,.079,.023,.014)
- const knob=group(g,0,-.054,-.121)
- knob.rotation.x=-pi/2
- profile(knob,dark,[[-.005,.014,.014],[.004,.016,.016],[.012,.013,.013]])
- if(s){
-  const pts=[[.034,8],[.051,7],[.027,6],[.046,5],[.028,4],[.042,3],[.023,2],[.037,0]]
-  path(g,0x361c19,pts.map(([x,i])=>[x,shell[i][0]+.001,s*(shell[i][2]*Math.sqrt(1-(x/shell[i][1])**2)+.002)]),.0027)
+ for(const e of [.0013,-.0013])grid(g,dark,6,n,(u,v)=>place(e>0?u:1-u,v,e))
+ const [p,t,lar,nor]=L[n]
+ for(let k=0;k<15;k++){
+  const u=(k+.5)/15-.5,long=.004+.009*r(),q0=p.clone().addScaledVector(lar,u*largeur)
+  const q1=q0.clone().addScaledVector(t,long*.55).addScaledVector(nor,(r()-.5)*.004),q2=q0.clone().addScaledVector(t,long).addScaledVector(lar,(r()-.5)*.006).addScaledVector(nor,(r()-.5)*.007)
+  path(g,k%3?0x3d4d59:dark,[q0,q1,q2].map(v=>v.toArray()),.00032)
  }
 }
 // Monture continue incurvée. Les deux modèles se distinguent par le pont,
@@ -138,10 +113,7 @@ function goggles(g,s,model){
   belt(g,dark,band,.028,.0035)
   belt(g,accent,band.map(([x,y,z])=>[x*1.02,y+.003,z*1.02]),.003)
   for(const z of [-.062,-.037])box(g,slate,.098*i,0,z,.009,.034,.007)
-  if(i===s)for(let k=0;k<5;k++){
-   const u=.5+i*(.118+.04*k)
-   path(g,k%2?white:0x233d48,[at(u,.78,.001),at(u+.035,.51,.0015),at(u+.053,.18,.001)],.00125)
-  }
+  if(i===s)rayures(g,at,i)
  }
  g.remove(lens)
  lens.material=new T.MeshPhongMaterial({color:0x84d8eb,specular:0xffffff,shininess:85,opacity:.36,transparent:true,side:T.DoubleSide,depthWrite:false})
@@ -208,7 +180,10 @@ function respirator(g,s,model){
   const high=[[i*.053,.012,.099],[i*.075,.019,.067],[i*.084,.024,.037],[i*.088,.027,.005],[i*.085,.029,-.035],[i*.068,.033,-.074],[i*.04,.036,-.1],[0,.036,-.111]]
   const low=[[i*.044,-.049,.088],[i*.063,-.048,.043],[i*.073,-.049,.006],[i*.062,-.047,-.044],[i*.038,-.042,-.068],[0,-.04,-.078]]
   if(s===i){
-   belt(g,dark,high.slice(0,3),.015,.003);belt(g,dark,high.slice(4),.015,.003)
+   // Bride rompue : les deux bouts pendent, la trame s'effiloche à la cassure.
+   belt(g,dark,high.slice(0,2),.015,.003)
+   lambeau(g,[high[1],[i*.083,.021,.050],[i*.090,.010,.036],[i*.093,-.010,.030],[i*.091,-.031,.029]],.015,i*7+20)
+   lambeau(g,[[0,.036,-.111],[i*.04,.036,-.1],[i*.068,.031,-.076],[i*.083,.015,-.056],[i*.088,-.008,-.048],[i*.086,-.026,-.047]],.015,i*5+40)
   }else belt(g,dark,high,.015,.003)
   belt(g,dark,low,.016,.003)
   for(const [x,y,z] of [high[1],low[1]]){
@@ -219,104 +194,11 @@ function respirator(g,s,model){
   }
  }
 }
-const makers={casque:hardhat,lunettes:goggles,masque:respirator}
+const makers={casque:casquette,lunettes:goggles,masque:respirator}
 export function protection({kind,defect,model}){
  const g=group()
  const lens=makers[kind](g,defect,model)
  bake(g)
  if(lens)g.add(lens)
- return g
-}
-
-// Mannequin de vitrine adulte, 1,80 m hors casque. Le relief du visage fait
-// partie de la surface continue pour que les lunettes restent inspectables.
-function head(g){
- const skin=0xd4d8d6
- const rings=[
-  [1.507,.021,.037,.048],[1.516,.044,.058,.035],[1.531,.059,.074,.021],
-  [1.552,.068,.084,.013],[1.575,.073,.089,.009],[1.607,.076,.094,.005],
-  [1.64,.081,.099,0],[1.667,.083,.101,-.002],[1.703,.084,.105,-.003],
-  [1.729,.082,.102,-.003],[1.755,.074,.094,-.006],[1.776,.059,.078,-.007],
-  [1.791,.041,.055,-.008],[1.799,.019,.027,-.008],[1.801,0,0,-.008]]
- const bell=(a,b)=>Math.exp(-a*a-b*b)
- grid(g,skin,72,76,(u,v)=>{
-  const t=v*(rings.length-1),k=Math.min(rings.length-2,Math.floor(t))
-  const [y,w,d,z]=rings[k].map((p,i)=>p+(rings[k+1][i]-p)*(t-k))
-  const a=u*tau,x=w*Math.sin(a),cos=Math.cos(a),e=Math.abs(x)
-  if(cos<0)return [x,y,z+d*cos]
-  const socket=(e-.034)/.022
-  const relief=.024*bell(x/.013,(y-1.602)/.014)+.016*bell(x/.011,(y-1.626)/.034)
-    +.01*bell((e-.013)/.007,(y-1.598)/.006)-.004*bell(x/.016,(y-1.59)/.004)
-    +.007*bell(x/.027,(y-1.563)/.011)-.005*bell(x/.024,(y-1.563)/.002)
-    +.006*bell(x/.024,(y-1.535)/.014)+.006*bell((e-.047)/.021,(y-1.614)/.016)
-    -.011*bell(socket,(y-1.647)/.016)+.006*bell(socket,(y-1.669+.11*e)/.009)
-    +.005*bell(socket,(y-1.646)/.006)
-  return [x,y,z+d*Math.pow(cos,.77)+relief]
- },true)
- for(const i of pair){
-  oval(g,skin,i*.0805,1.609,-.006,.013,.033,.019)
-  oval(g,0xb7bfbe,i*.0905,1.611,-.004,.003,.021,.012)
- }
- profile(g,skin,[[1.418,.077,.074,0,-.009],[1.469,.061,.061,0,-.009],[1.527,.055,.058,0,-.014],[1.576,.059,.063,0,-.018]],28)
-}
-export function adult(){
- const shoes=group(),hands=group(),chest=group()
- const g=group(),fabric=0x304966,navy=0x1d3046,panel=0x405e78,band=0xafbdc4
- head(g)
- profile(g,fabric,[[.824,.158,.102],[.884,.176,.117],[.973,.168,.117],[1.015,.168,.12],[1.057,.162,.116],[1.099,.168,.119],[1.204,.18,.124],[1.292,.194,.134],[1.343,.206,.127],[1.39,.214,.107],[1.415,.19,.099],[1.449,.102,.084],[1.453,.074,.071]],32)
- profile(g,navy,[[1.366,.213,.12],[1.393,.216,.108],[1.42,.19,.099],[1.455,.095,.081]],32)
- profile(g,navy,[[1.421,.096,.088],[1.448,.097,.083],[1.485,.077,.075],[1.487,.068,.069]],32)
- profile(g,panel,[[1.46,.092,.081],[1.478,.083,.078]],32)
- profile(g,dark,[[.946,.175,.124],[.99,.175,.125]],32)
- box(g,steel,0,.968,.127,.069,.043,.012)
- box(g,navy,0,.968,.135,.049,.023,.005)
- for(const i of pair){
-  const leg=group(g,i*.084,0,0)
-  profile(leg,fabric,[[.074,.061,.076],[.15,.064,.071],[.209,.067,.078],[.224,.069,.076],[.235,.065,.073],[.333,.064,.076,0,-.006],[.396,.065,.077],[.447,.066,.081],[.474,.062,.083],[.529,.073,.087],[.56,.075,.087],[.58,.073,.085],[.663,.077,.09],[.798,.088,.103],[.912,.089,.107]])
-  profile(leg,navy,[[.403,.064,.079],[.458,.069,.086],[.485,.068,.087],[.551,.077,.089],[.599,.077,.089]])
-  box(leg,navy,i*.066,.732,.008,.052,.164,.143)
-  box(leg,panel,i*.068,.782,.006,.056,.043,.149)
-  for(const z of [-.04,.04])oval(leg,steel,i*.098,.777,z,.003,.007,.007)
-  for(const h of [.244,.28])profile(leg,band,[[h,.068,.079],[h+.019,.068,.08]])
-  const foot=group(shoes,i*.084,0,0)
-  profile(foot,dark,[[0,.064,.132,0,.036],[.022,.066,.134,0,.036],[.048,.064,.13,0,.034],[.064,.06,.122,0,.029],[.098,.058,.082],[.132,.063,.078]])
-  profile(foot,slate,[[.019,.066,.134,0,.036],[.029,.066,.134,0,.036]])
-  // Manche légèrement fléchie et main au repos, doigts individualisés.
-  const arm=group(g,i*.196,1.387,-.002)
-  arm.rotation.z=i*.22
-  profile(arm,fabric,[[-.538,.042,.049,0,.051],[-.507,.048,.052,0,.043],[-.482,.057,.058,0,.036],[-.467,.054,.062,0,.032],[-.413,.059,.066,0,.015],[-.357,.066,.072,0,-.006],[-.334,.063,.065,0,-.009],[-.307,.071,.071,0,-.012],[-.293,.062,.069,0,-.012],[-.204,.072,.077],[-.097,.079,.087],[-.035,.079,.094],[.009,.069,.08],[.032,.048,.066],[.045,.013,.019]])
-  profile(arm,navy,[[-.546,.045,.049,0,.054],[-.506,.05,.055,0,.046]])
-  profile(arm,navy,[[-.131,.079,.088],[-.039,.082,.095],[.009,.071,.081],[.033,.049,.067],[.046,.012,.02]])
-  for(const h of [-.228,-.197])profile(arm,band,[[h,.076,.083],[h+.019,.077,.084]])
-  const wrist=arm.clone(false)
-  hands.add(wrist)
-  const palm=group(wrist,0,-.54,.051)
-  palm.rotation.z=-i*.24
-  profile(palm,0xd4d8d6,[[-.091,.021,.033],[-.063,.026,.043],[-.035,.023,.04],[.006,.026,.032]])
-  for(let n=0;n<4;n++){
-   const h=[.13,.145,.154,.147][n],z=(n-1.5)*.019
-   const middle=[-i*.009,-h+.024,z],tip=[-i*.021,-h,z+.003]
-   line(palm,0xd4d8d6,[0,-.069,z],middle,.009)
-   line(palm,0xd4d8d6,middle,tip,.0085)
-   oval(palm,0xd4d8d6,...tip,.008,.008,.008)
-  }
-  line(palm,0xd4d8d6,[-i*.012,-.027,.023],[-i*.034,-.087,.044],.013)
-  oval(palm,0xd4d8d6,-i*.034,-.087,.044,.013,.014,.013)
-  const pocket=group(chest,.097*i,1.299,.113)
-  pocket.rotation.y=i*.365
-  box(pocket,navy,0,0,0,.114,.115,.021)
-  box(pocket,panel,0,.04,.011,.115,.035,.01)
-  box(pocket,band,0,.016,.013,.108,.006,.006)
-  box(pocket,dark,0,.042,.019,.021,.011,.004)
-  if(i===1)box(pocket,orange,.039,.043,.018,.012,.034,.003)
-  box(g,navy,i*.102,.97,.105,.024,.073,.015).rotation.y=i*.55
- }
- path(chest,dark,[[0,.993,.121],[0,1.15,.124],[0,1.301,.136],[0,1.38,.118],[0,1.424,.089],[0,1.478,.077]],.006)
- box(chest,steel,0,1.413,.103,.015,.037,.009).rotation.x=-.48
- bake(g)
- for(const [name,part] of Object.entries({gants:hands,bottes:shoes,gilet:chest})){
-  part.name=name
-  g.add(bake(part))
- }
  return g
 }

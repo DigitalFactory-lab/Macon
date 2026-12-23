@@ -73,13 +73,13 @@ if 'lumiere' in quoi:
             if not vis[k:k+2].any(): morts+=1; continue
             genre[i]=2; V.append(np.concatenate([code(v[:,:3]),np.rint(np.clip(v[:,3:],0,1)*255).astype(np.uint8)],-1))
     U=np.array(U); V=np.array(V); somme=lambda p:float(np.abs(p).sum().round(2)); tete=dict(boites=len(B),somme=somme(B),cartes=len(U),petites=len(V),corps={},axes=[[round(float(v),3) for v in a] for a in L.AXES],tenue={},contacts={}); blocs=[genre.tobytes(),plan(U.view('u1').reshape(len(U),-1)).tobytes(),plan(V).tobytes()]; k=nb
-    for m in('tenue','gants','bottes','gilet'): p=L.lire('corps_'+m)[0]; t=len(p)//3; tete['corps'][m]=[len(p),somme(p)]; blocs.append(plan(code(lum[k:k+t,:,:3]).reshape(-1,3)).tobytes()); k+=t
+    for m in L.CORPS: t=L.LOT[m]['n']//3; tete['corps'][m[6:]]=[L.LOT[m]['points'],round(L.LOT[m]['somme'],2)]; blocs.append(plan(code(L.par_point(m,lum[k:k+t,:,:3].reshape(-1,3)))).tobytes()); k+=t
     assert k==len(g['X'])
     q=total('sondes')[...,:3]; nul=(q.sum((-1,-2))<.02); i=distance_transform_edt(nul,return_distances=False,return_indices=True); q=q[i[0],i[1],i[2]]; blocs.append(code(q).tobytes()); print('sondes enfermées',int(nul.sum()),'faces jamais éclairées',morts)
     if os.path.exists(O+'ao.npz'):
         a=np.load(O+'ao.npz')
         for cle in L.LOT:
-            if cle in a.files: p=L.lire(cle)[0]; tete['tenue'][cle]=[len(p),somme(p)]; o=(np.rint(a[cle]*31)*8.226).astype(np.uint8); blocs+=[o[:,0].tobytes(),o[:,1].tobytes()]
+            if cle in a.files: tete['tenue'][cle]=[L.LOT[cle]['points'],round(L.LOT[cle]['somme'],2)]; o=(np.rint(np.clip(L.par_point(cle,a[cle]),0,1)*31)*8.226).astype(np.uint8); blocs+=[o[:,0].tobytes(),o[:,1].tobytes()]
         sols=[c[4:] for c in a.files if c.startswith('sol|')]
         for n,c in enumerate(sols): x,y,w,h=a['cadre|'+c]; tete['contacts'][c]=[n,*[round(float(v),4) for v in(x,-(y+h),w,h)]]
     t=json.dumps(tete,separators=(',',':')).encode(); t+=b' '*(-len(t)%4)

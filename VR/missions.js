@@ -1,6 +1,7 @@
 import {methodes} from './demarche.js?v=10'
 import {jobs,sites} from './ordre.js?v=14.1'
 import {calculBlocs} from './calcul-blocs.js?v=28'
+import {pageHorsLigne,tenirAJour} from './hors-ligne.js?v=29'
 const $ = s=>document.querySelector(s)
 const root = $('#app')
 const icon = path=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg>`
@@ -53,11 +54,11 @@ function home(){
  <a class="back" href="#prise">Découvrir les commandes ${arrow}</a></div>
  <div class="feature-list">
  ${[
- ['vestiaire.webp?v=18','Le vestiaire et le mannequin','Inspectez les équipements et préparez le mannequin pour le mortier et la découpe d’un bloc.','Fiches de prévention'],
+ ['vestiaire.webp?v=29','Le vestiaire et le mannequin','Inspectez les équipements et préparez le mannequin pour le mortier et la découpe d’un bloc.','Fiches de prévention'],
  ['baie.webp?v=17','Le séjour côté jardin','Retrouvez deux cotes manquantes, guidez votre collègue sur le chantier et expliquez les écarts.','Plan et relevés'],
  ['blocs.webp?v=1','Un mur en blocs en train de se monter dans la maison','Mesurez un mur, calculez le nombre de blocs et commandez-les. Trois murs, de plus en plus difficiles.','Page de calcul']
  ].map(([src,alt,body,tools],i)=>`<a class="feature" href="#mission-0${i+1}">
- <div class="photo"><img src="${src}?v=17" alt="${alt}"><small>Mission 0${i+1}</small></div>
+ <div class="photo"><img src="${src}" alt="${alt}"><small>Mission 0${i+1}</small></div>
  <div class="story"><h3>${titles[i+1]}</h3><p>${body}</p><div class="equipment"><span>${vr} Casque VR</span><span>${screen} ${tools}</span><b>${arrow}</b></div></div></a>`).join('')}
  </div>
  <section class="future" aria-labelledby="upcoming"><h2 id="upcoming">Les prochaines missions</h2>
@@ -381,21 +382,23 @@ function render(){
   const id=atelier?Number(route.slice(-1))+4:/^mission-0[1-8]$/.test(route)?Number(route.slice(-1)):0
   if(route==='prise')practice()
   else if(route==='binome')companion()
+  else if(route==='sans-internet')pageHorsLigne(root,{entry,back})
   else if(route==='documents')documents()
   else if(route==='plan')notebook()
   else if(route==='blocs')calculBlocs(root,{entry,arrow})
   else if(id&&id<5)brief(briefs[id]?id:2)
   else if(id)task(id)
   else home()
-  const section=route==='prise'?route:['plan','documents','blocs','binome'].includes(route)?'binome':'missions'
+  const section=route==='prise'||route==='sans-internet'?route:['plan','documents','blocs','binome'].includes(route)?'binome':'missions'
   document.querySelectorAll('.mast a').forEach(a=>{
     if(a.hash==='#'+section)a.setAttribute('aria-current','page')
     else a.removeAttribute('aria-current')
   })
-  document.title=(titles[id]||({prise:'Prise en main',binome:'Espace binôme'})[section]||'Missions')+' · Déclic Chantier VR'
+  document.title=(titles[id]||({prise:'Prise en main',binome:'Espace binôme','sans-internet':'Sans Internet'})[section]||'Missions')+' · Déclic Chantier VR'
   root.focus({preventScroll:true})
   if(route==='missions')$('#missions').scrollIntoView()
   else window.scrollTo(0,0)
 }
 window.onhashchange=render
 render()
+tenirAJour().catch(e=>console.warn('Copie sans Internet non mise à jour',e))

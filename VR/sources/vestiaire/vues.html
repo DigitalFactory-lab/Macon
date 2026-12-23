@@ -1,0 +1,39 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0;background:#888">
+<link rel="stylesheet" href="/VR/df.css"><canvas id="c" style="display:block"></canvas>
+<script type="module">
+// Vestiaire : mêmes éclairages et mêmes objets que vestiaire.js, avec des vues libres. Ouvert par vues.py.
+const V='/VR/'
+const b=document.createElement('base');b.href=V;document.head.prepend(b)
+const texte=await (await fetch(V+'vestiaire.js')).text(),ver=n=>{const m=texte.match(new RegExp("'\\./("+n.replace('.','\\.')+"\\?v=[^']+)'"));return V+m[1]}
+let graine=7;const hasard=()=>{graine=(Math.imul(graine,1664525)+1013904223)>>>0;return graine/4294967296}
+const T=await import(V+'three.js')
+const {equipment}=await import(ver('equipement.js')),{gear}=await import(ver('tenue.js')),{cabin,rendu}=await import(ver('cabine.js')),{board}=await import(ver('panneau.js')),{buildScene}=await import(ver('model.js')),{daylight}=await import(ver('lumiere.js'))
+await Promise.all([document.fonts.load('600 30px Poppins'),document.fonts.load('500 30px Poppins')]).catch(()=>{})
+const canvas=document.getElementById('c'),renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:false,preserveDrawingBuffer:true})
+const scene=new T.Scene(),preview=new T.Scene(),cam=new T.PerspectiveCamera(51,1,.025,110),eye=new T.PerspectiveCamera(29,1,.01,8);eye.position.z=1
+for(const w of [scene,preview]){const s=new T.DirectionalLight(0xffefd7,2.1);s.position.set(3.2,5.6,4);const r=new T.DirectionalLight(0xd2e7ff,1.08);r.position.set(-4,3,-4);w.add(s,r,new T.HemisphereLight(0xfafcff,0xe7d6bf,1.8))}
+scene.background=new T.Color(0xcfe8f4);scene.fog=new T.FogExp2(0xcde1ed,.0135)
+const modele=equipment(hasard)
+await rendu
+const camp=cabin(scene,null),mur=board(camp.root);camp.update(modele.state);mur.draw(modele.state,null)
+await buildScene(scene,renderer,{bake:daylight('eclairage-visite')})
+function image(sc,c,w,h,k){renderer.setPixelRatio(k);renderer.setSize(w,h);c.aspect=w/h;c.updateProjectionMatrix();renderer.render(sc,c);return canvas.toDataURL('image/png')}
+window.vue=(x,y,z,X,Y,Z,fov,w,h,k=1)=>{cam.fov=fov;cam.position.set(x,y,z);cam.lookAt(X,Y,Z);scene.background=new T.Color(0xcfe8f4);return image(scene,cam,w,h,k)}
+let vu=null
+window.objet=(kind,model,defect,angle=-.23,tilt=.17,w=420,h=420,k=2,zoom=1)=>{
+ if(vu)preview.remove(vu);vu=new T.Group();const s=gear({kind,model,defect}),b=s.children[0].geometry.boundingSphere;s.position.copy(b.center).negate();vu.add(s)
+ vu.scale.setScalar(zoom*.94*Math.sin(T.MathUtils.degToRad(eye.fov/2))/b.radius);vu.rotation.set(tilt,angle,0,'XYZ');preview.add(vu);preview.background=new T.Color(0xf4f1ea);return image(preview,eye,w,h,k)}
+let petit=null
+// Vignette transparente de 256 × 218, cadrée comme l'aperçu de l'appli, calculée trois fois plus grande puis réduite.
+window.tuile=(kind,model,defect,col)=>{
+ if(!petit){petit=new T.WebGLRenderer({alpha:true,antialias:true,preserveDrawingBuffer:true});petit.setPixelRatio(3);petit.setSize(256,218)}
+ if(vu)preview.remove(vu);vu=new T.Group();const s=gear({kind,model,defect}),b=s.children[0].geometry.boundingSphere;s.position.copy(b.center).negate();vu.add(s)
+ vu.scale.setScalar(.94*Math.sin(T.MathUtils.degToRad(eye.fov/2))/b.radius);vu.rotation.set(.17,-.23+col*Math.PI/2,0,'XYZ');preview.add(vu);preview.background=null
+ eye.aspect=256/218;eye.updateProjectionMatrix();petit.render(preview,eye);return petit.domElement.toDataURL('image/png')}
+window.porter=liste=>{const f={};for(const [kind,model] of liste)f[kind]={kind,model,defect:0};camp.update({...modele.state,fitted:f});return Object.keys(f).length}
+window.etape=n=>{for(let i=0;i<n;i++){const s=modele.state;for(const k of Object.keys(s.job.fiche.besoins)){modele.select(s.stock.find(o=>o.kind===k&&o.model===s.job.fiche.besoins[k]&&!o.defect));modele.equip()}modele.check();modele.next()}camp.update(modele.state);mur.draw(modele.state,null);return modele.state.stock.map(o=>o.ref+':'+o.kind+'/'+o.model+'/'+(o.defect||0)).join(' ')}
+window.info=()=>JSON.stringify(renderer.info.render)
+window.mesure=(n=20)=>{renderer.setPixelRatio(1);renderer.setSize(1300,800);const gl=renderer.getContext(),p=new Uint8Array(4),t=performance.now();for(let i=0;i<n;i++){renderer.render(scene,cam);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,p)}return ((performance.now()-t)/n).toFixed(1)+' ms'}
+Object.assign(window,{T,scene,preview,cam,eye,renderer,camp,modele,gear})
+window.pret=true
+</script>

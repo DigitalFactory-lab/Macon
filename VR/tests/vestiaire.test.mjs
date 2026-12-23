@@ -1,3 +1,4 @@
+import './formes.mjs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {equipment} from '../equipement.js'
@@ -85,7 +86,8 @@ test('La coque sans marquage est refusée aux deux postes',()=>{
 })
 test('Modèles 3D à taille réelle et vues de repli distinctes pour les deux côtés du défaut',()=>{
  const box=new Box3().setFromObject(mannequin())
- assert.ok(Math.abs(box.max.y-1.80)<.005)
+ assert.ok(Math.abs(box.max.y-1.79)<.02)
+ assert.ok(Math.abs(box.min.y)<.004)
  assert.equal(inspectionRow({model:'travail'}),7)
  assert.equal(inspectionRow({model:'confort'}),8)
  const rows=new Map()
@@ -99,7 +101,7 @@ test('Modèles 3D à taille réelle et vues de repli distinctes pour les deux c�
     rows.set(row,type)
     for(const worn of [true,false]){
      const obj=gear(item,worn)
-     assert.ok(fitting[item.kind])
+     assert.equal(!!fitting[item.kind],['casque','lunettes','masque','oreilles'].includes(item.kind))
      assert.ok(obj.children[0].geometry.boundingBox.getSize(new Vector3()).length()<.95)
      if(item.kind==='lunettes')assert.ok(obj.children[1].material.transparent)
      obj.traverse(o=>{

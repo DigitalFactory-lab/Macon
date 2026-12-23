@@ -276,3 +276,5 @@ dialog.enlarge{max-width:none;max-height:none;width:96vw;height:95dvh;padding:14
 #empty{font-size:.82rem;color:var(--blue);text-decoration:underline;padding:10px 0}
 @media(max-width:840px){.calcul .pair{grid-template-columns:1fr}}
 @media(max-width:520px){.calcul .box,.calcul .panel{padding:15px 14px}.calcul .tabs button{font-size:.85rem}.cote{width:60px;height:34px}.cote input::placeholder{font-size:10.5px}.surf{gap:8px 7px;font-size:.88rem}.calcul .v{width:62px}.calcul .v.nombre{width:88px}}
+.copie progress{width:100%;height:12px;margin-top:4px;accent-color:var(--purple)}
+.copie .actions{margin-top:18px}
