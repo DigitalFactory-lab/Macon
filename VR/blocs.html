@@ -8,10 +8,10 @@
   <link rel="preload" href="fonts/poppins-700.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="mesure.css?v=14">
   <link rel="stylesheet" href="son.css?v=16">
-  <link rel="stylesheet" href="blocs.css?v=1">
+  <link rel="stylesheet" href="blocs.css?v=28">
 </head>
 <body>
-  <canvas id="scene" aria-label="Mur à monter dans la maison, avec huit repères à mesurer"></canvas>
+  <canvas id="scene" aria-label="Mur à monter, avec ses repères à mesurer"></canvas>
   <div id="effects"></div>
   <header>
     <div class="identity">
@@ -47,7 +47,14 @@
       <dl id="mesures" aria-live="polite"></dl>
     </div>
     <div id="p-compter" hidden>
+      <div class="ligne saisie palettes">
+        <label for="palettes">Palettes de 60 blocs</label>
+        <button type="button" data-palettes="-1" aria-label="Une palette de moins">− 1</button>
+        <input id="palettes" type="number" inputmode="numeric" min="0" max="3" value="0">
+        <button type="button" data-palettes="1" aria-label="Une palette de plus">+ 1</button>
+      </div>
       <div class="ligne saisie">
+        <label for="nombre" class="reste">Blocs qui resteront</label>
         <button type="button" data-pas="-10">− 10</button><button type="button" data-pas="-1">− 1</button>
         <input id="nombre" type="number" inputmode="numeric" min="0" max="200" value="0" aria-label="Nombre de blocs">
         <button type="button" data-pas="1">+ 1</button><button type="button" data-pas="10">+ 10</button>
@@ -56,9 +63,9 @@
       <p id="plafond" role="status" hidden>200 au maximum. Vérifiez votre calcul.</p>
       <button type="button" id="revoir" class="lien">Revoir les mesures</button>
     </div>
-    <div id="p-monter" hidden><p class="bilan"><b id="compteur">0</b> blocs posés</p></div>
+    <div id="p-monter" hidden><p class="bilan"><b>Le mur se monte</b></p></div>
     <div id="p-resultat" hidden>
-      <div class="ligne"><p class="bilan" id="bilan" role="status"></p><button type="button" id="apres">Recommencer</button></div>
+      <div class="ligne"><p class="bilan" id="bilan" role="status"></p><span class="suites"><button type="button" id="refaire" hidden>Nouvelle commande</button><button type="button" id="apres">Mur suivant</button></span></div>
       <p id="suite"></p>
     </div>
   </section>
@@ -67,12 +74,13 @@
     <small>Mission 03 · En binôme</small>
     <h2 id="guide-title">Monter le mur avec le bon nombre de blocs</h2>
     <p id="device" hidden>Pour entrer en immersion, ouvre cette page dans le navigateur du casque et choisis « Entrer en VR ».</p>
-    <p><b>Mesure</b> Relie deux repères face à face : la longueur et la hauteur du mur, puis la largeur et la hauteur de l’ouverture. Annonce chaque mesure à ton collègue.</p>
+    <p><b>Mesure</b> Au mur 1, relie deux repères face à face. Aux murs suivants, rien n’est indiqué : choisis toi-même tes mesures, d’un coin à l’autre. Annonce-les à ton collègue et décris-lui le mur, il ne le voit pas.</p>
     <p><b>Attends son calcul</b> Il note tes mesures sur la tablette et cherche le nombre de blocs avec la règle de trois.</p>
-    <p><b>Monte le mur</b> Entre le nombre qu’il t’annonce. Le mur se monte avec ce nombre exact. S’il manque des blocs, le mur reste ouvert. S’il y en a trop, ils restent sur la palette.</p>
-    <p><b>À deux</b> D’où vient l’écart ? Corrigez, recommencez, puis échangez les rôles pour le mur suivant.</p>
+    <p><b>Monte le mur</b> Entre son nombre. Le panneau dit si le mur est fini, pas fini, ou s’il y a trop de blocs. Il ne donne jamais le bon nombre.</p>
+    <p><b>Mur 3, au jardin</b> Les blocs arrivent par palettes entières. Annoncez combien de blocs resteront, puis allez les compter sur la palette.</p>
+    <p><b>À deux</b> D’où vient l’écart ? Refaites le calcul, passez une nouvelle commande, puis échangez les rôles pour le mur suivant.</p>
     <div class="controls">
-      <p><b>Dans le casque</b> · Vise un repère et appuie sur la gâchette. Vise le panneau à droite du mur pour entrer le nombre. Garde la gâchette appuyée sur + ou − pour aller plus vite. A ou X rembobine le mètre.</p>
+      <p><b>Dans le casque</b> · Vise un repère ou un coin du mur et appuie sur la gâchette. Vise le panneau à droite du mur pour entrer le nombre. Garde la gâchette appuyée sur + ou − pour aller plus vite. A ou X rembobine le mètre.</p>
       <p><b>Pour te déplacer</b>, pousse le joystick gauche, vise le sol et relâche sur le cercle vert. Le joystick droit te fait tourner par pas de 30°.</p>
       <p><b>Pour sortir</b>, regarde la montre à ton poignet gauche : le menu s’ouvre. Vise « Quitter la VR » avec la main droite et appuie sur la gâchette.</p>
     </div>
@@ -87,6 +95,6 @@
       <a href="./?v=16#mission-03">Quitter la mission</a>
     </form>
   </dialog>
-  <script type="module" src="blocs.js?v=27"></script>
+  <script type="module" src="blocs.js?v=28"></script>
 </body>
 </html>

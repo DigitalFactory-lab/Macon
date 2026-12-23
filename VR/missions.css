@@ -237,7 +237,14 @@ dialog.enlarge{max-width:none;max-height:none;width:96vw;height:95dvh;padding:14
 .croquis svg{width:100%;height:auto;display:block}
 .croquis text{font:600 15px Poppins,sans-serif;fill:#626877;stroke:#f7f5fa;stroke-width:6px;paint-order:stroke;text-anchor:middle}
 .croquis text.plein{stroke:#dcd3ee;fill:#4b5263}
-.croquis text.petit{font-size:12.5px;text-anchor:start;font-weight:500}
+.echelle{font-size:.82rem;color:var(--grey);margin:0 0 4px}
+.outils{display:flex;gap:8px;margin:8px 0 4px}.outils .button{min-height:42px;padding:8px 16px;font-size:.9rem}.outils .button:disabled{opacity:.45}
+.oter{position:absolute;transform:translate(-50%,-50%);width:32px;height:32px;border-radius:50%;border:1px solid #a69fb7;background:#fff;color:var(--purple);font:600 20px/1 Poppins,sans-serif;padding:0 0 2px}
+.oter::after{content:'';position:absolute;inset:-7px}
+.exemple{font-size:.92rem;margin:10px 0 0}
+.commande{display:grid;gap:10px;margin:14px 0 4px;border-top:1px solid var(--line);padding-top:14px}
+.commande p{font-size:.88rem;color:var(--grey);margin:0}.commande p b{display:block;color:var(--ink)}
+.commande label{display:flex;justify-content:space-between;align-items:center;gap:12px;font-weight:600}
 .cote{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;width:68px;height:38px;border:1px solid #a69fb7;border-radius:9px;background:#fff;font-size:1rem;font-weight:600;cursor:text}
 .cote input{border:0;background:none;padding:0;width:100%;height:100%;text-align:center;font-weight:600;font-size:16px;border-radius:9px}
 .cote input::placeholder{font-size:11.5px;font-weight:500;color:var(--grey);opacity:1}

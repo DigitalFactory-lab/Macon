@@ -1,5 +1,5 @@
 import * as T from './three.js'
-import { geom } from './model.js?v=27'
+import { geom } from './model.js?v=28'
 import {soigne} from './qualite.js?v=27'
 import { concrete, blockFinish, groundTint, timber, enamel, facades } from './matieres.js?v=15'
 
@@ -8,7 +8,7 @@ import { concrete, blockFinish, groundTint, timber, enamel, facades } from './ma
 export async function daylight(asset='lumiere',options={}) {
   if(!soigne) return ordinaire(asset)
   try {
-    const lighting = await (await import('./chantier.js?v=27')).chantier(asset==='lumiere'?'releve':'visite',options)
+    const lighting = await (await import('./chantier.js?v=28')).chantier(asset==='lumiere'?'releve':'visite',options)
     // Repris par model.js si la maquette a changé depuis le calcul de la lumière soignée.
     lighting.repli = () => ordinaire(asset)
     return lighting

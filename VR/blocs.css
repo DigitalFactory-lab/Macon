@@ -8,16 +8,22 @@
 #mesures dt{font-size:.78rem}
 #mesures dd{font-size:1.12rem;margin-top:2px;color:var(--ink);font-variant-numeric:tabular-nums}
 #mesures .recent dd{color:var(--purple)}
+#mesures p{grid-column:1/-1;margin:0;font-size:.95rem;color:var(--grey)}
 .saisie{justify-content:center;gap:8px}
 .saisie button{border-radius:14px;height:50px;min-width:64px;background:var(--blue);color:#fff;border:0;font-size:1rem}
 .saisie .primary{background:var(--purple);padding:0 22px;margin-left:8px}
-#nombre{width:118px;height:62px;border:2px solid var(--purple);border-radius:14px;font:700 2rem/1 Poppins,sans-serif;text-align:center;color:var(--ink);background:#fff;-moz-appearance:textfield;appearance:textfield;user-select:text}
-#nombre::-webkit-inner-spin-button{appearance:none}
-#nombre:focus{outline:3px solid var(--tape);outline-offset:2px}
+.saisie label{font-weight:600;font-size:.95rem;min-width:190px;text-align:left}
+.palettes,.reste{display:none}
+.livraison .palettes{display:flex;margin-bottom:8px}.livraison .reste{display:block}
+.livraison .saisie{justify-content:flex-start}
+.suites{display:flex;gap:8px;flex-wrap:wrap}
+#nombre,#palettes{width:118px;height:62px;border:2px solid var(--purple);border-radius:14px;font:700 2rem/1 Poppins,sans-serif;text-align:center;color:var(--ink);background:#fff;-moz-appearance:textfield;appearance:textfield;user-select:text}
+#nombre::-webkit-inner-spin-button,#palettes::-webkit-inner-spin-button{appearance:none}
+#nombre:focus,#palettes:focus{outline:3px solid var(--tape);outline-offset:2px}
 #plafond{margin:10px 0 0;text-align:center;color:var(--purple);font-weight:600;font-size:.9rem}
 .lien{border:0;background:none;height:34px;margin:8px auto 0;color:var(--blue);text-decoration:underline;text-underline-offset:4px;font-weight:500;font-size:.85rem}
 .bilan{margin:0;font-size:1.02rem;font-weight:500}
-.bilan b{font:700 1.9rem/1 Poppins,sans-serif;color:var(--purple);margin-right:2px;font-variant-numeric:tabular-nums}
+.bilan b{font:700 1.5rem/1.2 Poppins,sans-serif;color:var(--purple);margin-right:8px}
 #p-monter{text-align:center}
 #suite{margin:8px 0 0;color:var(--grey);font-size:.9rem}
 button.primary:hover:not(:disabled){background:var(--blue)}
@@ -28,12 +34,14 @@ button.primary:hover:not(:disabled){background:var(--blue)}
  #mesures div{display:flex;justify-content:space-between;align-items:baseline;gap:6px;padding:7px 10px}
  #mesures dt{font-size:.7rem}#mesures dd{font-size:.88rem}
  .saisie{gap:5px}.saisie button{min-width:48px;height:44px;padding:0 9px;font-size:.88rem}
- #nombre{width:84px;height:50px;font-size:1.5rem}
+ #nombre,#palettes{width:84px;height:50px;font-size:1.5rem}
+ .saisie label{width:100%;min-width:0;font-size:.85rem}
+ .suites{width:100%}.suites button{flex:1}
  .saisie .primary{width:100%;margin:6px 0 0}
  #entrer,#apres{width:100%}
 }
 @media(max-height:530px) and (orientation:landscape){
  #meter{padding:8px 12px;width:min(700px,96vw)}#etape,#suite{display:none}
  #mesures{margin-top:6px}#mesures div{display:flex;justify-content:space-between;align-items:baseline;padding:4px 9px}#mesures dt{font-size:.66rem}#mesures dd{font-size:.8rem}
- .saisie button{height:38px}#nombre{height:42px;font-size:1.3rem}.lien{height:24px;margin-top:3px}
+ .saisie button{height:38px}#nombre,#palettes{height:42px;font-size:1.3rem}.livraison .palettes{margin-bottom:4px}.lien{height:24px;margin-top:3px}
 }

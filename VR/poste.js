@@ -1,5 +1,5 @@
-import {cabin} from './cabine.js?v=27'
-export {rendu} from './cabine.js?v=27'
+import {cabin} from './cabine.js?v=28'
+export {rendu} from './cabine.js?v=28'
 import {equipment} from './equipement.js?v=14.1'
 import {plaque} from './formes.js?v=12'
 export function landmark(scene,ground){

@@ -1,39 +1,50 @@
 // Le mur de la mission « Combien de blocs ? » : il se monte bloc par bloc, à joints croisés, dans le chantier déjà éclairé.
-// Le parement a sa carte de lumière (sources/paysage/mur_neuf.py). Les autres faces ont leur lumière par sommet.
+// Le parement a sa carte de lumière (sources/paysage/mur_neuf.py et abri.py). Les autres faces ont leur lumière par sommet.
 import * as T from './three.js'
-import {geom} from './model.js?v=27'
+import {geom} from './model.js?v=28'
 import {concrete,blockFinish} from './matieres.js?v=15'
 import {debiter} from './planches.js?v=25'
-import {BLOC,pieces,poser,compte,pleins,rangs} from './murs.js?v=27'
+import {BLOC,PALETTE,pieces,poser,compte,pleins,rangs,contour} from './murs.js?v=28'
 
-// Angle gauche du mur, vu du jardin. Vers la droite, x diminue.
-export const ANGLE=10.63,AXE=-4.655,AVANT=AXE-BLOC.epais/2
-const PLACE=4,LIGNES=134,VERS=[.5753,.6786,-.4573],DIRECT=[1.62,1.43,1.22]
-const VIOLET=0x8c4292,ENCRE=0x2f3a48
-// Lumière d'une face selon son orientation : rouge, vert, bleu, part du soleil. Valeurs relevées sur les murs voisins.
-const JOUR={'0,1,0':[1.62,1.55,1.50,.679],'0,-1,0':[.10,.09,.08,0],'1,0,0':[1.25,1.16,1.07,.575],'-1,0,0':[.30,.32,.34,0],'0,0,1':[.29,.31,.34,0],'0,0,-1':[1.10,1.03,.96,.457]}
+// Tout se construit dans le repère du séjour : le mur suit x, son angle gauche est en ANGLE, x diminue vers la
+// droite, et la personne se tient du côté des z négatifs. Le mur du jardin est ensuite tourné d'un quart de tour.
+const ANGLE=10.63,AXE=-4.655,AVANT=AXE-BLOC.epais/2
+const FACADE=-1.75,GAUCHE=-9.8,SOL=-.115
+const PLACE=4,DIRECT=[1.62,1.43,1.22]
+const VIOLET=0x8c4292,AMBRE=0xffc24a
+// jour : lumière d'une face selon son orientation dans le chantier, rouge, vert, bleu, part du soleil.
+// plein : part du soleil d'un parement dégagé, sur 255. zone : où l'ombre du mur peut tomber.
+const LIEUX={
+ sejour:{fichier:'mur-neuf.dat?v=1',lignes:134,plein:117,scelle:true,zone:[4.6,10.66,AVANT-.02,-2.4],
+  jour:{'0,1,0':[1.62,1.55,1.50,.679],'0,-1,0':[.10,.09,.08,0],'1,0,0':[1.25,1.16,1.07,.575],'-1,0,0':[.30,.32,.34,0],'0,0,1':[.29,.31,.34,0],'0,0,-1':[1.10,1.03,.96,.457]}},
+ jardin:{fichier:'abri.dat?v=1',lignes:219,plein:147,tourne:true,zone:[-4.3,-1.4,-13.7,-8.1],loin:[-4.3,5.2,-13.9,-7.9],
+  jour:{'0,1,0':[1.53,1.47,1.42,.678],'0,-1,0':[.30,.26,.22,0],'1,0,0':[1.25,1.13,1.03,.575],'-1,0,0':[.28,.30,.29,0],'0,0,1':[.37,.37,.38,0],'0,0,-1':[1.01,.93,.84,.457]},
+  // Dalle de l'abri : x, z et hauteur. Livraison des palettes, à gauche du mur ; la quatrième place sert si quelqu'un se tient sur une autre.
+  dalle:{x:[-4.2,-1.55],z:[-13.6,-9.6],y:[-.18,0],ligne:134,rangs:85},livraison:[[.55,-9.55],[1.95,-9.55],[3.35,-9.55],[-1.35,-8.1]]}
+}
 const code=x=>Math.round(255*Math.sqrt(Math.min(1,Math.max(0,x)/2.25)))
 const hasard=n=>{const s=Math.sin(n*127.1+31.7)*43758.5453;return s-Math.floor(s)}
-
-// Emplacements des palettes pour les blocs en trop : centre, au sol. Aucune ne barre le passage de la porte.
-const PALETTES=[[7.42,-5.52],[8.75,-5.52],[9.98,-6.6],[8.2,-6.75]]
-const PAR_LIT=12,LITS=5
+const PAR_LIT=12
 
 // Boîtes assemblées dans une seule géométrie. soleil(u,y) : part du parement au soleil à cet endroit.
+// tourne : le quart de tour du mur du jardin. ici : les coordonnées sont déjà celles du chantier.
 class Tas{
- constructor(soleil){this.soleil=soleil;this.p=[];this.n=[];this.uv=[];this.c=[];this.u=[];this.l=[];this.fins=[]}
- // parement : la face avant suit la carte. bord : bout du mur exposé à gauche. creux : paroi d'alvéole.
- boite(x,y,z,l,h,e,{ton=1,teinte=[1,1,1],parement=false,bord=true,creux=false,ombre=1,trame=1.025}={}){
-  const g=new T.BoxGeometry(l,h,e),{position:q,normal:m}=g.attributes
+ constructor(lieu,soleil=()=>1,{ici=false,seul=false}={}){this.lieu=lieu;this.soleil=soleil;this.tourne=lieu.tourne&&!ici;this.seul=seul;this.p=[];this.n=[];this.uv=[];this.c=[];this.u=[];this.l=[];this.fins=[]}
+ // parement : la face avant suit la carte. bord : bout du mur exposé à gauche. creux : paroi d'alvéole. dessus : place d'un point du dessus dans la carte.
+ boite(x,y,z,l,h,e,{ton=1,teinte=[1,1,1],parement=false,bord=true,creux=false,ombre=1,trame=1.025,dessus=null}={}){
+  const g=new T.BoxGeometry(l,h,e),{position:q,normal:m}=g.attributes,{jour,lignes}=this.lieu
   for(const i of g.index.array){
-   const a=x+q.getX(i),b=y+q.getY(i),c=z+q.getZ(i),N=[m.getX(i),m.getY(i),m.getZ(i)],cle=N.map(v=>Math.round(v)+0).join()
-   this.p.push(a,b,c);this.n.push(N[0]*127,N[1]*127,N[2]*127,0);this.uv.push((N[0]?-c:a)/trame,(N[1]?-c:b)/trame)
+   const a=x+q.getX(i),b=y+q.getY(i),c=z+q.getZ(i),N=[m.getX(i),m.getY(i),m.getZ(i)].map(v=>Math.round(v)+0),face=N.join()
+   if(this.tourne){this.p.push(...(this.seul?[-c,b,a]:[FACADE+AVANT-c,b,a-ANGLE+GAUCHE]));this.n.push(-N[2]*127,N[1]*127,N[0]*127,0)}
+   else{this.p.push(a,b,c);this.n.push(N[0]*127,N[1]*127,N[2]*127,0)}
+   this.uv.push((N[0]?-c:a)/trame,(N[1]?-c:b)/trame)
    this.c.push(...teinte.map(t=>Math.min(255,238*ton*t)))
-   if(parement&&!creux&&cle==='0,0,-1'){
-    this.u.push(Math.max(0,ANGLE-a)/PLACE,Math.max(0,b)/2*128/LIGNES);this.l.push(0,0,0,0);continue
+   if(parement&&!creux&&face==='0,0,-1'){
+    this.u.push(Math.max(0,ANGLE-a)/PLACE,Math.max(0,b)/2*128/lignes);this.l.push(0,0,0,0);continue
    }
-   this.u.push(.5,132/LIGNES)
-   const J=JOUR[cle],cache=creux&&!N[1],vu=cache||!bord&&N[0]===1?0:parement?this.soleil(ANGLE-a,b):1
+   if(dessus&&face==='0,1,0'){this.u.push(...dessus(a,c));this.l.push(0,0,0,0);continue}
+   this.u.push(.5,132/lignes)
+   const J=jour[this.tourne?[-N[2]+0,N[1],N[0]].join():face],cache=creux&&!N[1],vu=cache||!bord&&N[0]===1?0:parement?this.soleil(ANGLE-a,b):1
    const k=ombre*(cache?(q.getY(i)>0?.42:.10):1)
    this.l.push(...[0,1,2].map(d=>code((J[d]-DIRECT[d]*J[3]*(1-vu))*k)),Math.round(255*J[3]*vu*(k<.99?0:1)))
   }
@@ -57,81 +68,113 @@ class Tas{
  }
 }
 const MORTIER={teinte:[.80,.79,.77]}
+// Place d'un bloc sur sa palette : trois dans la longueur, quatre dans la largeur, cinq lits.
+const surPalette=(x,z,k)=>[x+.4-(k%PAR_LIT%3)*.4,SOL+.14+.095+Math.floor(k/PAR_LIT)*.192,z-.3+Math.floor(k%PAR_LIT/3)*.2]
 
 export async function murNeuf(scene,lumiere){
- const octets=new Uint8Array(await geom('chantier/mur-neuf.dat?v=1'))
- const carte=new T.DataTexture(octets,256,LIGNES);carte.colorSpace=T.SRGBColorSpace;carte.magFilter=carte.minFilter=T.LinearFilter;carte.channel=1;carte.needsUpdate=true
- const soleil=(u,y)=>octets[(Math.min(127,Math.max(0,Math.floor(y*64)))*256+Math.min(255,Math.max(0,Math.floor(u*64))))*4+3]/117
+ for(const l of Object.values(LIEUX)){
+  const octets=new Uint8Array(await geom('chantier/'+l.fichier))
+  l.carte=new T.DataTexture(octets,256,l.lignes);l.carte.colorSpace=T.SRGBColorSpace;l.carte.magFilter=l.carte.minFilter=T.LinearFilter;l.carte.channel=1;l.carte.needsUpdate=true
+  l.soleil=(u,y)=>octets[(Math.min(127,Math.max(0,Math.floor(y*64)))*256+Math.min(255,Math.max(0,Math.floor(u*64))))*4+3]/l.plein
+ }
  const deja=n=>scene.getObjectByName(n)?.material
  // Avec l'ancien rendu (?qualite=normale), une matière simple suffit.
  const simple=(nom,map)=>{const m=new T.MeshBasicMaterial({map,vertexColors:true,color:nom==='bloc'?0xe6e4e0:0xffffff});if(nom==='bloc')blockFinish(m);return m}
- const matiere=nom=>lumiere?.neuf?lumiere.neuf(nom,carte,deja(nom)?.map):simple(nom,deja(nom)?.map)
- const blocs=matiere('bloc'),mortier=matiere('joint'),bois=matiere('bois')
+ const matiere=nom=>lumiere?.neuf?lumiere.neuf(nom,LIEUX.sejour.carte,deja(nom)?.map):simple(nom,deja(nom)?.map)
+ const blocs=matiere('bloc'),mortier=matiere('joint'),bois=matiere('bois'),beton=matiere('dalle')
  const racine=new T.Group();racine.name='Mur neuf';scene.add(racine)
- const violet=new T.MeshBasicMaterial({color:VIOLET}),voile=new T.MeshBasicMaterial({color:0xcdbcf0,transparent:true,opacity:.26,side:T.DoubleSide,depthWrite:false})
- let mur=null,liste=[],total=[],appui=0,maille=null,joints=null,amorce=null,cadre=null,appuis=null,fantome=null,tas=[],pose=null
- const X=u=>ANGLE-mur.amorce-u
- const retirer=o=>{if(!o)return;racine.remove(o);o.traverse(m=>m.geometry?.dispose())}
+ // Voile, contour et ombre de contact : dessinés dans le repère du séjour, puis déplacés d'un bloc.
+ const aides=new T.Group();racine.add(aides)
+ const violet=new T.MeshBasicMaterial({color:VIOLET}),ambre=new T.MeshBasicMaterial({color:AMBRE}),voile=new T.MeshBasicMaterial({color:0xcdbcf0,transparent:true,opacity:.26,side:T.DoubleSide,depthWrite:false})
+ let mur=null,lieu=null,liste=[],total=[],maille=null,joints=null,amorce=null,cadres=[],appuis=null,fantome=null,cerne=null,abri=null,palettes=[],pose=null
+ const X=u=>ANGLE-u
+ // D'une boîte du repère du séjour [x0,y0,z0,x1,y1,z1] à une boîte du chantier.
+ const monde=([a,b,c,d,e,f])=>lieu.tourne?[FACADE+AVANT-f,b,a-ANGLE+GAUCHE,FACADE+AVANT-c,e,d-ANGLE+GAUCHE]:[a,b,c,d,e,f]
+ const retirer=o=>{if(!o)return;o.removeFromParent();o.traverse(m=>m.geometry?.dispose())}
  const mesh=(g,m,nom,decouper=false)=>{const o=new T.Mesh(g,m);o.name=nom;o.renderOrder=-28;o.frustumCulled=false;if(decouper)g.setDrawRange(0,0);racine.add(o);return o}
 
  // Une pièce du mur et le mortier qui l'accompagne : sous le bloc, et à sa droite s'il a un voisin.
  function maconner(B,J,{u,l,r},n,voisin){
-  // Le bout gauche d'une pièce ne voit le jour qu'au bord de la porte ou de la fenêtre.
-  const y=.01+r*.2+.095,x=X(u+l/2),bord=u>.01&&pleins(mur,r).some(([a])=>Math.abs(a-u)<.01)
+  // Le bout gauche d'une pièce ne voit le jour qu'au bord d'une ouverture, ou au bout d'un mur libre.
+  const y=.01+r*.2+.095,x=X(u+l/2),bord=(u>.01||!lieu.scelle)&&pleins(mur,r).some(([a])=>Math.abs(a-u)<.01)
   B.bloc(x,y,AXE,l-.01,.84+.18*hasard(n*3+mur.long*7),{parement:true,bord})
   J.boite(x,r*.2+.005,AXE,l,.012,.182,{parement:true,bord:false,...MORTIER})
   if(voisin)J.boite(X(u+l),y,AXE,.012,.19,.182,{parement:true,bord:false,...MORTIER})
-  // Deux centimètres de jeu contre le mur de la maison, trois contre la cloison d'un mètre : du mortier.
-  if(u<.01&&!mur.amorce)J.boite(ANGLE+.01,y,AXE,.03,.2,.182,{bord:false,ombre:.55,...MORTIER})
-  if(u+l>mur.long-.01&&r<5)J.boite(X(mur.long)-.017,y,AXE+.022,.036,.2,.138,{bord:false,ombre:.8,...MORTIER})
+  if(!lieu.scelle)return
+  // Deux centimètres de jeu contre le mur de la maison : du mortier. À droite, le bout déjà monté ou la cloison.
+  if(u<.01)J.boite(ANGLE+.01,y,AXE,.03,.2,.182,{bord:false,ombre:.55,...MORTIER})
+  if(u+l>mur.long-.01){if(mur.amorce)J.boite(X(mur.long),y,AXE,.012,.19,.182,{parement:true,bord:false,...MORTIER});else cloison(J,r)}
  }
+ // Trois centimètres de jeu contre la cloison d'un mètre.
+ const cloison=(J,r)=>{if(r<5)J.boite(X(mur.long+mur.amorce)-.017,.01+r*.2+.095,AXE+.022,.036,.2,.138,{bord:false,ombre:.8,...MORTIER})}
  function choisir(m){
-  mur=m;liste=pieces(m);total=compte(m)
-  // La porte est posée d'avance ; la fenêtre attend les rangs qui la portent.
-  appui=liste.filter(p=>(p.r+1)*.2<=m.baie.bas+.01).length
-  for(const o of[maille,joints,amorce,cadre,appuis,fantome])retirer(o)
-  const B=new Tas(soleil),J=new Tas(soleil)
+  mur=m;lieu=LIEUX[m.lieu];liste=pieces(m);total=compte(m)
+  for(const k of[blocs,mortier,bois,beton])k.lightMap=lieu.carte
+  aides.rotation.y=lieu.tourne?-Math.PI/2:0;aides.position.set(lieu.tourne?FACADE+AVANT:0,0,lieu.tourne?GAUCHE-ANGLE:0);aides.updateMatrixWorld(true)
+  pose=null;for(const v of vols)v.o.visible=false
+  for(const o of[maille,joints,amorce,appuis,fantome,cerne,abri,...cadres.map(c=>c.o),...palettes.flatMap(p=>[p.o,p.p])])retirer(o)
+  const B=new Tas(lieu,lieu.soleil),J=new Tas(lieu,lieu.soleil)
   liste.forEach((p,i)=>{
    const q=liste[i+1],voisin=q&&q.r===p.r&&Math.abs(q.u-p.u-p.l)<.01
    maconner(B,J,p,i,voisin);B.fin();J.fin()
   })
   maille=mesh(B.geometrie(true),blocs,'Blocs neufs',true);maille.userData.fins=B.fins
   joints=mesh(J.geometrie(false),mortier,'Mortier neuf',true);joints.userData.fins=J.fins
-  // Amorce : un bout de mur déjà monté, contre le mur de la maison.
-  amorce=new T.Group();racine.add(amorce)
-  if(m.amorce){
-   const A=new Tas(soleil),K=new Tas(soleil)
-   for(let r=0;r<rangs(m);r++){
-    const l=r%2?[[0,.2],[.2,.2]]:[[0,.4]]
-    for(const [u,w] of l){
-     const y=.01+r*.2+.095,x=ANGLE-u-w/2
-     A.bloc(x,y,AXE,w-.01,.80+.18*hasard(r*5+u*31),{parement:true,bord:false});K.boite(x,r*.2+.005,AXE,w,.012,.182,{parement:true,bord:false,...MORTIER})
-     if(r%2&&!u)K.boite(ANGLE-.2,y,AXE,.012,.19,.182,{parement:true,bord:false,...MORTIER})
-    }
-   }
-   for(const [t,mat,g] of[[A,blocs,true],[K,mortier,false]]){const o=new T.Mesh(t.geometrie(g),mat);o.frustumCulled=false;amorce.add(o)}
-  }
-  huisserie();socle();spectre();vider()
+  temoin();dalle();cadres=m.baies.map(huisserie);socle();fantome=null
+  palettes=m.commande?lieu.livraison.map(palette):[]
+  vider()
  }
- // Cadre en bois dans l'ouverture.
- function huisserie(){
-  const b=mur.baie,F=new Tas(soleil),s=.07,e=.12,cx=X(b.u+b.large/2),h=b.haut-b.bas,o={parement:true,ombre:1}
+ // Bout de mur déjà monté, à droite et au soleil : le binôme y compte les blocs.
+ function temoin(){
+  amorce=cerne=null
+  if(!mur.amorce)return
+  const A=new Tas(lieu,lieu.soleil),K=new Tas(lieu,lieu.soleil),L=mur.long+mur.amorce
+  amorce=new T.Group();racine.add(amorce)
+  for(let r=0;r<rangs(mur);r++){
+   const y=.01+r*.2+.095
+   for(let u=mur.long;u<L-.01;){
+    const d=r%2?.2:0,fin=Math.min(L,Math.round((Math.floor((u+d)/.4+1e-6)+1)*400-d*1000)/1000),w=fin-u,x=X(u+w/2)
+    A.bloc(x,y,AXE,w-.01,.84+.18*hasard(r*5+u*31),{parement:true,bord:u<mur.long+.01});K.boite(x,r*.2+.005,AXE,w,.012,.182,{parement:true,bord:false,...MORTIER})
+    if(fin<L-.01)K.boite(X(fin),y,AXE,.012,.19,.182,{parement:true,bord:false,...MORTIER})
+    u=fin
+   }
+   cloison(K,r)
+  }
+  for(const [t,mat,g] of[[A,blocs,true],[K,mortier,false]]){const o=new T.Mesh(t.geometrie(g),mat);o.renderOrder=-28;o.frustumCulled=false;amorce.add(o)}
+  // La cloison voisine est dans le même plan : un trait clair montre où s'arrête le bout à compter.
+  cerne=new T.Group();aides.add(cerne)
+  for(const [a,b,c,d] of [[mur.long,.008,L,.008],[mur.long,mur.haut,L,mur.haut],[mur.long,.008,mur.long,mur.haut],[L,.008,L,mur.haut]])trait(cerne,ambre,a,b,c,d,.006)
+ }
+ function trait(groupe,m,a,b,c,d,avance){const o=new T.Mesh(new T.BoxGeometry(c-a+.016,d-b+.016,.014),m);o.position.set(X((a+c)/2),(b+d)/2,AVANT-avance);groupe.add(o)}
+ // Dalle de l'abri de jardin, posée sur la terre.
+ function dalle(){
+  abri=null
+  const d=lieu.dalle
+  if(!d)return
+  const F=new Tas(lieu,()=>1,{ici:true}),[x0,x1]=d.x,[z0,z1]=d.z,[y0,y1]=d.y
+  F.boite((x0+x1)/2,(y0+y1)/2,(z0+z1)/2,x1-x0,y1-y0,z1-z0,{ton:.69,teinte:[1,.985,.955],trame:3.65,
+   dessus:(a,c)=>[(.5+(z1-c)/(z1-z0)*127)/256,(d.ligne+.5+(x1-a)/(x1-x0)*(d.rangs-1))/lieu.lignes]})
+  abri=mesh(F.geometrie(false),beton,'Dalle neuve')
+ }
+ // Cadre en bois dans une ouverture. Celui d'une fenêtre attend les rangs qui le portent.
+ function huisserie(b){
+  const F=new Tas(lieu,lieu.soleil),s=.07,e=.12,cx=X(b.u+b.large/2),h=b.haut-b.bas,o={parement:true,ombre:1}
   for(const d of[-1,1])F.boite(cx+d*(b.large-s)/2,b.bas+h/2,AXE,s,h,e,o)
   F.boite(cx,b.haut-s/2,AXE,b.large-2*s,s,e,o)
   if(b.genre==='fenêtre')F.boite(cx,b.bas+s/2,AXE,b.large-2*s,s,e,o)
   const g=F.geometrie(false);if(bois.userData.planches)debiter(g)
-  cadre=mesh(g,bois,'Huisserie')
+  return {o:mesh(g,bois,'Huisserie'),appui:liste.filter(p=>(p.r+1)*.2<=b.bas+.01).length}
  }
- // Ombre de contact au pied du mur, côté jardin.
+ // Ombre de contact au pied du mur, du côté de la personne.
  function socle(){
   const c=document.createElement('canvas');c.width=4;c.height=64
   const k=c.getContext('2d'),d=k.createLinearGradient(0,0,0,64);d.addColorStop(0,'rgba(16,20,28,0)');d.addColorStop(1,'rgba(16,20,28,.5)');k.fillStyle=d;k.fillRect(0,0,4,64)
-  const m=new T.MeshBasicMaterial({map:new T.CanvasTexture(c),transparent:true,depthWrite:false});appuis=new T.Group();racine.add(appuis)
+  const m=new T.MeshBasicMaterial({map:new T.CanvasTexture(c),transparent:true,depthWrite:false});appuis=new T.Group();aides.add(appuis)
   for(const [a,b] of pleins(mur,0)){const o=new T.Mesh(new T.PlaneGeometry(b-a,.18),m);o.rotation.x=-Math.PI/2;o.position.set(X((a+b)/2),.005,AVANT-.09);o.userData.fin=b;appuis.add(o)}
  }
- // Ce qui reste à monter, en transparence, cerné de violet. fait : pièces déjà posées.
+ // Ce qui reste à monter, en transparence, cerné de violet.
  function spectre(){
-  retirer(fantome);fantome=new T.Group();racine.add(fantome)
+  retirer(fantome);fantome=new T.Group();aides.add(fantome)
   const n=pose?pose.k:maille?.userData.k||0,r=n<liste.length?liste[n].r:rangs(mur),u0=n<liste.length?liste[n].u:0
   for(let q=r;q<rangs(mur);q++){
    // Rangs identiques regroupés en une seule bande.
@@ -144,110 +187,113 @@ export async function murNeuf(scene,lumiere){
    q=h-1
   }
   if(n>=liste.length)return
-  const trait=(a,b,c,d)=>{const o=new T.Mesh(new T.BoxGeometry(Math.abs(c-a)+.016,Math.abs(d-b)+.016,.014),violet);o.position.set(X((a+c)/2),(b+d)/2,AVANT-.004);fantome.add(o)}
-  const b=mur.baie,L=mur.long,H=mur.haut,g=b.u,d=b.u+b.large
-  if(b.genre==='porte'){
-   for(const [p,q] of pleins(mur,0)){trait(p,.008,q,.008);trait(p,.008,p,H);trait(q,.008,q,H);trait(p,H,q,H)}
-  }else{
-   trait(0,.008,L,.008);trait(0,.008,0,H);trait(L,.008,L,H);trait(0,H,g,H);trait(d,H,L,H);trait(g,b.bas,g,H);trait(d,b.bas,d,H);trait(g,b.bas,d,b.bas)
-  }
+  for(const [a,b,c,d] of contour(mur))trait(fantome,violet,a,Math.max(.008,b),c,Math.max(.008,d),.004)
  }
  function montrer(k){
   maille.userData.k=k
   for(const o of[maille,joints])o.geometry.setDrawRange(0,k?o.userData.fins[k-1]:0)
   const p=liste[k-1];for(const o of appuis.children)o.visible=!!p&&(p.r>0||p.u+p.l>=o.userData.fin-.01)
-  cadre.visible=k>=appui
+  for(const c of cadres)c.o.visible=k>=c.appui
+  if(cerne)cerne.visible=k<liste.length
   ombrer(k)
  }
- // Boîtes qui font de l'ombre sur le chantier : le mur monté, l'amorce et les palettes.
+ // Boîtes qui font de l'ombre sur le chantier : le mur monté, le bout déjà monté et les palettes.
  function ombrer(k){
   if(!lumiere?.ombres)return
-  const z0=AVANT,z1=AXE+BLOC.epais/2,l=[],b=mur.baie,boite=(a,c,y0,y1)=>{if(y1-y0>.01&&c-a>.01)l.push([X(c),y0,z0,X(a),y1,z1])}
-  if(mur.amorce)l.push([X(0),0,z0,ANGLE,mur.haut,z1])
-  const p=liste[k-1],suite=liste[k],r=!p?0:suite&&suite.r===p.r?p.r:p.r+1,h=r*.2
-  if(b.bas>.01)boite(0,mur.long,0,Math.min(h,b.bas))
-  for(const [a,c] of pleins(mur,rangs(mur)-1))boite(a,c,b.bas,h)
-  if(p&&r===p.r)for(const [a,c] of pleins(mur,r))boite(a,Math.min(c,p.u+p.l),h,h+.2)
-  const mince=tas.filter(t=>t.k)
-  for(const t of mince)l.push([t.x-.6,.0,t.z-.4,t.x+.6,.14+Math.ceil(t.k/PAR_LIT)*.192,t.z+.4])
-  lumiere.ombres.poser(l,[4.6,10.66,mince.length?-7.4:z0-.02,-2.4])
+  const z0=AVANT,z1=AXE+BLOC.epais/2,l=[],boite=(a,c,y0,y1)=>{if(y1-y0>.01&&c-a>.01)l.push(monde([X(c),y0,z0,X(a),y1,z1]))}
+  if(mur.amorce)l.push(monde([X(mur.long+mur.amorce),0,z0,X(mur.long),mur.haut,z1]))
+  const p=liste[k-1],suite=liste[k],r=!p?0:suite&&suite.r===p.r?p.r:p.r+1
+  // Rangs finis, regroupés tant que leurs parties pleines sont les mêmes ; puis le rang en cours.
+  for(let q=0;q<r;q++){let h=q+1;const cle=JSON.stringify(pleins(mur,q));while(h<r&&JSON.stringify(pleins(mur,h))===cle)h++;for(const [a,c] of pleins(mur,q))boite(a,c,q*.2,h*.2);q=h-1}
+  if(p&&r===p.r)for(const [a,c] of pleins(mur,r))boite(a,Math.min(c,p.u+p.l),r*.2,r*.2+.2)
+  const servies=palettes.filter(t=>t.k)
+  l.splice(lumiere.ombres.boites-servies.length)
+  for(const t of servies)l.push([t.x-.6,SOL,t.z-.4,t.x+.6,SOL+.14+Math.ceil(t.k/PAR_LIT)*.192,t.z+.4])
+  lumiere.ombres.poser(l,servies.length?lieu.loin:lieu.zone)
  }
- function palette(x,z){
-  const F=new Tas(soleil);for(const d of[-.54,0,.54])F.boite(x+d,.0575,z,.12,.115,.8);for(let i=0;i<6;i++)F.boite(x,.1275,z+.345-i*.138,1.2,.025,.11)
-  const g=F.geometrie(false);if(bois.userData.planches)debiter(g);return mesh(g,bois,'Palette')
+ // Palette pleine, préparée d'avance et cachée jusqu'à la livraison.
+ function palette([x,z],n){
+  const F=new Tas(lieu,()=>1,{ici:true}),B=new Tas(lieu,()=>1,{ici:true})
+  for(const d of[-.54,0,.54])F.boite(x+d,SOL+.0575,z,.12,.115,.8);for(let i=0;i<6;i++)F.boite(x,SOL+.1275,z+.345-i*.138,1.2,.025,.11)
+  for(let k=0;k<PALETTE;k++){B.bloc(...surPalette(x,z,k),.39,.84+.18*hasard(k*7+n*13));B.fin()}
+  const g=F.geometrie(false);if(bois.userData.planches)debiter(g)
+  const p=mesh(g,bois,'Palette'),o=mesh(B.geometrie(true),blocs,'Blocs livrés',true);o.userData.fins=B.fins;p.visible=o.visible=false
+  return {x,z,k:0,o,p}
  }
- function empiler(n,tete){
-  const libres=PALETTES.filter(([x,z])=>!tete||Math.hypot(tete.x-x,tete.z-z)>1.15)
-  let i=0
-  while(n>0&&libres[i]){
-   const [x,z]=libres[i++],m=Math.min(n,PAR_LIT*LITS),B=new Tas(soleil)
-   for(let k=0;k<m;k++){const lit=Math.floor(k/PAR_LIT),q=k%PAR_LIT;B.bloc(x+.4-(q%3)*.4,.14+.095+lit*.192,z-.3+Math.floor(q/3)*.2,.39,.84+.18*hasard(k*7+x*13));B.fin()}
-   const o=mesh(B.geometrie(true),blocs,'Blocs en trop',true);o.userData.fins=B.fins
-   tas.push({x,z,n:m,k:0,o,p:palette(x,z)});n-=m
-  }
+ function charger(t,k){t.k=k;t.o.visible=k>0;if(k)t.o.geometry.setDrawRange(0,t.o.userData.fins[k-1])}
+ function livrer(nb,tete){
+  const libres=palettes.filter(({x,z})=>!tete||Math.hypot(tete.x-x,tete.z-z)>1.1),l=[...libres,...palettes.filter(p=>!libres.includes(p))].slice(0,nb)
+  for(const t of l){t.p.visible=true;charger(t,PALETTE)}
+  return l
  }
- // Blocs en vol : au plus trois à la fois, au-dessus de leur place.
+ // Blocs en vol : au plus quatre à la fois, au-dessus de leur place, ou venant de la palette.
  const vols=[]
  function vol(l){
-  let v=vols.find(v=>v.libre&&v.l===l)
-  if(!v){const B=new Tas(()=>1);B.bloc(0,0,0,l-.01,.95);v={l,o:new T.Mesh(B.geometrie(true),blocs),libre:true};v.o.frustumCulled=false;v.o.visible=false;racine.add(v.o);vols.push(v)}
+  let v=vols.find(v=>v.libre&&v.l===l&&v.lieu===lieu)
+  if(!v){const B=new Tas(lieu,()=>1,{seul:true});B.bloc(0,0,0,l-.01,.95);v={l,lieu,o:new T.Mesh(B.geometrie(true),blocs),libre:true};v.o.frustumCulled=false;v.o.visible=false;racine.add(v.o);vols.push(v)}
   v.libre=false;return v
  }
  function vider(){
-  if(pose)for(const v of pose.enVol){v.v.libre=true;v.v.o.visible=false}
+  for(const v of vols){v.libre=true;v.o.visible=false}
   pose=null
-  for(const t of tas){retirer(t.o);retirer(t.p)}
-  tas=[];montrer(0);spectre()
+  for(const t of palettes){t.p.visible=false;charger(t,0)}
+  montrer(0);spectre()
  }
- // Lance la pose. tete : position de la personne, pour ne pas poser une palette sur ses pieds.
+ // Lance la pose de n blocs. Avec une commande, ils arrivent sur des palettes entières et partent de là.
+ // tete : position de la personne, pour ne pas poser une palette sur ses pieds.
  function monter(n,{tete=null,cue=()=>{},fini=()=>{}}={}){
   vider()
-  const r=poser(mur,n),nb=r.pieces+r.reste
-  pose={...r,k:0,j:0,t:0,suivant:0,pas:Math.min(.085,9/Math.max(1,nb)),chute:.24,enVol:[],cue,fini,tete,dernier:-1}
+  const r=poser(mur,n)
+  pose={...r,k:0,j:0,t:0,suivant:mur.commande?.9:0,pas:Math.min(.085,9/Math.max(1,r.pieces)),chute:mur.commande?.42:.24,enVol:[],cue,fini,pris:0,servies:mur.commande?livrer(n/PALETTE,tete):[]}
+  if(pose.servies.length){cue('stone',.6);ombrer(0)}
  }
- function cible(i){
-  if(i<pose.pieces){const p=liste[i];return {x:X(p.u+p.l/2),y:.01+p.r*.2+.095,z:AXE,l:p.l}}
-  let k=i-pose.pieces
-  for(const t of tas){if(k<t.n){const lit=Math.floor(k/PAR_LIT),q=k%PAR_LIT;return {x:t.x+.4-(q%3)*.4,y:.14+.095+lit*.192,z:t.z-.3+Math.floor(q/3)*.2,l:.4,t}}k-=t.n}
-  return null
+ // Le bloc suivant quitte la palette, du dessus vers le dessous. Deux demi-blocs sortent d'un seul bloc.
+ function prendre(i){
+  const p=pose;let de=null
+  while(p.pris<total[i]){const t=p.servies.find(t=>t.k);if(!t)break;de=surPalette(t.x,t.z,t.k-1);charger(t,t.k-1);p.pris++;p.de=de}
+  return de||p.de||null
  }
  // À chaque image. Rend vrai tant que le mur n'est pas fini.
  function avancer(dt){
   if(!pose)return false
-  const p=pose,nb=p.pieces+p.reste;p.t+=Math.min(.6,dt)
-  // Les palettes arrivent quand le mur est complet.
-  if(p.reste&&!tas.length&&p.k>=p.pieces){empiler(p.reste,p.tete);p.suivant=Math.max(p.suivant,p.t+.35)}
-  while(p.j<nb&&p.t>=p.suivant&&p.enVol.length<4){
-   if(p.j>=p.pieces&&!tas.length)break
-   const c=cible(p.j);if(!c){p.j=nb;break}
-   const v=vol(c.l);p.enVol.push({v,c,i:p.j,t0:p.suivant});p.j++;p.suivant=Math.max(p.suivant+p.pas,p.t-.1)
+  const p=pose;p.t+=Math.min(.6,dt)
+  while(p.j<p.pieces&&p.t>=p.suivant&&p.enVol.length<4){
+   const q=liste[p.j],[x,y,z]=monde([X(q.u+q.l/2),.01+q.r*.2+.095,AXE,0,0,AXE]),v=vol(q.l)
+   p.enVol.push({v,c:{x,y,z},de:p.servies.length?prendre(p.j):null,i:p.j,t0:p.suivant});p.j++;p.suivant=Math.max(p.suivant+p.pas,p.t-.1)
   }
   let change=false
-  p.enVol=p.enVol.filter(e=>{
-   const a=(p.t-e.t0)/p.chute
-   if(a>=1){
-    e.v.libre=true;e.v.o.visible=false;change=true
-    if(e.i<p.pieces)p.k=Math.max(p.k,e.i+1);else{const t=e.c.t;t.k++;t.o.geometry.setDrawRange(0,t.o.userData.fins[t.k-1])}
-    p.cue('stone',.34+.12*hasard(e.i));return false
-   }
-   e.v.o.visible=true;e.v.o.position.set(e.c.x,e.c.y+.32*(1-a)*(1-a),e.c.z);return true
+  p.enVol=p.enVol.filter(({v,c,de,i,t0})=>{
+   const a=(p.t-t0)/p.chute
+   if(a>=1){v.libre=true;v.o.visible=false;change=true;p.k=Math.max(p.k,i+1);p.cue('stone',.34+.12*hasard(i));return false}
+   v.o.visible=true
+   if(de){const b=a*a*(3-2*a);v.o.position.set(de[0]+(c.x-de[0])*b,de[1]+(c.y-de[1])*b+Math.sin(Math.PI*b)*.7,de[2]+(c.z-de[2])*b);v.o.rotation.y=(1-b)*Math.PI/2}
+   else{v.o.position.set(c.x,c.y+.32*(1-a)*(1-a),c.z);v.o.rotation.y=0}
+   return true
   })
   if(change){montrer(p.k);const s=liste[p.k-1],f=liste[p.k];if(!f||s&&f.r>s.r||p.k<2)spectre()}
-  if(p.j>=nb&&!p.enVol.length){const {complet,reste,poses,fini}=p,r={complet,reste,poses};maille.userData.k=p.k;pose=null;montrer(r.complet?liste.length:maille.userData.k);spectre();fini(r)}
+  if(p.j>=p.pieces&&!p.enVol.length){
+   // Un bloc entamé pour un demi quitte aussi la palette.
+   const {complet,fini}=p;maille.userData.k=p.k;pose=null;montrer(complet?liste.length:maille.userData.k);spectre();fini()
+  }
   return !!pose
  }
  // Tout de suite, sans attendre la chute des blocs.
  function finir(){for(let i=0;pose&&i<6000;i++)avancer(.1)}
  return {racine,choisir,vider,monter,avancer,finir,
   get enCours(){return !!pose},
-  // Blocs entamés jusqu'ici, pour le compteur du panneau.
-  get poses(){const k=maille?.userData.k||0;return k?total[k-1]:0},
-  // Emprise au sol des parties pleines et des palettes, pour les déplacements.
-  get obstacles(){
-   const l=pleins(mur,0).map(([a,b])=>[X(b),AVANT,X(a),AXE+BLOC.epais/2]);if(mur.amorce)l.push([X(0),AVANT,ANGLE,AXE+BLOC.epais/2])
-   return [...l,...tas.map(t=>[t.x-.6,t.z-.4,t.x+.6,t.z+.4])]
+  // Place un groupe dans le plan du mur : x vers la droite depuis la partie à monter, y en haut, z vers la personne.
+  placer(g){
+   if(lieu.tourne){g.rotation.y=Math.PI/2;g.position.set(FACADE,0,GAUCHE)}
+   else{g.rotation.y=Math.PI;g.position.set(ANGLE,0,AVANT)}
+   g.updateMatrixWorld(true)
   },
-  repere:{x:ANGLE,z:AVANT},
-  get decalage(){return mur.amorce}
+  // Blocs restés sur les palettes, pour les essais.
+  get restes(){return palettes.reduce((s,t)=>s+t.k,0)},
+  // Emprise au sol du mur ou de la dalle, et des palettes, pour les déplacements : [x min, z min, x max, z max].
+  get obstacles(){
+   const z1=AXE+BLOC.epais/2,l=lieu.dalle?[[lieu.dalle.x[0],lieu.dalle.z[0],lieu.dalle.x[1],lieu.dalle.z[1]]]:pleins(mur,0).map(([a,b])=>[X(b),AVANT,X(a),z1])
+   if(mur.amorce)l.push([X(mur.long+mur.amorce),AVANT,X(mur.long),z1])
+   return [...l,...palettes.filter(t=>t.p.visible).map(t=>[t.x-.6,t.z-.4,t.x+.6,t.z+.4])]
+  }
  }
 }

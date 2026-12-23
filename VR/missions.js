@@ -1,6 +1,6 @@
 import {methodes} from './demarche.js?v=10'
 import {jobs,sites} from './ordre.js?v=14.1'
-import {calculBlocs} from './calcul-blocs.js?v=27'
+import {calculBlocs} from './calcul-blocs.js?v=28'
 const $ = s=>document.querySelector(s)
 const root = $('#app')
 const icon = path=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg>`
@@ -55,7 +55,7 @@ function home(){
  ${[
  ['vestiaire.webp?v=18','Le vestiaire et le mannequin','Inspectez les équipements et préparez le mannequin pour le mortier et la découpe d’un bloc.','Fiches de prévention'],
  ['baie.webp?v=17','Le séjour côté jardin','Retrouvez deux cotes manquantes, guidez votre collègue sur le chantier et expliquez les écarts.','Plan et relevés'],
- ['blocs.webp?v=1','Un mur en blocs en train de se monter dans la maison','Mesurez un mur, calculez le nombre de blocs et montez-le avec ce nombre exact.','Page de calcul']
+ ['blocs.webp?v=1','Un mur en blocs en train de se monter dans la maison','Mesurez un mur, calculez le nombre de blocs et commandez-les. Trois murs, de plus en plus difficiles.','Page de calcul']
  ].map(([src,alt,body,tools],i)=>`<a class="feature" href="#mission-0${i+1}">
  <div class="photo"><img src="${src}?v=17" alt="${alt}"><small>Mission 0${i+1}</small></div>
  <div class="story"><h3>${titles[i+1]}</h3><p>${body}</p><div class="equipment"><span>${vr} Casque VR</span><span>${screen} ${tools}</span><b>${arrow}</b></div></div></a>`).join('')}
@@ -79,7 +79,7 @@ function companion(){
  <div class="pair equal trois">${[
   [1,'Consultez les consignes et les documents professionnels pendant que votre collègue examine les équipements.','documents','Fiches de prévention'],
   [4,'Retrouvez les cotes A et B et consignez les mesures annoncées depuis le chantier.','plan','Plan et relevés'],
-  [9,'Notez les mesures annoncées, puis trouvez le nombre de blocs avec la règle de trois.','blocs','Page de calcul']
+  [9,'Dessinez le mur que votre collègue décrit, puis trouvez le nombre de blocs avec la règle de trois.','blocs','Page de calcul']
  ].map(([picto,texte,route,nom],i)=>`<article class="panel">
  ${symbol(picto)}<small>Mission 0${i+1}</small><h2>${titles[i+1]}</h2>
  <p>${texte}</p>
@@ -96,14 +96,14 @@ const briefs={
   casque:'Ouvre le chantier, puis choisis « Entrer en VR ». Tu démarres dans la rue. Passe le portail et rejoins la baie indiquée. Sur écran, sélectionne la façade. L’historique garde tes trois dernières mesures par façade. En VR, regarde la montre à ton poignet gauche, vise « Quitter la VR » et presse la gâchette pour revenir sur écran.',page:'mesure.html?v=16&amp;depart=rue',ouvrir:'Ouvrir le chantier',
   route:'plan',label:'Plan et relevés',code:'binome.png?v=12',
   ref:'Support · Forem Formation / Construform, Lecture de plans bâtiments, p. 3 à 9, 16 et 20. Les écarts de la maquette sont pédagogiques.'},
- 3:{titre:['Combien','de blocs ?'],intro:'Il reste un mur à monter dans le séjour. Le chef d’équipe vous demande combien de blocs il faut, pour ne pas en manquer et ne pas en rapporter.',
+ 3:{titre:['Combien','de blocs ?'],intro:'Il reste trois murs à monter. Le chef d’équipe vous demande combien de blocs il faut, pour ne pas en manquer et ne pas en rapporter.',
   etapes:[
-   ['Mesurer','Dans le casque, relie deux repères face à face : la longueur et la hauteur du mur, puis la largeur et la hauteur de l’ouverture. Annonce chaque mesure à voix haute.'],
-   ['Calculer','Sur la tablette, note les mesures et cherche le nombre de blocs avec la règle de trois.'],
-   ['Monter','Dans le casque, entre le nombre annoncé. Le mur se monte avec ce nombre exact.'],
-   ['Expliquer','Le mur reste ouvert ou des blocs restent sur la palette ? Cherchez ensemble d’où vient l’écart et recommencez. Échangez les rôles pour le mur suivant.']],
+   ['Mesurer','Au mur 1, relie les repères deux par deux. Aux murs suivants, choisis toi-même ce qu’il faut mesurer. Annonce chaque mesure et décris le mur à voix haute.'],
+   ['Calculer','Sur la tablette, dessine ce que ton collègue te décrit, note les mesures et cherche le nombre de blocs avec la règle de trois.'],
+   ['Monter','Dans le casque, entre le nombre annoncé. Le panneau dit si le mur est fini, pas fini, ou s’il y a trop de blocs. Il ne donne jamais le bon nombre.'],
+   ['Expliquer','Cherchez ensemble d’où vient l’écart, refaites le calcul et passez une nouvelle commande. Échangez les rôles pour le mur suivant.']],
   aide:['Pourquoi la règle de trois ?','Chaque mètre carré (m²) de mur demande le même nombre de blocs. Si tu sais combien il en faut pour une surface, tu peux le trouver pour une autre.'],
-  casque:'Ouvre le chantier, puis choisis « Entrer en VR ». Tu arrives face au mur à monter. Le panneau à droite du mur te guide. Il y a trois murs, de plus en plus difficiles.',page:'blocs.html?v=16',ouvrir:'Ouvrir le chantier',
+  casque:'Ouvre le chantier, puis choisis « Entrer en VR ». Tu arrives face au premier mur. Le panneau à droite du mur te guide. Le troisième mur est au jardin : les blocs y arrivent par palettes entières.',page:'blocs.html?v=16',ouvrir:'Ouvrir le chantier',
   route:'blocs',label:'Page de calcul',code:'blocs.png?v=1',
   ref:'Exercice de calcul. Les dimensions comprennent les joints. Le compte ne prévoit pas de réserve pour la casse et les coupes.'}
 }

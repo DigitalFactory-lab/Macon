@@ -1,5 +1,5 @@
 import {FrontSide,Box3,Color,Sphere,Vector3} from './three.js'
-import {origin} from './cabine.js?v=27'
+import {origin} from './cabine.js?v=28'
 
 // Moins de travail pour le casque, sans rien changer à l'image :
 // ce qui cache est dessiné avant ce qui est caché, les faces arrière des formes fermées sont laissées
