@@ -1,4 +1,4 @@
-{"version":"4962456903f2","date":"2026-12-23","fichiers":[
+{"version":"3b626fefa6f6","date":"2026-12-23","fichiers":[
 ["Declic-Chantier-VR-RDC.pdf",58178,"bd0ac0bd2796"],
 ["a0.webp",85290,"7f10df2a57bf"],
 ["a1.webp",71604,"82a98e80ccdf"],
@@ -48,7 +48,7 @@
 ["eclairage-visite.dat",464123,"6ec4e7490398"],
 ["eclairage-visite.webp",138782,"55b560d34cbb"],
 ["equipement.js",4140,"27110466c586"],
-["essai.html",2974,"1ff8e26f8c00"],
+["essai.html",2974,"1cc5f868bade"],
 ["essai.js",23135,"30237ba7a360"],
 ["etabli.js",3124,"369ed72004dc"],
 ["feuillage0.webp",344770,"543f080d33d8"],
@@ -66,7 +66,7 @@
 ["formes.js",3785,"de3f82cad6cd"],
 ["gestes.js",8040,"7710bf7b26b3"],
 ["hors-ligne.js",8382,"9f04c6b4814e"],
-["index.html",1582,"dc1d87cf88d2"],
+["index.html",1582,"653eaedba640"],
 ["inflate.js",89198,"8cc1f687e015"],
 ["inspection.webp",929488,"a445ab665f2d"],
 ["interieur.webp",492848,"28ffe4b630bb"],
@@ -108,8 +108,8 @@
 ["mesure.css",8483,"f3d69a4f2840"],
 ["mesure.html",6860,"af4b7692f7a8"],
 ["mesure.js",13032,"33224db9614e"],
-["missions.css",20647,"4c4f56ec0be7"],
-["missions.js",34844,"51b806b09321"],
+["missions.css",20634,"c703b988a110"],
+["missions.js",34813,"ed9cadbf891b"],
 ["model.js",9406,"3872e43a4a79"],
 ["modeles.js",2746,"b1610fb1f040"],
 ["mur-neuf.js",19528,"546cedfa8ac0"],
@@ -135,6 +135,8 @@
 ["pictos/07.svg",481,"f83a14fb3e26"],
 ["pictos/08.svg",535,"543ac75641d4"],
 ["pictos/09.svg",553,"2183cc8702cf"],
+["pictos/10.svg",570,"c70539b823ac"],
+["pictos/11.svg",839,"9f9b75aee3fb"],
 ["plan-rdc.webp",92856,"509cad04b581"],
 ["planches.js",7812,"138ee26ee3b9"],
 ["pointeur-jardin.webp",157336,"3911cc859cd5"],
@@ -172,7 +174,7 @@
 ["vestiaire.html",5125,"a26f493818fa"],
 ["vestiaire.js",12197,"7d95090962cd"],
 ["vestiaire.webp",93866,"8028ae4e80ba"],
-["visite-simple.html",2816,"b14aebc02a16"],
+["visite-simple.html",2816,"1e6722e3c205"],
 ["visite.css",4341,"837fb65669cc"],
 ["visite.dat",1252290,"c7028c8c26ab"],
 ["visite.html",2470,"56a7646ecc79"],
@@ -196,5 +198,5 @@
 ["voisins/voisinage.dat",342866,"c36c58365a70"],
 ["voisins/voisinage.json",546,"4b3f884e30f8"],
 ["vr-mesure.js",5067,"7bbd79b0c0ff"],
-["vr.html",3018,"c83b484f982d"]
+["vr.html",3018,"3a7e1e93a24c"]
 ]}

@@ -282,3 +282,10 @@ Retour d’essai : le mannequin ressemblait à un pantin, les chaussures et les 
 - **`hors-ligne.js`** · Télécharge, vérifie chaque fichier par son empreinte, reprend après une coupure. Un appareil préparé se met à jour quand on ouvre l’accueil avec Internet : seuls les fichiers changés sont repris.
 - **À chaque publication** · Lancer `python3 -I VR/sources/hors-ligne.py` en tout dernier. Il dresse `hors-ligne.json`, et `tests/hors-ligne.test.mjs` contrôle qu’elle est à jour. En cas d’oubli, la copie prend ce que le site sert et retrouve les fichiers cités dans les pages et les modules, mais pas ceux dont le nom est composé dans le code.
 - Essayé serveur coupé dans Chrome et dans Firefox 102, jusqu’à l’entrée en VR avec un casque simulé. À confirmer sur le HTC et le Quest.
+
+## 23 décembre 2026 · Accueil sans missions en construction
+
+- Les missions 04 à 08, annoncées « en construction », ne seront pas réalisées : leurs cartes sont retirées de l’accueil.
+- La même rangée mène maintenant aux pages qui existent : prise en main, visite libre, espace binôme, plan à imprimer et travail sans Internet (`.raccourcis`, dans `missions.css`). Deux pictogrammes ajoutés, `10.svg` et `11.svg`.
+- Une nouvelle mission s’ajoute à la liste de `home()` seulement quand elle est prête.
+- Les anciens exercices sur tablette restent dans `missions.js` (`#mission-05` à `#mission-08`), sans lien depuis l’accueil.
