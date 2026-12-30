@@ -1,8 +1,8 @@
 import * as T from './three.js'
-import {gear} from './tenue.js?v=29'
+import {gear} from './tenue.js?v=31'
 import {soin} from './finitions.js?v=18'
 import {group,shade} from './formes.js?v=29'
-import {origin,departure} from './cabine.js?v=29'
+import {origin,departure} from './cabine.js?v=31'
 import {boutDoigt} from './mains.js?v=28'
 
 const v=new T.Vector3()

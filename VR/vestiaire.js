@@ -1,19 +1,19 @@
 import {soundControl} from './son.js?v=17'
 import {handling} from './bruitages.js?v=17'
 import * as T from './three.js'
-import {equipment} from './equipement.js?v=14.1'
+import {equipment} from './equipement.js?v=31'
 import {inspectionRow} from './fiches-epi.js?v=14.1'
-import {gear} from './tenue.js?v=29'
-import {cabin,rendu} from './cabine.js?v=29'
+import {gear} from './tenue.js?v=31'
+import {cabin,rendu} from './cabine.js?v=31'
 import {board,actions} from './panneau.js?v=29'
-import {interactions,vestiaireXR} from './gestes.js?v=29'
+import {interactions,vestiaireXR} from './gestes.js?v=31'
 import {buildScene} from './model.js?v=28'
 import {soigne,echelle} from './qualite.js?v=27'
 import {daylight} from './lumiere.js?v=28'
 import {loadGround} from './sol.js?v=28'
-import {preparer,pourcent} from './prechauffe.js?v=29'
+import {preparer,pourcent} from './prechauffe.js?v=31'
 import {interruption} from './trace.js?v=22'
-import {enter} from './session7.js?v=29'
+import {enter} from './session7.js?v=31'
 
 const $=id=>document.getElementById(id)
 const model=equipment(),canvas=$('room'),detail=$('detail')
@@ -84,6 +84,14 @@ function renderItem(){
  if(small.domElement.width!==Math.floor(w*small.getPixelRatio())||small.domElement.height!==Math.floor(h*small.getPixelRatio()))small.setSize(w,h,false)
  eye.aspect=w/h;eye.position.z=Math.max(1,h/w);eye.updateProjectionMatrix()
  object.rotation.set(tilt,angle,0,'XYZ')
+ // Un petit défaut doit se voir : l'objet est aussi grand que possible, sans sortir du cadre quand il pivote.
+ const t=Math.tan(T.MathUtils.degToRad(eye.fov/2)),c=Math.cos(tilt),s=Math.sin(tilt),d=eye.position.z,profil=object.userData.profil
+ let k=d*Math.sin(Math.atan(t*eye.aspect*.88))/Math.max(...profil.map(([r])=>r))
+ for(const [r,y] of profil)for(const z of [r,-r]){
+  const large=Math.abs(y*c-z*s)+t*(y*s+z*c)
+  if(large>0)k=Math.min(k,t*d/large)
+ }
+ object.scale.setScalar(.95*k)
  small.render(preview,eye)
 }
 function draw(){
@@ -111,11 +119,16 @@ function inspect(item){
  object=null
  if(item&&!fallback){
   object=new T.Group()
-  const sample=gear(item),bounds=sample.children[0].geometry.boundingSphere
-  sample.position.copy(bounds.center).negate()
+  const sample=gear(item),{boundingSphere:bounds,attributes:{position:p}}=sample.children[0].geometry,c=bounds.center
+  sample.position.copy(c).negate()
   object.add(sample)
-  // Garder les semelles et les manchettes dans le cadre sous tous les angles.
-  object.scale.setScalar(.94*Math.sin(T.MathUtils.degToRad(eye.fov/2))/bounds.radius)
+  // Profil autour de l'axe vertical : le plus grand rayon de chaque tranche de hauteur.
+  const tranches=new Map()
+  for(let i=0;i<p.count;i++){
+   const y=p.getY(i)-c.y,r=Math.hypot(p.getX(i)-c.x,p.getZ(i)-c.z),n=Math.round(y*120)
+   if(!(tranches.get(n)?.[0]>=r))tranches.set(n,[r,y])
+  }
+  object.userData.profil=[...tranches.values()]
   preview.add(object)
  }
 }
@@ -224,7 +237,7 @@ async function init(){
  if(!canvas.getContext('webgl2',{antialias:!supported})&&!canvas.getContext('webgl',{antialias:!supported})){
   fallback=true;canvas.hidden=true;$('fallback').hidden=false
   $('fallback').querySelector('img').src='vestiaire.webp?v=29'
-  atlas.onload=()=>draw();atlas.src='inspection.webp?v=29'
+  atlas.onload=()=>draw();atlas.src='inspection.webp?v=31'
   $('webhelp').textContent='Mode illustré. La photo est un exemple. Le lot actuel figure sous l’image. Utilise les flèches pour examiner chaque objet.'
  }else{
   renderer=new T.WebGLRenderer({canvas,antialias:soigne||!supported})

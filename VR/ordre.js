@@ -14,6 +14,12 @@ export const sites=[
 ]
 export const jobs=[
  {title:'Accès au chantier',fiche:postes.acces,
+  tablette:{titre:['Circuler','en zone de livraison'],
+   mission:'Équipez le mannequin pour circuler sur le chantier. Des blocs peuvent tomber des palettes. Vérifiez le matériel.',
+   consigne:['Équipez le mannequin pour circuler sur le chantier.','Choisissez les trois protections.','Vérifiez leur état.'],
+   dangers:[['blocs','Blocs qui tombent','','casque','Casque','de chantier'],['engins','Engins','Le conducteur doit te voir','gilet','Gilet','haute visibilité, fermé'],['sol','Blocs et clous au sol','','bottes','Bottes','embout et semelle anti-perforation']],
+   question:['Un équipement est abîmé. Est-ce qu’on peut quand même le garder ?','Non. On le met de côté et on prévient le responsable.'],
+   documents:['Règlement d’accès','Contrôle du casque'],sources:['INRS, Les casques de protection, ED 993, 2023, p. 11 et 15']},
   recap:'Sur ce chantier, on écarte et on signale un équipement détérioré, même si sa référence correspond. La casquette anti-heurt couvre un autre risque. La couleur ne suffit pas à identifier la protection.',
   brief:'Avant de rejoindre la zone de livraison, équipez le mannequin pour circuler sur le chantier. Des objets peuvent tomber des palettes de blocs. Vérifiez le matériel.',
   ask:'Qu’est-ce qui justifie de mettre un équipement de côté même si sa référence convient ?',
@@ -22,6 +28,12 @@ export const jobs=[
    ['Contrôle du casque','Une fissure de la calotte indique que la protection mécanique du casque est dégradée. Une casquette anti-heurt est destinée aux heurts contre des obstacles fixes.','Demande au collègue de faire pivoter le casque et de décrire ce qu’il voit avant de l’équiper.','INRS · Les casques de protection, ED 993, octobre 2023, p. 11 et 15','https://www.inrs.fr/dam/inrs/CataloguePapier/ED/TI-ED-993.pdf#page=11']
   ]},
  {title:'Préparation du mortier',fiche:postes.mortier,
+  tablette:{titre:['Préparer','le mortier'],
+   mission:'Vous préparez du mortier à la bétonnière. Comparez les modèles. Choisissez ceux qui protègent du ciment.',
+   consigne:['Vous préparez du mortier à la bétonnière.','Comparez les modèles proposés.','Choisissez ceux qui protègent du ciment.','Vérifiez leur état.'],
+   dangers:[['projections','Projections','dans les yeux','lunettes','Lunettes','contre les projections liquides'],['ciment','Ciment','Il attaque la peau','gants','Gants','étanches, résistants aux alcalis'],['poussiere','Poussière','Elle irrite les poumons','masque','Masque','RP-17']],
+   question:['Les gants sont en bon état. Est-ce que ça suffit pour les choisir ?','Non. Ils doivent aussi être étanches et résister au ciment.'],
+   documents:['Bon de travail','Fiche de sécurité du ciment'],sources:['Holcim Belgique, fiche de sécurité du ciment, 2025, rubriques 2 et 8']},
   recap:'Une paire intacte peut être inadaptée. Pour le ciment de l’exercice, il fallait vérifier l’étanchéité, la résistance aux alcalis et à l’usure, et la doublure en coton. Pour les yeux, la fiche prévoit les projections liquides.',
   brief:'Vous préparez du mortier à la bétonnière. Comparez les modèles pour le ciment sec et les projections de mortier frais.',
   ask:'Un gant intact suffit-il ? Quelle propriété de sa fiche avez-vous vérifiée ?',
@@ -30,6 +42,15 @@ export const jobs=[
    ['Fiche de données de sécurité · ciment','Protéger les yeux du ciment sec ou humide avec des lunettes de sécurité homologuées. Pour le contact avec la peau, retenir des gants étanches résistant à l’usure et aux alcalis, doublés de coton.','Faire remplacer les gants détrempés ou endommagés. Demande à ton collègue de lire la fiche du modèle, même si les deux paires se ressemblent.','Holcim Belgique · FDS Ciment, 1er septembre 2025, rubriques 2 et 8','https://www.holcim.be/sites/belgium/files/2023-01/sds-cement-holcim-belgique-v3.0-fr.pdf#page=13']
   ]},
  {title:'Découpe d’un bloc',fiche:postes.decoupe,
+  tablette:{titre:['Découper','un bloc'],
+   mission:'Changez de rôle. Vous allez découper un bloc en béton. La fiche donne les risques. À vous de trouver les protections.',
+   consigne:['Changez de rôle.','Vous allez découper un bloc en béton.','Trouvez une protection pour chaque risque.','Vérifiez l’état des protections.'],
+   // Dernière fiche : les risques seulement. Le binôme cherche les protections, puis vérifie avec la fiche du poste.
+   dangers:[['eclats','Éclats de béton','dans les yeux'],['poussiere','Poussière de quartz','dans les poumons'],['bruit','Bruit','dans les oreilles'],['coupures','Coupures','aux mains']],
+   chercher:['','','Tu gardes ton casque',''],
+   aDeux:[['ecran','Lis les risques à ton collègue.'],['duo','Cherchez ensemble la bonne protection.'],['feuille','Vérifiez avec la fiche du poste D-03.']],
+   question:['L’aspirateur de poussière est en panne. Est-ce que les protections suffisent pour découper ?','Non. On arrête et on prévient le responsable. Le masque ne remplace pas l’aspirateur.'],
+   documents:['Bon de travail','Notice de la découpeuse','Poussières de quartz'],sources:['Husqvarna, notice K 770 II Dry Cut, 2026, p. 6','BeSWIC, Inspection du travail, 2023']},
   recap:'Sur ce poste, si le captage prévu manque, on suspend la préparation et on prévient le responsable. Les protections individuelles ne remplacent pas le captage.',
   brief:'Changez de rôle. Préparez une découpe de bloc en béton contenant du quartz. Identifiez les protections à remplacer ou à ajouter avant la mise en route.',
   ask:'Les protections individuelles sont-elles suffisantes si le captage prévu est indisponible ?',

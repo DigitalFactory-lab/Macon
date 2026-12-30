@@ -2,7 +2,7 @@ import * as T from './three.js'
 import {finishGear,soin} from './finitions.js?v=18'
 import {protection,grid,path} from './protections.js?v=29'
 import {group,bake,box,line,profile,maille} from './formes.js?v=29'
-import {forme,existe} from './modeles.js?v=29'
+import {forme,existe} from './modeles.js?v=31'
 
 const sides=[-1,1],pi=Math.PI
 const navy=0x20344a,dark=0x142230,rubber=0x293138,edge=0x405363,steel=0x8c9aa0,orange=0xf38810
@@ -12,7 +12,7 @@ const samples=(n,fn)=>Array.from({length:n+1},(_,i)=>fn(i/n))
 function coussinet(cup,fendu){
  const b0=-1.02,ouvre=a=>{
   if(!fendu)return 0
-  let d=a-pi/2;d=Math.abs(Math.atan2(Math.sin(d),Math.cos(d)))/.64
+  let d=a+pi/2;d=Math.abs(Math.atan2(Math.sin(d),Math.cos(d)))/.64
   return d>=1?0:(.50+.07*Math.sin(23*a)+.05*Math.sin(41*a+1))*Math.sqrt(1-d*d)
  }
  const anneau=(a,b,r)=>[(.055+.014*r*Math.cos(b))*Math.cos(a),-.016+.016*r*Math.sin(b),(.04+.014*r*Math.cos(b))*Math.sin(a)]
@@ -25,7 +25,7 @@ function coussinet(cup,fendu){
  },true)
  if(!fendu)return
  grid(cup,0xe3c7a2,44,12,(u,v)=>{
-  const a=pi/2+(u-.5)*1.34,g0=ouvre(a),b=b0+(v-.5)*(2*g0+.55),c=1-(2*v-1)**2
+  const a=-pi/2+(u-.5)*1.34,g0=ouvre(a),b=b0+(v-.5)*(2*g0+.55),c=1-(2*v-1)**2
   return anneau(a,b,.86+.20*c*Math.min(1,g0*2.2)+.022*Math.sin(37*a+5*b)*Math.sin(19*b+3*a)+.014*Math.sin(71*a-23*b))
  })
 }
@@ -33,7 +33,8 @@ function ears(g,defect,model,worn){
  const headband=model==='arceau'
  for(const i of sides){
   const base=group(g,i*.117,0,-.009)
-  if(!worn&&!headband)base.rotation.y=i*.72
+  // Au rayon, les coques sont devant : il faut retourner la paire pour voir les coussinets.
+  if(!worn&&!headband)base.rotation.y=-i*.72
   const cup=group(base)
   cup.rotation.z=-i*pi/2
   // Coque rigide, mousse interne et bourrelet annulaire du coussinet.

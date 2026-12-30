@@ -273,3 +273,34 @@ dialog.enlarge{max-width:none;max-height:none;width:96vw;height:95dvh;padding:14
 @media(max-width:1090px){.raccourcis>div{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:760px){.raccourcis>div{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:510px){.raccourcis>div{grid-template-columns:1fr}.raccourcis a{padding:14px 16px}.raccourcis h3{margin:10px 0 4px}.raccourcis p{margin-bottom:12px}}
+
+/* Mission 01 : la fiche de la tablette. Peu de mots, un dessin par danger et par protection. */
+.ref.lisible{font-size:.92rem;color:var(--ink);line-height:1.5}
+main:has(.fiche){padding-block:18px 20px}
+.fiche{max-width:1074px}
+.fiche .tete{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:15px}
+.fiche h1{margin:0;font-size:clamp(1.8rem,3.4vw,2.55rem)}
+.pas{display:flex;gap:9px}.pas button{display:flex;align-items:center;gap:9px;font-weight:600;color:var(--blue);background:var(--tint);border-radius:30px;padding:6px 17px 6px 7px}
+.pas b{display:grid;place-items:center;width:31px;height:31px;border-radius:50%;background:var(--blue);color:#fff;font-size:.95rem}
+.pas [aria-pressed=true]{background:var(--purple);color:#fff}.pas [aria-pressed=true] b{background:#fff;color:var(--purple)}
+.fiche .consigne{background:var(--tint);border-left:6px solid var(--purple);border-radius:0 16px 16px 0;padding:14px 24px 16px 20px}
+.fiche .consigne small{margin-bottom:9px}.fiche ol{margin:0;padding:0;list-style:none;display:grid;gap:9px 22px}
+.fiche ol.l4,.fiche ol.l3{grid-template-columns:.86fr 1fr;grid-auto-flow:column;grid-template-rows:auto auto}.fiche ol.l3{grid-template-columns:1.15fr .85fr}
+.fiche li{display:flex;align-items:center;gap:11px;font-size:1.15rem;font-weight:500;line-height:1.25}
+.fiche li b{display:grid;place-items:center;flex:none;width:28px;height:28px;border-radius:50%;background:var(--purple);color:#fff;font-size:.95rem;font-weight:600}
+.dangers{display:grid;gap:14px;margin-top:14px}.dangers.n4{grid-template-columns:repeat(4,1fr)}.dangers.n3{grid-template-columns:repeat(3,1fr)}
+.dangers>div{border:1px solid var(--line);border-radius:16px;overflow:hidden;display:grid;grid-template-rows:auto 1fr}
+.dangers .g{flex:none;stroke-width:2.4}.dangers p b{display:block;line-height:1.2;letter-spacing:-.02em}.dangers p span{display:block;line-height:1.25}
+.risque{display:flex;align-items:center;gap:12px;background:#fff4e8;padding:8px 14px 18px;min-height:94px}.risque .g{width:50px;height:50px;color:#c2570c}.risque b{font-size:1.14rem;font-weight:600}.risque span{font-size:.97rem;margin-top:3px}
+.epi{position:relative;display:flex;align-items:center;gap:13px;padding:21px 14px 13px;min-height:106px}.epi .g{width:58px;height:58px;color:var(--purple)}.epi b{font-size:1.28rem}.epi span{font-size:1.06rem}
+.epi i{position:absolute;left:50%;top:0;transform:translate(-50%,-50%);width:32px;height:32px;border-radius:50%;background:#fff;border:1px solid var(--line);display:grid;place-items:center}.epi i svg{width:19px;height:19px}
+.epi.vide em{flex:none;display:grid;place-items:center;width:58px;height:58px;border:3px dashed var(--purple);border-radius:15px;font:600 2rem/1 Poppins,sans-serif;color:var(--purple)}.epi.vide b{font-size:1.14rem;line-height:1.2}
+.fiche .duo{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+.fiche .duo .box{padding:13px 20px;display:grid;gap:7px;align-content:center}.fiche .duo .box p{display:flex;align-items:center;gap:13px;margin:0;font-size:1.12rem;font-weight:500;line-height:1.25}.fiche .duo .box svg{width:30px;height:30px;color:var(--purple);stroke-width:1.6}
+.discuter{border:2px solid var(--purple);border-radius:16px;padding:12px 20px 14px}.discuter p{font-size:1.18rem;font-weight:600;line-height:1.3;margin:5px 0 11px}.discuter .reponse{margin:11px 0 0;font-size:1.1rem;font-weight:500;color:var(--purple)}
+.choix2{display:flex;gap:12px}.choix2 button{flex:1;font-weight:600;font-size:1.1rem;border-radius:11px;padding:8px;background:var(--tint);color:var(--purple)}.choix2 [aria-pressed=true]{background:var(--purple);color:#fff}
+.pieces{display:flex;align-items:center;gap:10px;margin-top:13px;flex-wrap:wrap}.pieces small{margin-right:4px}.pieces button{display:flex;align-items:center;gap:8px;font-weight:600;font-size:.98rem;color:var(--blue);border:1px solid var(--line);border-radius:11px;padding:7px 14px 7px 10px}
+.fiche .ref{margin-top:11px}
+.piece h2{font-size:1.4rem;margin-bottom:10px}.piece p{margin-bottom:12px}
+@media(max-width:900px){.dangers.n4{grid-template-columns:repeat(2,1fr)}.dangers.n3{grid-template-columns:1fr}.dangers.n3>div{grid-template:auto/1fr 1.25fr}.dangers.n3 .epi{padding-top:13px}.dangers.n3 .epi i{left:0;top:50%}.dangers.n3 .epi i svg{transform:rotate(-90deg)}.dangers.n3 .epi{padding-left:28px}.fiche ol.l4,.fiche ol.l3{grid-template-columns:1fr;grid-auto-flow:row;grid-template-rows:none}}
+@media(max-width:600px){.dangers.n4,.dangers.n3,.fiche .duo{grid-template-columns:1fr}.pas button{padding:5px 12px 5px 5px;font-size:.86rem}}

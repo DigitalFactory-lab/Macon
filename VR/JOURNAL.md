@@ -289,3 +289,13 @@ Retour d’essai : le mannequin ressemblait à un pantin, les chaussures et les 
 - La même rangée mène maintenant aux pages qui existent : prise en main, visite libre, espace binôme, plan à imprimer et travail sans Internet (`.raccourcis`, dans `missions.css`). Deux pictogrammes ajoutés, `10.svg` et `11.svg`.
 - Une nouvelle mission s’ajoute à la liste de `home()` seulement quand elle est prête.
 - Les anciens exercices sur tablette restent dans `missions.js` (`#mission-05` à `#mission-08`), sans lien depuis l’accueil.
+
+## 30 décembre 2026 · Fiches plus courtes sur la tablette, défauts à chercher
+
+- **Fiches de la mission 01** · Consigne numérotée, un dessin par danger et par protection, une question à discuter et sa réponse. Les textes complets s’ouvrent par les boutons « Les documents ». Les sources restent visibles. Textes dans `tablette`, pour chaque poste d’`ordre.js`, dessins dans `pictogrammes.js`.
+- **Fiche « Découpe »** · Elle ne donne que les risques. Le binôme cherche les protections, puis vérifie avec la fiche du poste D-03.
+- **Consignes des missions 01 et 03, page de calcul** · Phrases plus courtes. La consigne et le plan de la mission 02 n’ont pas changé.
+- **Casque fêlé** · La fêlure mesure cinq centimètres et part du bord arrière, entre les deux bandes. Rien ne se voit au rayon ni de face : il faut tourner le casque. Un test vérifie sa place et sa taille.
+- **Coquilles antibruit** · Au rayon, les coques sont devant. Le coussinet déchiré se voit quand on retourne la paire.
+- **Exercice sur écran** · Dans l’aperçu, l’objet remplit le cadre sous tous les angles. Les deux flèches sont dans les coins du bas.
+- `ao.py -- 64 casque/chantier/` ne recalcule que les pièces nommées et garde les autres.

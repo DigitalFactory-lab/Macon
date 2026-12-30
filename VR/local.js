@@ -6,7 +6,7 @@ import {geom} from './model.js?v=28'
 import {soin} from './finitions.js?v=18'
 import {images,dansImage,plans,relief as pente} from './planches.js?v=25'
 
-const dossier='local/',version='?v=3',N=512
+const dossier='local/',version='?v=31',N=512
 const ORIGINE=[-1.60,-.045,1.55],PORTEE=2.25
 // Les équipements et le mannequin reçoivent un peu plus de lumière que les murs : on est là pour les examiner.
 const GAIN=1.18

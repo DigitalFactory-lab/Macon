@@ -9,9 +9,9 @@ const lire=v=>{const t=String(v??'').trim().replace(/\s*m(²|2)?$/i,'').replace(
 const ecrit=n=>Number.isFinite(n)?String(Math.round(n*1000)/1000).replace('.',','):'…'
 const majuscule=t=>t[0].toUpperCase()+t.slice(1)
 const ROLES=[
- 'Ton collègue mesure le mur dans le casque et t’annonce les mesures. Toi, tu calcules le nombre de blocs. Il montera le mur avec ton nombre.',
- 'Échangez les rôles. Cette fois, la tablette ne te montre pas le mur : pose des questions à ton collègue et dessine ce qu’il te décrit.',
- 'Échangez encore les rôles. Le mur est dehors, et les blocs se commandent par palettes entières.'
+ 'Ton collègue t’annonce les mesures du mur. Tu calcules le nombre de blocs.',
+ 'Échangez les rôles. Cette fois, tu ne vois pas le mur. Pose des questions et dessine ce que ton collègue décrit.',
+ 'Échangez encore les rôles. Le mur est dehors. Les blocs se commandent par palettes entières.'
 ]
 
 // ---------- Croquis sans échelle, avec un champ sur chaque trait de cote ----------
@@ -108,7 +108,7 @@ export function calculBlocs(root,{entry,arrow}){
   <p class="question" aria-live="polite" hidden></p></div>
   <div class="actions">${dernier?`<a class="button" href="#missions">Terminer ${arrow}</a>`:`<button type="button" class="button" id="suivant">Mur suivant ${arrow}</button>`}<button type="button" id="empty">Effacer les trois calculs</button></div>
   </section></div>
-  <p class="ref" id="save">Exercice de calcul. Les dimensions comprennent les joints et le compte ne prévoit pas de réserve pour la casse. Le casque et la tablette sont indépendants : les nombres restent dans cet onglet.</p>
+  <p class="ref lisible" id="save">Exercice de calcul. Les dimensions comprennent les joints. Pas de réserve pour la casse.</p>
   <dialog aria-label="Effacer les calculs" id="erase"><p>Effacer les mesures, les dessins et les calculs des trois murs pour le prochain binôme ?</p><form method="dialog" class="actions"><button class="button alt" value="cancel">Annuler</button><button class="button" value="reset">Tout effacer</button></form></dialog></div>`
   const $=s=>root.querySelector(s),tous=()=>[...root.querySelectorAll('input')],v=n=>lire(notes[n])
   // Les opérations se posent avec les nombres notés, justes ou non.

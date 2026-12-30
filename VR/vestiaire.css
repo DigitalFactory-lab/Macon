@@ -27,8 +27,9 @@ aside{background:white;padding:22px;border-radius:16px;border:1px solid var(--li
 #worn small{width:100%;margin-bottom:3px}
 #worn button{font-size:.74rem;background:var(--bg);min-height:33px;padding:6px 9px}
 .muted,#status{color:var(--grey);font-size:.81rem;margin:10px 0}
-#exam{height:clamp(182px,25vh,257px);background:linear-gradient(140deg,#f9f8fd,#e5e3ef);border-radius:13px;padding:7px 4px 45px;cursor:grab}
-.spin{display:flex;align-items:center;justify-content:center;gap:14px;color:var(--blue);font-size:.84rem}.spin button{font-size:1.5rem;width:44px;height:40px}
+#exam{height:clamp(182px,25vh,257px);background:linear-gradient(140deg,#f9f8fd,#e5e3ef);border-radius:13px;padding:7px 4px;cursor:grab;position:relative}
+/* Une flèche dans chaque coin du bas : l'objet garde toute la hauteur. */
+.spin{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:space-between;padding:0 8px 8px;pointer-events:none}.spin button{pointer-events:auto;font-size:1.6rem;line-height:1;width:46px;height:46px;border-radius:50%;background:#ffffffa6;color:var(--blue)}
 dialog{max-width:min(565px,94%);max-height:92dvh;border:0;border-radius:16px;color:inherit;padding:26px}
 dialog::backdrop{background:#27304b99}.close{font-size:1.8rem;float:right}.actions .button{padding-inline:13px}
 #list article{margin-top:10px;background:var(--bg);border-radius:12px;padding:11px}#list p{margin:4px 0}

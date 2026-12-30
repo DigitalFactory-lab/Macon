@@ -7,7 +7,7 @@ import {mannequin,gear,fitting} from '../tenue.js'
 import {board} from '../panneau.js'
 import {cabin,origin as roomOrigin} from '../cabine.js'
 import {interactions,vestiaireXR} from '../gestes.js'
-import {Scene,Box3,Ray,Vector3,Matrix4} from '../three.js'
+import {Scene,Box3,Ray,Vector3,Matrix4,Color} from '../three.js'
 
 function finish(m){
  for(const [kind,id] of Object.entries(m.state.job.fiche.besoins)){
@@ -115,6 +115,22 @@ test('Modèles 3D à taille réelle et vues de repli distinctes pour les deux c�
   }
  }
  assert.deepEqual([...rows.keys()].sort((a,b)=>a-b),Array.from({length:34},(_,i)=>i))
+})
+
+test('Casque fêlé · le défaut est petit et à l’arrière : il faut tourner le casque pour le voir',()=>{
+ const blanchi=new Color(0xffd696),points=defect=>{
+  const {position:p,color:c}=gear({kind:'casque',model:'chantier',defect}).children[0].geometry.attributes,l=[]
+  for(let i=0;i<p.count;i++)if(Math.hypot(c.getX(i)-blanchi.r,c.getY(i)-blanchi.g,c.getZ(i)-blanchi.b)<.004)l.push(new Vector3().fromBufferAttribute(p,i))
+  return l
+ }
+ assert.equal(points(0).length,0)
+ for(const defect of [1,-1]){
+  const l=points(defect),box=new Box3().setFromPoints(l),taille=box.getSize(new Vector3())
+  assert.ok(l.length>50)
+  assert.ok(box.max.z<-.09)
+  assert.ok(taille.y>.03&&taille.y<.06&&taille.x<.03)
+  assert.ok(l.every(v=>v.x*defect>0))
+ }
 })
 
 function withCanvas(run){

@@ -1,4 +1,4 @@
-"""Casque de chantier : calotte moulée à nervures, visière, coiffe à molette. Deux exemplaires sont fendus : la fente part du bord, blanchit la matière et laisse un éclat manquant.
+"""Casque de chantier : calotte moulée à nervures, visière, coiffe à molette. Deux exemplaires sont fêlés, à l'arrière seulement : il faut tourner le casque pour le voir. La fêlure part du bord, monte de quatre centimètres entre deux nervures et blanchit un peu la matière.
 Repère : y en haut, z devant, bord de la calotte vers y=-.03 comme l'ancien modèle."""
 import sys,os; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import bpy,numpy as np
@@ -19,12 +19,18 @@ def coque(X,Z,ecart=0.):
     e=np.maximum(s-1,0); av=np.clip(co,0,1); L=.0115+.0040*np.clip(-co,0,1)**2+.034*av**1.9; k=np.clip(e/.36,0,1); d=L*k; tomb=.0030*k+.0125*av**2*k**1.4-.0022*np.abs(sn)*k; x=x+sn*d; z=z+co*d; y=y-tomb
     # Raccord doux au pied de la calotte, puis bord roulé.
     y=y+.0040*np.exp(-((s-1)/.055)**2); y=y-.0022*L01(.90,1.0,k); return np.stack([x,y,z],-1)
-def feuille(pas=.0165,smax=1.36):
-    n=int(2*smax/pas); g=np.linspace(-smax,smax,n+1); X,Z=np.meshgrid(g,g); U=np.stack([X.ravel(),Z.ravel()],1); F=[]
-    for q in grille(n+1,n+1): F+=[(q[0],q[2],q[1]),(q[0],q[3],q[2])]
+def feuille(pas=.0165,smax=1.36,fin=None):
+    """Grille à plat. fin=(x0,x1,z0,z1,pas) la resserre autour de la fêlure, plus fine qu'un millimètre."""
+    def axe(a=None,b=None):
+        g=np.linspace(-smax,smax,int(2*smax/pas)+1)
+        if a is None: return g
+        m=np.linspace(a,b,int((b-a)/fin[4])+1); return np.concatenate([g[g<a-pas*.4],m,g[g>b+pas*.4]])
+    gx,gz=(axe(*fin[:2]),axe(*fin[2:4])) if fin else (axe(),axe()); X,Z=np.meshgrid(gx,gz); U=np.stack([X.ravel(),Z.ravel()],1); F=[]
+    for q in grille(len(gz),len(gx)): F+=[(q[0],q[2],q[1]),(q[0],q[3],q[2])]
     M=dict(U=U,T=np.array(F)); M=fend(M,smax-np.hypot(*M['U'].T)*1.0002); k=np.hypot(*M['U'].T)[M['T']].mean(1)<smax; M['T']=M['T'][k]; return M
+def place(t,s_,sens): a=np.radians(t); return np.array([s_*np.sin(a)*sens,-s_*np.cos(a)])      # angle depuis l'arrière, en degrés, et distance au sommet
 def fente(sens):
-    """Tracé de la fente à plat, du bord de la visière vers le sommet, et ses ramifications : (points, demi-largeur au départ, à la fin)."""
+    """Tracé de la fêlure à plat, du bord arrière vers le haut : (points, demi-largeur au départ, à la fin)."""
     r=np.random.default_rng(23 if sens>0 else 31)
     def casse(P,n,amp):
         P=np.array(P,float)
@@ -33,7 +39,8 @@ def fente(sens):
             for a,b in zip(P[:-1],P[1:]): L=np.linalg.norm(b-a); t=np.array([-(b-a)[1],(b-a)[0]])/(L+1e-9); Q+=[a+(b-a)*r.uniform(.4,.6)+t*r.normal(0,amp*L),b]
             P=np.array(Q)
         return P
-    k=1. if sens>0 else -1.; p=casse([(.29,1.335*k),(.325,1.10*k),(.350,.88*k),(.392,.66*k),(.418,.46*k),(.470,.27*k)],3,.060); i=len(p)*4//10; j=len(p)*7//10; b1=casse([p[i],p[i]+[.070,-.060*k],p[i]+[.150,-.085*k]],2,.08); b2=casse([p[j],p[j]+[-.045,-.050*k],p[j]+[-.070,-.120*k]],2,.08); return [(p,.0165,.0046),(b1,.0075,.0040),(b2,.0065,.0038)],p[i]
+    V=[(12.6,1.37),(11.6,1.24),(12.9,1.13),(11.9,1.03),(12.7,.985),(11.3,.945),(12.3,.905),(11.5,.868),(12.4,.835),(12.0,.805)] if sens>0 else [(13.2,1.37),(14.1,1.25),(12.8,1.14),(13.4,1.04),(12.1,.99),(12.9,.95),(11.9,.91),(12.8,.872),(12.2,.84),(12.7,.815)]
+    p=casse([place(t,s_,sens) for t,s_ in V],2,.13); i=len(p)*7//10; q=p[i]; b=casse([q,q+[-.020*sens,.012],q+[-.034*sens,.030]],2,.12); return [(p,.0078,.0011),(b,.0019,.0009)]
 def champ_fente(U,F_):
     """Demi-largeur restante : positif dans le vide. Et distance à la fente."""
     f=np.full(len(U),-1e9); d=np.full(len(U),1e9)
@@ -42,7 +49,7 @@ def champ_fente(U,F_):
         for a,b,la,lb in zip(P[:-1],P[1:],L[:-1],L[1:]): e=b-a; t=np.clip(((U-a)@e)/(e@e+1e-15),0,1); dd=np.linalg.norm(U-a-t[:,None]*e,axis=1); w=w0+(w1-w0)*((la+(lb-la)*t)/L[-1])**.8; f=np.maximum(f,w-dd); d=np.minimum(d,dd-w)
     return f,d
 def calotte(lot,sens=0,n=4600):
-    M=feuille(.0165 if not sens else .0085); vent=[(sg*.60,z,.020,.080) for sg in(-1,1) for z in(-.16,.12)]      # fentes d'aération
+    M=feuille() if not sens else feuille(.0105,fin=(*sorted((.14*sens,.40*sens)),-1.36,-.76,.0022)); vent=[(sg*.60,z,.020,.080) for sg in(-1,1) for z in(-.16,.12)]      # fentes d'aération
     def aer(U): 
         f=np.full(len(U),-1e9)
         for x,z,w,l in vent: q=np.maximum(np.abs(U[:,1]-z)-l+w,0); f=np.maximum(f,w-np.hypot(U[:,0]-x-.10*np.sign(x)*(-(U[:,1]-z)*0),q))
@@ -50,14 +57,15 @@ def calotte(lot,sens=0,n=4600):
     for c_ in(.93,1.0,1.07): M=fend(M,np.hypot(*M['U'].T)-c_)
     M=fend(M,aer(M['U'])); zone=lambda M_:aer(M_['U'])[M_['T']].mean(1)>0
     if sens:
-        F_,pk=fente(sens); ecl=np.array([pk+[-.004,-.020*sens],pk+[.040,-.052*sens],pk+[.052,.010*sens],pk+[.020,.040*sens],pk+[-.006,.024*sens]]); ch=lambda U:np.maximum(champ_fente(U,F_)[0],distance_signee(U,ecl)); prox=lambda U:np.minimum(champ_fente(U,F_)[1],-distance_signee(U,ecl))
+        F_=fente(sens); ch=lambda U:champ_fente(U,F_)[0]; prox=lambda U:champ_fente(U,F_)[1]
         M=fend(M,ch(M['U'])); M['T']=M['T'][ch(M['U'])[M['T']].mean(1)<0]
-        for s_ in(.0065,.0165): M=fend(M,prox(M['U'])+.0028*np.sin(31*M['U'][:,0]+17*M['U'][:,1])-s_)
+        onde=lambda U:np.sin(131*U[:,0]+97*U[:,1])*np.sin(61*U[:,1]-149*U[:,0]+2)+.5*np.sin(283*U[:,1]+1)   # un halo irrégulier
+        for s_,a_ in((.0021,.0011),(.0062,.0034)): M=fend(M,prox(M['U'])+a_*onde(M['U'])-s_)
     U=M['U']; P=coque(U[:,0],U[:,1]); T=M['T']; N=normales(P,T); 
     if (N*P).sum(1).mean()<0: T=T[:,::-1]; N=-N
     M['T']=T; zs=np.where(zone(M),1,0); noms=['coque','aeration']
     if sens:
-        dp=prox(U)+.0028*np.sin(31*U[:,0]+17*U[:,1]); pr=np.clip(prox(U),0,None); lev=.0016*np.exp(-pr/.020)*np.where((U[:,0]>np.interp(U[:,1]*sens,*zip(*sorted(zip((F_[0][0][:,1]*sens).tolist(),F_[0][0][:,0].tolist())))))|False,1.,-.35); P=P+N*lev[:,None]; N=normales(P,T); q=dp[T].mean(1); zs=np.where(zs==1,1,np.where(q<.0065,2,np.where(q<.0165,3,0))); noms+=['blanchi','pali']
+        pr=np.clip(prox(U),0,None); p_=F_[0][0]; o_=np.argsort(p_[:,1]); cote=(U[:,0]-np.interp(U[:,1],p_[o_,1],p_[o_,0]))*sens>0; lev=.0008*np.exp(-pr/.030)*np.where(cote,1.,-.30); P=P+N*lev[:,None]; o1,o2=[(prox(U)+a_*onde(U)-s_)[T].mean(1)<0 for s_,a_ in((.0021,.0011),(.0062,.0034))]; zs=np.where(zs==1,1,np.where(o1,2,np.where(o2,3,0))); noms+=['blanchi','pali']
     I,z=simplifie(P,N,T,zs,n,.32); rel=dict(aeration=-.0024)
     for k,c in enumerate(noms):
         q=I[z==k]; e=rel.get(c,0); Q=P+N*e; lot.ajoute(c,Q[q],N[q])
@@ -68,7 +76,7 @@ def calotte(lot,sens=0,n=4600):
     for b in bords(I):
         m=len(b)
         if m<3: continue
-        fe=sens and np.mean(np.abs(ch(U[b]))<2e-3)>.5; lot.forme('tranche' if fe else 'coque',np.concatenate([P[b],Pi[b]]),[(j,m+j,m+(j+1)%m,(j+1)%m) for j in range(m)],55)
+        fe=sens and np.mean(np.abs(ch(U[b]))<8e-4)>.5; lot.forme('tranche' if fe else 'coque',np.concatenate([P[b],Pi[b]]),[(j,m+j,m+(j+1)%m,(j+1)%m) for j in range(m)],55)
 def equipe(lot):
     """Coiffe textile, bandeau, molette, logements d'accessoires et bandes réfléchissantes."""
     a=np.linspace(0,2*np.pi,45)[:-1]
@@ -97,10 +105,10 @@ def boite(c,d,deg,b=.0012):
     h=ConvexHull(V); F=[]
     for t,e in zip(h.simplices,h.equations): n=np.cross(V[t[1]]-V[t[0]],V[t[2]]-V[t[0]]); F.append(tuple(t) if n@e[:3]>0 else tuple(t[::-1]))
     return V@R.T+np.array(c),F
-def casque(sens=0): lot=Lot(); calotte(lot,sens,3600 if not sens else 5200); equipe(lot); return lot.L
+def casque(sens=0): lot=Lot(); calotte(lot,sens,3600 if not sens else 8200); equipe(lot); return lot.L
 if __name__=='__main__':
     import pickle; bpy.ops.wm.read_factory_settings(use_empty=True); D={'chantier':casque(),'chantier/1':casque(1),'chantier/-1':casque(-1)}; pickle.dump(D,open('casque.pkl','wb')); [print(k,sum(len(x[1]) for x in l),'triangles') for k,l in D.items()]
     from visu import *; from teintes import CASQUE; s=scene(620,560,24); MM={k:mat(k,c,.30 if k in('coque','blanchi','pali') else .7,.45) for k,c in CASQUE.items()}
     for i,(n,l) in enumerate(D.items()):
         for c,X,N in l: o=maille(n,(X+[i*3,0,0]).reshape(-1,3),np.arange(len(X)*3).reshape(-1,3),MM[c]); o.data.normals_split_custom_set([(x,-z,y) for x,y,z in N.reshape(-1,3)])
-    planche(s,'casques.png',[((.34,.26,.62),(0,.02,.0),24),((3+.22,.30,.58),(3+.01,.02,.02),22),((3+.13,.20,.34),(3+.045,.030,.09),18),((6+.30,.26,-.56),(6,.02,0),23)],620,560)
+    planche(s,'casques.png',[((3+.30,.24,.52),(3+.0,.02,.0),24),((3-.26,.20,-.54),(3,.02,0),23),((3+.10,.10,-.33),(3+.026,-.005,-.12),15),((6-.10,.10,-.33),(6-.026,-.005,-.12),15)],620,560)

@@ -18,7 +18,7 @@ Travailler dans un dossier vide, hors du dépôt : les fichiers intermédiaires 
     python3 …/formes/exporte.py                          # VR/local/modeles.dat
     python3 -I VR/sources/serre.py VR/local/modeles.dat  # compression finale
 
-Ensuite, refaire la lumière (voir `../`) : `extraire.mjs`, `ao.py -- 64`, `cuire_local.py -- 128 sommets`, `cuire_local.py -- 128 appoint sommets`, `exporter_local.py lumiere contacts`. Sans cela, la pièce modifiée perd ses ombres et le test `local.test.mjs` échoue.
+Ensuite, refaire la lumière (voir `../`) : `extraire.mjs`, `ao.py -- 64`, `cuire_local.py -- 128 sommets`, `cuire_local.py -- 128 appoint sommets`, `exporter_local.py lumiere contacts`. Sans cela, la pièce modifiée perd ses ombres et le test `local.test.mjs` échoue. Quand seul un équipement change, `ao.py -- 64 casque/chantier/` suffit : la lumière du local et du mannequin ne dépend pas des équipements.
 
 ## Tailler un vêtement de nouveau
 

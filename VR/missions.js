@@ -1,6 +1,7 @@
 import {methodes} from './demarche.js?v=10'
-import {jobs,sites} from './ordre.js?v=14.1'
-import {calculBlocs} from './calcul-blocs.js?v=28'
+import {jobs,sites} from './ordre.js?v=31'
+import {calculBlocs} from './calcul-blocs.js?v=31'
+import {dessins} from './pictogrammes.js?v=31'
 import {pageHorsLigne,tenirAJour} from './hors-ligne.js?v=29'
 const $ = s=>document.querySelector(s)
 const root = $('#app')
@@ -86,26 +87,26 @@ function companion(){
  <a href="#${route}" class="button">${nom} ${arrow}</a></article>`).join('')}</div></div>`
 }
 const briefs={
- 1:{titre:['S’équiper','avant d’intervenir'],intro:'Le chef d’équipe vous demande de préparer les équipements de protection individuelle (EPI) pour deux interventions.',
-  etapes:jobs.map(j=>[j.title,j.brief]),aide:['Comment examiner un EPI ?','Saisis un équipement et tourne-le pour contrôler les deux faces. Lis sa fiche à ton collègue. Dépose-le sur le mannequin puis justifie ce choix.'],
-  casque:'Ouvre le vestiaire, puis choisis « Entrer en VR ». Tu peux aussi manipuler les objets sur écran.',page:'vestiaire.html?v=16',ouvrir:'Ouvrir le vestiaire',
+ 1:{titre:['S’équiper','avant d’intervenir'],intro:'Le chef d’équipe vous demande de préparer les équipements de protection individuelle (EPI).',
+  etapes:jobs.map(j=>[j.title,j.tablette.mission]),aide:['Comment examiner un EPI ?','Saisis un équipement et tourne-le pour contrôler les deux faces. Lis sa fiche à ton collègue. Dépose-le sur le mannequin puis justifie ce choix.'],
+  casque:'Ouvre le vestiaire, puis choisis « Entrer en VR ». Tu peux aussi faire l’exercice sur écran.',page:'vestiaire.html?v=16',ouvrir:'Ouvrir le vestiaire',
   route:'documents',label:'Fiches de prévention',code:'docs-epi.png?v=12',
   ref:'Exercice de préparation. Le binôme ne met aucune machine en route.'},
  2:{titre:['Du plan','au chantier'],intro:'Le chef d’équipe vous demande de contrôler deux baies avant de poursuivre les travaux. Lisez la même consigne et convenez des repères à utiliser.',
   etapes:sites.map(s=>[s.name,s.brief]),aide:['Vocabulaire de chantier','Une baie est une ouverture. Ses tableaux sont les faces latérales qui l’encadrent. Une cote hors tout donne la longueur totale. Sur la maquette, la mire rouge et blanche matérialise l’angle de la dalle.'],
-  casque:'Ouvre le chantier, puis choisis « Entrer en VR ». Tu démarres dans la rue. Passe le portail et rejoins la baie indiquée. Sur écran, sélectionne la façade. L’historique garde tes trois dernières mesures par façade. En VR, regarde la montre à ton poignet gauche, vise « Quitter la VR » et presse la gâchette pour revenir sur écran.',page:'mesure.html?v=16&amp;depart=rue',ouvrir:'Ouvrir le chantier',
+  casque:'Ouvre le chantier, puis choisis « Entrer en VR ». Tu démarres dans la rue. Suis les indications de ton collègue.',page:'mesure.html?v=16&amp;depart=rue',ouvrir:'Ouvrir le chantier',
   route:'plan',label:'Plan et relevés',code:'binome.png?v=12',
-  ref:'Support · Forem Formation / Construform, Lecture de plans bâtiments, p. 3 à 9, 16 et 20. Les écarts de la maquette sont pédagogiques.'},
- 3:{titre:['Combien','de blocs ?'],intro:'Il reste trois murs à monter. Le chef d’équipe vous demande combien de blocs il faut, pour ne pas en manquer et ne pas en rapporter.',
+  ref:'<b>Source :</b> Forem Formation / Construform, Lecture de plans bâtiments, p. 3 à 9, 16 et 20. Les écarts de la maquette sont pédagogiques.'},
+ 3:{titre:['Combien','de blocs ?'],intro:'Il reste trois murs à monter. Le chef d’équipe vous demande combien de blocs il faut.',
   etapes:[
-   ['Mesurer','Au mur 1, relie les repères deux par deux. Aux murs suivants, choisis toi-même ce qu’il faut mesurer. Annonce chaque mesure et décris le mur à voix haute.'],
-   ['Calculer','Sur la tablette, dessine ce que ton collègue te décrit, note les mesures et cherche le nombre de blocs avec la règle de trois.'],
-   ['Monter','Dans le casque, entre le nombre annoncé. Le panneau dit si le mur est fini, pas fini, ou s’il y a trop de blocs. Il ne donne jamais le bon nombre.'],
-   ['Expliquer','Cherchez ensemble d’où vient l’écart, refaites le calcul et passez une nouvelle commande. Échangez les rôles pour le mur suivant.']],
+   ['Mesurer','Au mur 1, relie les repères deux par deux. Aux autres murs, choisis ce qu’il faut mesurer. Annonce chaque mesure.'],
+   ['Calculer','Sur la tablette, dessine le mur que ton collègue décrit. Note les mesures. Trouve le nombre de blocs avec la règle de trois.'],
+   ['Monter','Dans le casque, entre le nombre annoncé. Le panneau dit si le mur est fini, pas fini, ou s’il y a trop de blocs.'],
+   ['Expliquer','Cherchez ensemble d’où vient l’écart et recommencez. Échangez les rôles pour le mur suivant.']],
   aide:['Pourquoi la règle de trois ?','Chaque mètre carré (m²) de mur demande le même nombre de blocs. Si tu sais combien il en faut pour une surface, tu peux le trouver pour une autre.'],
-  casque:'Ouvre le chantier, puis choisis « Entrer en VR ». Tu arrives face au premier mur. Le panneau à droite du mur te guide. Le troisième mur est au jardin : les blocs y arrivent par palettes entières.',page:'blocs.html?v=16',ouvrir:'Ouvrir le chantier',
+  casque:'Ouvre le chantier, puis choisis « Entrer en VR ». Tu arrives face au premier mur. Le panneau à sa droite te guide.',page:'blocs.html?v=16',ouvrir:'Ouvrir le chantier',
   route:'blocs',label:'Page de calcul',code:'blocs.png?v=1',
-  ref:'Exercice de calcul. Les dimensions comprennent les joints. Le compte ne prévoit pas de réserve pour la casse et les coupes.'}
+  ref:'Exercice de calcul. Les dimensions comprennent les joints. Pas de réserve pour la casse et les coupes.'}
 }
 function brief(id){
  const m=briefs[id]
@@ -119,22 +120,36 @@ function brief(id){
  </div><div class="panel partner"><div><h2>${screen} Sur la tablette</h2><p>Scanne le code ou ouvre le lien. Guide ton collègue à voix haute.</p>
  <a class="back" href="#${m.route}">${m.label} ${arrow}</a></div>
  <img src="${m.code}" alt="Code QR vers la fiche du binôme"></div></aside></div>
- <p class="ref">${m.ref}</p></div>`
+ <p class="ref lisible">${m.ref}</p></div>`
 }
+const SPF='https://emploi.belgique.be/fr/themes/bien-etre-au-travail/protection-collective-et-individuelle/equipements-de-protection'
+const duo=icon('M8.500 4.500a3.500 3.500 0 1 0 0 7 3.500 3.500 0 0 0 0-7ZM2 20v-1a6.500 6 0 0 1 13 0v1M16.500 5.500a3 3 0 0 1 0 6M17 14a5 5 0 0 1 5 5v1')
+const feuille=icon('M6 3h8l5 5v13H6ZM14 3v5h5M9 13h7M9 17h5')
+const bas=icon('M12 5v14m-6-6 6 6 6-6')
+const signes={ecran:screen,casque:vr,duo,feuille}
+const aDeux=[['ecran','Lis les protections à ton collègue.'],['casque','Il les cherche et décrit leur état.'],['duo','Décidez ensemble et dites pourquoi.']]
 function documents(index=0){
- const job=jobs[index]
- root.innerHTML=`<div class="page documents"><a class="back" href="#binome">‹ &nbsp; Espace binôme</a>
- ${entry('Mission 01   /   Tablette','Fiches de','prévention')}
- <div class="tabs">${['Accès','Mortier','Découpe'].map((txt,i)=>`<button aria-pressed="${i===index}">${i+1} · ${txt}</button>`).join('')}</div>
- <div class="order"><small>Fiche du poste ${job.fiche.id} · Exercice fictif</small>
- <h2>${job.fiche.tache}</h2><p><b>Matériau · ${job.fiche.matiere}</b></p><p>${job.fiche.consigne}</p></div>
- <div class="pair equal">${job.docs.map(([title,a,b,source,url])=>`<article class="panel"><h2>${title}</h2><p>${a}</p>${b?`<p>${b}</p>`:''}${url?`<div class="ref">Adapté de ${link(url,source)} ↗</div>`:''}</article>`).join('')}
- <div class="box"><small>À discuter ensemble</small><h2>${job.ask}</h2><p>Demande la référence et l’état de l’équipement. Laisse ton collègue proposer un choix avant d’expliquer votre décision.</p>
- <details class="clue"><summary>Après votre discussion</summary><p>${job.recap}</p></details>
- ${index<2?'<button class="button" id="suite">Fiche suivante '+arrow+'</button>':'<a class="button" href="#plan">Passer au plan '+arrow+'</a>'}</div></div>
- <p class="ref">Les références, les affectations et les règles d’accès sont fictives. La couleur et la forme ne suffisent pas pour choisir. Pour une tâche réelle, vérifier d’abord les moyens de prévention collective, puis l’analyse du poste, les notices, l’ajustement et la compatibilité des protections avec le responsable de la prévention. ${link('https://emploi.belgique.be/fr/themes/bien-etre-au-travail/protection-collective-et-individuelle/equipements-de-protection','SPF Emploi · Équipements de protection individuelle')} ↗</p></div>`
- root.querySelectorAll('.tabs button').forEach((el,i)=>el.onclick=()=>documents(i))
- if($('#suite'))$('#suite').onclick=()=>{documents(index+1);scrollTo(0,0)}
+ const job=jobs[index],t=job.tablette
+ const pieces=[['Fiche du poste '+job.fiche.id,job.fiche.tache+' · '+job.fiche.matiere,job.fiche.consigne],...job.docs.map(([titre,a,b,source,url],i)=>[t.documents[i],a,b,source,url])]
+ const liens=job.docs.filter(x=>x[4]).map((x,i)=>link(x[4],t.sources[i])).concat(link(SPF,'SPF Emploi, équipements de protection'))
+ root.innerHTML=`<div class="page fiche"><div class="tete"><h1>${t.titre[0]} <span>${t.titre[1]}</span></h1>
+ <div class="pas" role="group" aria-label="Fiche à lire">${['Accès','Mortier','Découpe'].map((txt,i)=>`<button type="button" aria-pressed="${i===index}"><b>${i+1}</b>${txt}</button>`).join('')}</div></div>
+ <section class="consigne"><small>La consigne</small><ol class="l${t.consigne.length}">${t.consigne.map((c,i)=>`<li><b>${i+1}</b>${c}</li>`).join('')}</ol></section>
+ <div class="dangers n${t.dangers.length}">${t.dangers.map(([a,nom,note,b,epi,modele],i)=>`<div><div class="risque">${dessins[a]}<p><b>${nom}</b>${note?`<span>${note}</span>`:''}</p></div>${b?`<div class="epi"><i>${bas}</i>${dessins[b]}<p><b>${epi}</b><span>${modele}</span></p></div>`:`<div class="epi vide"><i>${bas}</i><em aria-hidden="true">?</em><p><b>Quelle protection ?</b>${t.chercher[i]?`<span>${t.chercher[i]}</span>`:''}</p></div>`}</div>`).join('')}</div>
+ <div class="duo"><div class="box">${(t.aDeux||aDeux).map(([signe,txt])=>`<p>${signes[signe]}${txt}</p>`).join('')}</div>
+ <div class="discuter"><small>À discuter ensemble</small><p>${t.question[0]}</p><div class="choix2"><button type="button">Oui</button><button type="button">Non</button></div><p class="reponse" aria-live="polite" hidden>${t.question[1]}</p></div></div>
+ <div class="pieces"><small>Les documents</small>${pieces.map(([nom],i)=>`<button type="button" data-piece="${i}">${feuille}${nom}</button>`).join('')}</div>
+ <p class="ref lisible"><b>Sources :</b> ${liens.join(' · ')}. Exercice fictif. Sur un vrai chantier, demandez au responsable de la prévention.</p>
+ <dialog class="piece"></dialog></div>`
+ root.querySelectorAll('.pas button').forEach((el,i)=>el.onclick=()=>{documents(i);scrollTo(0,0)})
+ const [oui,non]=root.querySelectorAll('.choix2 button')
+ for(const b of[oui,non])b.onclick=()=>{oui.setAttribute('aria-pressed',b===oui);non.setAttribute('aria-pressed',b===non);$('.reponse').hidden=false}
+ const d=$('.piece')
+ root.querySelectorAll('[data-piece]').forEach(b=>b.onclick=()=>{
+  const [nom,a,c,source,url]=pieces[b.dataset.piece]
+  d.innerHTML=`<h2>${nom}</h2><p>${a}</p>${c?`<p>${c}</p>`:''}${url?`<p class="ref">Adapté de ${link(url,source)} ↗</p>`:''}<div class="actions"><button type="button" class="button">Fermer</button></div>`
+  d.querySelector('button').onclick=()=>d.close();d.showModal()
+ })
 }
 function practice(){
   root.innerHTML=`<div class="page">${back}${entry('Prise en main','Découvrir le','chantier','Choisis ton support pour te familiariser avec les commandes avant la première mission.')}

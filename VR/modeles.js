@@ -5,7 +5,7 @@ import {geom} from './model.js?v=28'
 
 const pieces=new Map(),formes=new Map()
 let teintes=[],ensembles={}
-export const prets=geom('local/modeles.dat?v=1').then(lire)
+export const prets=geom('local/modeles.dat?v=31').then(lire)
 export const existe=cle=>pieces.has(cle)||cle in ensembles
 
 function lire(raw){
