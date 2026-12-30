@@ -1,5 +1,5 @@
 /* Fiche pédagogique : cinq repères, une seule trame à compléter avec des exemples courts. */
-.guide-page{background:#f3f2ed}
+.guide-page{background:#f7f5fa}
 .guide-wrap{width:min(1040px,calc(100% - 64px));margin:36px auto;padding:40px 44px 28px;background:#fff;border:1px solid var(--line);border-radius:12px}
 .guide-heading{display:flex;align-items:center;justify-content:space-between;gap:28px;padding-bottom:24px;border-bottom:3px solid var(--navy);margin-bottom:20px}
 .guide-heading .eyebrow{color:var(--burnt);font-size:.7rem}
@@ -33,7 +33,7 @@
 .creation-steps li>div>.dictation-tip{font-size:.8rem;margin-top:10px}
 .test-triptych{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:14px;border:1px solid var(--line);border-radius:6px}
 .test-triptych span{padding:12px;font-size:.75rem;color:var(--muted);border-right:1px solid var(--line)}.test-triptych span:last-child{border:0}.test-triptych b{display:block;color:var(--navy);font-size:.9rem;margin-bottom:3px}
-.creation-steps li>div>.guide-alert{border:1px solid #e7b39a;border-left:4px solid var(--orange);padding:10px 14px;background:#fff2e9;color:var(--navy);font-size:.875rem;margin-top:14px;font-weight:600;border-radius:5px}
+.creation-steps li>div>.guide-alert{border:1px solid #bfd9fa;border-left:4px solid var(--orange);padding:10px 14px;background:#eef7ff;color:var(--navy);font-size:.875rem;margin-top:14px;font-weight:600;border-radius:5px}
 .correction-examples{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.correction-examples span{border:1px solid #bbc2c8;border-radius:20px;padding:6px 11px;font-size:.78rem}
 .creation-steps .copy-details{margin-top:10px}.guide-privacy{display:flex;gap:14px;align-items:center;font-size:.8rem;color:var(--muted);padding:16px 0}.guide-privacy>span{font-size:1.6rem;color:var(--burnt)}
 .guide-footer{display:flex;align-items:center;gap:20px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:20px;font-size:.72rem;color:var(--muted)}.guide-footer img{width:155px;height:auto}.guide-footer p{flex:1}.guide-footer .text-link{font-size:.75rem}
@@ -47,10 +47,10 @@
 }
 @media print{
  @page{size:A4;margin:10mm}
- .guide-page{background:white;color:#00102a;font-size:9pt}
+ .guide-page{background:white;color:#2f3a48;font-size:9pt}
  .guide-page .header,.guide-print,.guide-heading-side,.guide-footer>a,.creation-steps .copy-details,.skip{display:none!important}
  .guide-wrap{width:100%;margin:0;padding:0;border:0;border-radius:0}
- .guide-heading{display:block;padding-bottom:3mm;margin-bottom:3mm;border-bottom:2px solid #00102a}.guide-heading .eyebrow{font-size:7pt}.guide-heading h1{font-size:27pt;margin-top:2mm}.guide-heading h1 br{display:none}.guide-heading h1 span{margin-left:4pt}.guide-heading p:last-child{font-size:9pt;line-height:1.3;margin-top:2mm;max-width:none}
+ .guide-heading{display:block;padding-bottom:3mm;margin-bottom:3mm;border-bottom:2px solid #2f3a48}.guide-heading .eyebrow{font-size:7pt}.guide-heading h1{font-size:27pt;margin-top:2mm}.guide-heading h1 br{display:none}.guide-heading h1 span{margin-left:4pt}.guide-heading p:last-child{font-size:9pt;line-height:1.3;margin-top:2mm;max-width:none}
  .guide-team{padding:2mm 3mm;font-size:8pt;line-height:1.3;margin-bottom:0}
  .creation-steps>li{grid-template-columns:19mm minmax(0,1fr);gap:3mm;padding:3mm 0;break-inside:avoid}.step-marker{flex-direction:row;gap:2mm}.creation-number{width:9mm;height:9mm;font-size:17pt;border-radius:2mm}.step-marker svg{width:7mm;height:7mm;margin-top:1mm}
  .creation-title{display:flex;margin-bottom:1.5mm;gap:2mm}.creation-title h2{font-size:14pt;margin:0}.creation-skill{font-size:6.5pt}.creation-steps li>div>p{font-size:8.5pt;line-height:1.35}.guide-question{font-size:8.5pt;margin-top:1.5mm}
@@ -73,3 +73,32 @@
 .publish-tip{border-left:3px solid var(--orange);background:var(--paper);padding:10px 14px}.publish-success{background:#eef2f5;padding:12px 15px;font-weight:600;border-radius:6px}.publish-update,.publish-help{margin-top:18px}.publish-source{margin:22px 0;font-size:.75rem;line-height:1.5;color:var(--muted)}
 @media(max-width:480px){.guide-tabs{gap:8px}.guide-tabs [role="tab"]{min-width:0;flex-basis:100%;font-size:.9rem;padding:13px 15px}.publish-steps>li{grid-template-columns:32px minmax(0,1fr);gap:12px;padding-block:20px}.publish-number{width:32px;height:36px;font-size:1.5rem}.publish-steps h3{font-size:1.4rem}.publish-steps p{font-size:.9rem}.publish-action{font-size:.85rem;padding-inline:12px}}
 @media print{.guide-tabs,.publish-action,.publish-caption,.publish-source,.publish-update,.publish-help{display:none!important}.publish-intro{margin-bottom:3mm}.publish-intro h2{font-size:20pt}.publish-intro p{font-size:9pt}.publish-steps>li{grid-template-columns:9mm minmax(0,1fr);gap:3mm;padding:3mm 0;break-inside:avoid}.publish-number{width:9mm;height:9mm;font-size:17pt}.publish-steps h3{font-size:13pt;margin-bottom:2mm}.publish-steps p{font-size:9pt;line-height:1.4;margin-bottom:2mm}.publish-tip,.publish-success{padding:2mm 3mm}}
+
+/* Guides de la quatrième demi-journée */
+@media screen {
+ .guide-page{border-top:6px solid #8c4292;--azure:#1265bd;--sky:#eaf5ff}
+ .guide-page .header{background:white;max-width:none}
+ .guide-page .header .text-link{color:#5b60a8}
+ .guide-wrap{border-radius:18px;border-color:#e4dff0;box-shadow:0 12px 40px #34205008}
+ .guide-heading{border-bottom:1px solid var(--line)}
+ .guide-heading h1{line-height:1.07;font-size:clamp(2rem,5vw,4rem)}
+ .guide-page .eyebrow,.guide-count,.step-marker svg,.creation-skill{color:var(--azure)}
+ .guide-tabs [role=tab],.guide-print{background:#f0edf7;border:1px solid transparent;color:#5b4281;border-radius:11px}
+ .guide-tabs [role=tab][aria-selected=true],.guide-page .primary{background:#8c4292;border-color:transparent;box-shadow:none;color:white;border-radius:11px}
+ .guide-tabs [role=tab]:hover,.guide-page .button:hover{background:#5b60a8;color:white}
+ .guide-team,.guide-alert,.publish-tip{background:var(--sky);border-left:4px solid #1984ee;border-radius:0 10px 10px 0}
+ .creation-number,.publish-number{background:#8c4292;color:white;border:none;border-radius:12px}
+ .creation-steps>li:nth-child(even) .creation-number,.publish-steps>li:nth-child(even) .publish-number{background:var(--azure)}
+ .creation-steps>li:nth-child(even) svg{color:#8c4292}
+ .guide-page .guide-footer img{height:auto}
+ .guide-page .guide-wrap{overflow-wrap:anywhere}
+}
+@media screen and (max-width:800px){
+ .guide-page .header .text-link{font-size:.77rem;line-height:1.3}
+ .guide-page .header .brand img{width:min(35vw,145px)}
+ .guide-page .guide-heading{flex-wrap:wrap}
+ .guide-page .guide-heading-side{flex-direction:row;flex-wrap:wrap;gap:12px}
+ .guide-page .guide-count{font-size:2rem}
+ .guide-page .guide-print{margin:0}
+ .guide-page .guide-heading h1{font-size:min(9vw,3rem)}
+}

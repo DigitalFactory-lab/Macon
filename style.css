@@ -358,3 +358,10 @@ html{scroll-padding-top:16px}
  .vr-cards{grid-template-columns:1fr}
  .formats button{font-size:.82rem;padding:8px 11px}
 }
+
+/* Touches de bleu sur les repères de l’atelier */
+.workshop-page .hero-blueprint{background:white;border-color:#dcd3ee}
+.workshop-page .hero-blueprint figcaption{background:#f1f7ff;border-color:#d9e8fc}
+.workshop-page .hero-blueprint figcaption i,.hero-expanded .small-bar{background:#1984ee}
+.blueprint-top .micro,.blueprint-top .blueprint-mark,.workshop-menu button:not([aria-selected=true]) .tab-number{color:#1265bd}
+.workshop-page .hero-copy .text-link{color:#1265bd}
