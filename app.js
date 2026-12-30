@@ -102,3 +102,28 @@ document.addEventListener('keydown',event=>{if(event.altKey&&event.shiftKey&&eve
 const requestedSession=Number(new URLSearchParams(location.search).get('session'));
 selectSession(location.hash==='#ia'?4:([1,2,3,4,5].includes(requestedSession)?requestedSession:1));
 if(location.hash==='#ia') document.getElementById('parcours').scrollIntoView();
+
+// Seuls les deux défis de départ changent de format.
+{
+  const formats = document.querySelector('.formats');
+  const choices = formats.querySelectorAll('button');
+  const key = 'declic.format';
+  function selectFormat(id) {
+    for (const choice of choices) {
+      const panel = document.getElementById(choice.getAttribute('aria-controls'));
+      panel.hidden = panel.id !== id;
+      choice.setAttribute('aria-pressed', String(!panel.hidden));
+    }
+  }
+  for (const choice of choices) {
+    choice.addEventListener('click', () => {
+      const id = choice.getAttribute('aria-controls');
+      selectFormat(id);
+      try { sessionStorage.setItem(key, id); } catch { /* Stockage désactivé */ }
+    });
+  }
+  try {
+    if (sessionStorage.getItem(key) === 'intro-vr') selectFormat('intro-vr');
+  } catch { /* En atelier par défaut */ }
+  formats.hidden = false;
+}

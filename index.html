@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#00102a">
+  <meta name="theme-color" content="#2f3a48">
   <meta name="description" content="Déclic Chantier, l’atelier de la Digital Factory pour développer les compétences transversales du futur maçon à travers la fabrication numérique et l’IA, en cinq demi-journées.">
   <title>Déclic Chantier — Ton bagage professionnel</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Crect%20width='64'%20height='64'%20rx='14'%20fill='%2300102a'/%3E%3Cpath%20d='M18%2016h12c14%200%2022%206%2022%2016s-8%2016-22%2016H18V16zm9%208v16h4c8%200%2012-3%2012-8s-4-8-12-8h-4z'%20fill='%23ff753b'/%3E%3C/svg%3E">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Crect%20width='64'%20height='64'%20rx='14'%20fill='%232f3a48'/%3E%3Cpath%20d='M18%2016h12c14%200%2022%206%2022%2016s-8%2016-22%2016H18V16zm9%208v16h4c8%200%2012-3%2012-8s-4-8-12-8h-4z'%20fill='%238c4292'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="style.css">
   <script src="print-guide.js" defer></script>
   <script src="app.js" defer></script>
@@ -15,14 +15,13 @@
 <body class="workshop-page">
   <a class="skip" href="#main">Aller au contenu</a>
   <header class="header">
-    <a href="#" class="brand" aria-label="Déclic Chantier, accueil"><span>DÉCLIC CHANTIER<span class="brand-small">UN ATELIER DIGITAL FACTORY</span></span></a>
+    <a href="#" class="brand" aria-label="Déclic Chantier, accueil"><img src="VR/df-logo.png" alt="Digital Factory by Forem"></a>
     <nav aria-label="Navigation principale"><a href="#objectifs">Les objectifs</a><a href="#atelier-menu">Le menu de l’atelier</a><a href="#projets">Tes réalisations</a><a class="nav-cta" href="#parcours" data-start>Commencer l’atelier</a></nav>
   </header>
 
   <main id="main">
     <section class="hero hero-expanded wrap" aria-labelledby="hero-title">
       <div class="hero-copy">
-        <img class="hero-df-logo" src="assets/logo-digital-factory.png" alt="Digital Factory by Forem" width="813" height="187">
         <p class="eyebrow"><span class="small-bar" aria-hidden="true"></span> TON ATELIER · TES COMPÉTENCES POUR DEMAIN</p>
         <h1 id="hero-title">DÉCLIC<br><span>CHANTIER.</span></h1>
         <p class="hero-tagline">Développe les compétences<br class="desktop-br"> utiles à ton futur métier.</p>
@@ -68,18 +67,53 @@
       <article id="session-panel" class="session-panel" role="tabpanel" aria-labelledby="tab-1" tabindex="0">
         <section id="session-icebreakers" class="icebreakers" aria-labelledby="icebreakers-title">
           <div class="icebreakers-intro"><p class="micro">POUR DÉMARRER ENSEMBLE</p><h3 id="icebreakers-title">À deux,<br>on voit plus juste.</h3></div>
+          <div class="formats" role="group" aria-label="Format des défis de départ" hidden>
+            <button type="button" aria-pressed="true" aria-controls="intro-atelier">En atelier</button>
+            <button type="button" aria-pressed="false" aria-controls="intro-vr">En réalité virtuelle</button>
+          </div>
+          <div id="intro-atelier">
           <div class="icebreaker-grid">
             <article class="icebreaker-card"><p class="micro">DÉFI 01 / LE PLAN À VÉRIFIER</p><h4>Je valide<br>ou je refuse ?</h4><p>Avec ton binôme, examine le plan en <strong>2 minutes</strong>. Prépare une décision et un argument.</p><button type="button" class="icebreaker-plan" data-image="assets/plan-a-verifier.png" data-title="Défi 01 — Le plan à vérifier"><img src="assets/plan-a-verifier.png" alt="Plan d’une baie à examiner pour décider s’il peut être validé" width="1823" height="1367" loading="lazy"><span>Ouvrir le plan à vérifier <b aria-hidden="true">＋</b></span></button><p class="icebreaker-debrief"><strong>On en discute :</strong> sur quoi appuies-tu ta décision ?</p><div class="activity-skill"><strong>Analyse · écoute · respect des consignes</strong></div><details class="copy-details activity-more"><summary>Pour aller plus loin</summary><p>Chacun expose un argument dans les deux minutes prévues. Écoute ton binôme sans interrompre et reformule son point de vue.</p><p>Appuie ta décision sur un calcul ou un raisonnement. Si un argument change ton avis, explique pourquoi.</p></details></article>
             <article class="icebreaker-card"><p class="micro">DÉFI 02 / COMPARER LES MESURES</p><h4>Une même pièce.<br>Trois outils.</h4><p>Mesure <strong>la même dimension</strong> avec les trois outils. Note les valeurs et leur unité, puis compare.</p><button type="button" class="icebreaker-photo" data-image="assets/mur-mesure-macon.webp" data-title="Mesurer sur un mur de briques" aria-label="Agrandir la photo du mur et de la mesure"><img src="assets/mur-mesure-macon.webp" width="2000" height="711" alt="Les mains d’un maçon utilisent un mètre pliant sur un mur de briques." loading="lazy"></button><ol class="measuring-tools"><li><span>01</span>Mètre pliant</li><li><span>02</span>Mètre à ruban</li><li><span>03</span>Pied à coulisse</li></ol><p class="icebreaker-debrief"><strong>On en discute :</strong> comment expliques-tu les écarts ?</p><div class="activity-skill"><strong>Rigueur · coopération · engagement</strong></div><details class="copy-details activity-more"><summary>Pour aller plus loin</summary><p>Avec ton binôme, alterne les rôles : mesurer, puis noter et vérifier. Respecte la consigne et laisse chacun essayer les outils.</p><p>Accueille la vérification de ton binôme. Compare la lecture, l’outil et la méthode avant de conclure.</p></details></article>
           </div>
           <details class="copy-details opening-purpose"><summary>Pourquoi ces deux activités ?</summary><p class="icebreakers-purpose">Faire connaissance, comparer les méthodes et écouter un autre point de vue. Dans les deux défis, appuie ta décision sur ce que tu peux observer ou vérifier.</p>
-        </details></section>
+        </details>
+          </div>
+          <div id="intro-vr" hidden>
+            <p>Un casque, une tablette. L’un explore le chantier, l’autre le guide. Échangez ensuite les rôles.</p>
+            <div class="vr-cards">
+              <a href="VR/?v=16#mission-01" target="_blank" rel="noopener">
+                <img src="VR/vestiaire.webp" alt="" loading="lazy">
+                <span class="micro">MISSION 01 ↗</span>
+                <h4>S’équiper avant d’intervenir</h4>
+                <p>Choisissez les protections adaptées au mortier et à la découpe d’un bloc.</p>
+              </a>
+              <a href="VR/?v=16#mission-02" target="_blank" rel="noopener">
+                <img src="VR/baie.webp" alt="" loading="lazy">
+                <span class="micro">MISSION 02 ↗</span>
+                <h4>Du plan au chantier</h4>
+                <p>Retrouvez deux cotes manquantes et vérifiez les mesures sur le chantier.</p>
+              </a>
+              <a href="VR/?v=16#mission-03" target="_blank" rel="noopener">
+                <img src="VR/blocs.webp" alt="" loading="lazy">
+                <span class="micro">MISSION 03 ↗</span>
+                <h4>Combien de blocs ?</h4>
+                <p>Mesurez un mur et calculez le nombre de blocs à commander.</p>
+              </a>
+            </div>
+            <div class="vr-actions">
+              <a class="button primary" href="VR/?v=16#accueil" target="_blank" rel="noopener">Accéder au chantier VR ↗</a>
+              <a href="VR/?v=16#binome" target="_blank" rel="noopener">Espace binôme ↗</a>
+              <a href="VR/Declic-Chantier-VR-RDC.pdf?v=12" target="_blank" rel="noopener">Plan A3 à imprimer ↗</a>
+            </div>
+          </div>
+        </section>
         <section class="software-guide" id="comprendre-fusion" aria-labelledby="fusion-title">
           <div class="software-heading"><div><p class="micro">AVANT DE MODÉLISER / LE LOGICIEL</p><h3 id="fusion-title">FUSION.<br>DE LA COTE AU VOLUME.</h3></div><p>Un modèle 3D décrit une forme et ses dimensions. Dans cet atelier, tu le construis dans <strong>Autodesk Fusion</strong>, avec le formateur.</p></div>
           <ol class="software-stages">
-            <li><svg viewBox="0 0 280 160" aria-hidden="true"><path d="M54 43H224V113H54Z" fill="#fff2e9" stroke="#00102a" stroke-width="2.5"/><path d="M54 126V146M224 126V146M54 138H224M61 134L54 138L61 142M217 134L224 138L217 142" fill="none" stroke="#bd481c" stroke-width="2"/><path d="M46 43H31M46 113H31M37 43V113" stroke="#7a899b" fill="none" stroke-width="2"/></svg><span class="micro">01 / DESSINER</span><h4>L’esquisse</h4><p>Trace une forme à plat et indique les cotes du plan.</p></li>
-            <li><svg viewBox="0 0 280 160" aria-hidden="true"><path d="M49 74L102 39H234L181 74Z" fill="#ffb28e"/><path d="M49 74H181V129H49Z" fill="#ffe1d0"/><path d="M181 74L234 39V94L181 129Z" fill="#ff753b"/><path d="M49 74L102 39H234V94L181 129H49ZM49 74H181L234 39M181 74V129" fill="none" stroke="#00102a" stroke-width="2.5"/><path d="M259 40V94M254 47L259 40L264 47M254 87L259 94L264 87" fill="none" stroke="#bd481c" stroke-width="2"/></svg><span class="micro">02 / DONNER DU VOLUME</span><h4>L’extrusion</h4><p>Donne une hauteur à l’esquisse pour obtenir un volume.</p></li>
-            <li><svg viewBox="0 0 280 160" aria-hidden="true"><path d="M39 76L91 41H210V95L158 130H39ZM39 76H158L210 41M158 76V130" fill="#eef1f5" stroke="#00102a" stroke-width="2.5"/><circle cx="218" cy="112" r="30" fill="#00102a"/><path d="M204 111L214 121L234 102" fill="none" stroke="#ff9869" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="micro">03 / VÉRIFIER</span><h4>Le modèle 3D</h4><p>Compare sa forme et ses dimensions avec le plan.</p></li>
+            <li><svg viewBox="0 0 280 160" aria-hidden="true"><path d="M54 43H224V113H54Z" fill="#f0edf7" stroke="#2f3a48" stroke-width="2.5"/><path d="M54 126V146M224 126V146M54 138H224M61 134L54 138L61 142M217 134L224 138L217 142" fill="none" stroke="#5b60a8" stroke-width="2"/><path d="M46 43H31M46 113H31M37 43V113" stroke="#7a899b" fill="none" stroke-width="2"/></svg><span class="micro">01 / DESSINER</span><h4>L’esquisse</h4><p>Trace une forme à plat et indique les cotes du plan.</p></li>
+            <li><svg viewBox="0 0 280 160" aria-hidden="true"><path d="M49 74L102 39H234L181 74Z" fill="#c1b0df"/><path d="M49 74H181V129H49Z" fill="#e8e2f5"/><path d="M181 74L234 39V94L181 129Z" fill="#8c4292"/><path d="M49 74L102 39H234V94L181 129H49ZM49 74H181L234 39M181 74V129" fill="none" stroke="#2f3a48" stroke-width="2.5"/><path d="M259 40V94M254 47L259 40L264 47M254 87L259 94L264 87" fill="none" stroke="#5b60a8" stroke-width="2"/></svg><span class="micro">02 / DONNER DU VOLUME</span><h4>L’extrusion</h4><p>Donne une hauteur à l’esquisse pour obtenir un volume.</p></li>
+            <li><svg viewBox="0 0 280 160" aria-hidden="true"><path d="M39 76L91 41H210V95L158 130H39ZM39 76H158L210 41M158 76V130" fill="#eef1f5" stroke="#2f3a48" stroke-width="2.5"/><circle cx="218" cy="112" r="30" fill="#2f3a48"/><path d="M204 111L214 121L234 102" fill="none" stroke="#dcd3ee" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="micro">03 / VÉRIFIER</span><h4>Le modèle 3D</h4><p>Compare sa forme et ses dimensions avec le plan.</p></li>
           </ol>
           <p class="software-caption">Schémas de principe · la brique sera construite à partir de son propre plan.</p>
           <details class="copy-details software-roles"><summary>Et pour préparer l’impression ?</summary><p><strong>Fusion sert ici à créer et modifier le modèle.</strong> Ensuite, un logiciel de préparation comme Bambu Studio le découpe en couches et prépare les trajets de la machine. On retrouve cette étape dans la deuxième demi-journée.</p></details>
