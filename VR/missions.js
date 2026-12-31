@@ -1,6 +1,6 @@
 import {methodes} from './demarche.js?v=10'
 import {jobs,sites} from './ordre.js?v=31'
-import {calculBlocs} from './calcul-blocs.js?v=31'
+import {calculBlocs} from './calcul-blocs.js?v=32'
 import {dessins} from './pictogrammes.js?v=31'
 import {pageHorsLigne,tenirAJour} from './hors-ligne.js?v=29'
 const $ = s=>document.querySelector(s)

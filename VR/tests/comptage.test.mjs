@@ -49,6 +49,11 @@ test('le résultat dit fini, pas fini ou trop, sans jamais donner de nombre',()=
   const p=partie(m);p.aller('compter');p.fixer(n);p.monter();assert.deepEqual(p.finir(),{etat});assert.deepEqual(p.etat.resultat,{etat})
  }
 })
+test('des blocs repartent vers la palette : on le sait pendant la pose seulement, et la commande suivante l’oublie',()=>{
+ const p=partie(murs[0]);p.rendre();assert.equal(p.etat.rend,false);p.aller('compter');p.fixer(100);p.monter();assert.equal(p.etat.rend,false)
+ p.rendre();assert.equal(p.etat.rend,true);assert.equal(p.finir().etat,'trop')
+ p.aller('compter');p.fixer(80);p.monter();assert.equal(p.etat.rend,false)
+})
 test('nouvelle commande : le nombre repart de zéro, les mesures restent, la commande est comptée',()=>{
  const p=partie(murs[0]);mesurer(p,'long');p.aller('compter');p.fixer(100);p.monter();assert.equal(p.finir().etat,'trop')
  assert.ok(p.aller('compter'));assert.equal(p.etat.nombre,0);assert.equal(p.etat.prises.long,4);assert.equal(p.etat.commandes,1)

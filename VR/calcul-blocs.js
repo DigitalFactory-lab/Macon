@@ -1,6 +1,6 @@
 // Page de calcul de la mission « Combien de blocs ? », sur la tablette.
 // Elle note et prépare le calcul, mais ne dit jamais s'il est juste : c'est le mur, dans le casque, qui répond.
-import {murs,EXEMPLE,PALETTE} from './murs.js?v=28'
+import {murs,EXEMPLE,PALETTE} from './murs.js?v=32'
 
 const cle='df.declic.blocs'
 let carnet={}

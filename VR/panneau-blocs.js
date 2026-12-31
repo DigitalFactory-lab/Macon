@@ -1,6 +1,6 @@
 // Panneau de la mission « Combien de blocs ? » dans le casque. Il flotte à droite du mur, seul son contenu change.
 import * as T from './three.js'
-import {metres,PALETTE} from './murs.js?v=28'
+import {metres,PALETTE} from './murs.js?v=32'
 
 const L=1000,H=760,TAILLE=1.26,ENCRE='#2f3a48',AMBRE='#ffc24a',CLAIR='#e4e0f0',BLEU='#5b60a8',VIOLET='#8c4292',GRIS='#4a5464'
 // Zones à viser selon l'étape : [action, x, y, largeur, hauteur]. Un nombre ajoute au compte, « p » suivi d'un nombre aux palettes.
@@ -25,8 +25,10 @@ export function bilan({etat,prevu},dernier){
  if(prevu!==undefined)return {titre:'Mur fini',texte:prevu?'Vous aviez prévu '+prevu+(prevu>1?' blocs de reste.':' bloc de reste.'):'Vous aviez prévu zéro bloc de reste.',suite:'Comptez ce qui reste sur les palettes.'}
  return {fini:{titre:'Mur fini',texte:'Le compte est bon.',suite:dernier?'Les murs sont montés.':'Échangez les rôles pour le mur suivant.'},
   manque:{titre:'Mur pas fini',texte:'Il manque des blocs.',suite:'Cherchez à deux d’où vient l’écart.'},
-  trop:{titre:'Trop de blocs',texte:'Le mur est monté, il reste des blocs.',suite:'Cherchez à deux d’où vient l’écart.'}}[etat]
+  trop:{titre:'Trop de blocs',texte:'Inutile de compter ceux de la palette.',suite:'Cherchez à deux d’où vient l’écart.'}}[etat]
 }
+// Pendant la pose. Quand des blocs repartent vers la palette, le titre est déjà celui du résultat.
+export const pendant=e=>e.rend?{titre:'Trop de blocs',texte:'Ils retournent sur la palette.'}:{titre:'Le mur se monte'}
 // Ce qu'on dit à la personne avant sa première mesure, quand rien n'est indiqué.
 export const conseil=m=>m.amorce?['Choisis toi-même ce qu’il faut mesurer.','À droite, un bout de mur est déjà monté.','Ses blocs aident à trouver le nombre.']:['Choisis toi-même ce qu’il faut mesurer.','Ton collègue ne voit pas ce mur.','Décris-le-lui.']
 
@@ -45,7 +47,7 @@ export function panneau(scene){
  const trait=b=>{k.fillStyle='rgba(255,255,255,.2)';k.fillRect(58,b,L-116,2)}
  let avant=''
  function dessiner({etat:e,mur,lignes,dernier,vise}){
-  const commande=!!mur.commande,cle=JSON.stringify([e.phase,e.consigne,e.prises,e.libres.map(m=>m.numero),e.nombre,e.palettes,e.plafond,e.resultat,mur.nom,vise])
+  const commande=!!mur.commande,cle=JSON.stringify([e.phase,e.consigne,e.prises,e.libres.map(m=>m.numero),e.nombre,e.palettes,e.plafond,e.rend,e.resultat,mur.nom,vise])
   if(cle===avant)return
   avant=cle
   k.clearRect(0,0,L,H);rond(0,0,L,H,44,ENCRE)
@@ -73,7 +75,8 @@ export function panneau(scene){
    for(const z of Z.slice(0,4))bouton(z,58,BLEU)
    bouton(Z[4],58,e.nombre?VIOLET:GRIS);lien(Z[5])
   }else if(e.phase==='monter'){
-   texte(mur.nom.toUpperCase(),L/2,64,36,AMBRE);texte('Le mur se monte',L/2,350,96,'#fff',700)
+   const p=pendant(e);texte(mur.nom.toUpperCase(),L/2,64,36,AMBRE)
+   if(p.texte){texte(p.titre,L/2,212,112,AMBRE,700);texte(p.texte,L/2,346,50,CLAIR,500)}else texte(p.titre,L/2,350,96,'#fff',700)
    if(commande)texte('Les palettes sont à gauche du mur.',L/2,462,46,CLAIR,500)
   }else{
    const b=bilan(e.resultat,dernier),juste=e.resultat.etat==='fini'

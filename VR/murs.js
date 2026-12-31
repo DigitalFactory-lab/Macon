@@ -6,6 +6,9 @@ export const EXEMPLE={surface:4,blocs:50}
 export const MAXIMUM=200
 // Au troisième mur, les blocs se commandent par palettes entières.
 export const PALETTE=60,PALETTES=3
+// Aux deux premiers murs, les blocs en trop retournent sur une palette déjà entamée. Il en revient toujours autant,
+// pour un bloc de trop comme pour cent : les compter ne donne pas la réponse.
+export const RETOUR={avant:18,blocs:18}
 // lieu : où le mur se monte. amorce : bout de mur déjà monté à droite, qui sert à compter les blocs.
 // guide : les mesures à prendre sont indiquées. commande : on commande des palettes et on prévoit le reste.
 export const murs=[
@@ -47,6 +50,8 @@ export function poser(m,n){
  const complet=k===l.length
  return {pieces:k,complet,reste:complet?Math.round(reste):0,poses:complet?nombre(m):n}
 }
+// Blocs qu'on voit retourner sur la palette.
+export const retour=(m,n)=>!m.commande&&poser(m,n).reste?RETOUR.blocs:0
 // Blocs entamés après chaque pièce : ce qui a quitté la palette.
 export function compte(m){let s=0;return pieces(m).map(p=>Math.ceil(s+=cout(p)))}
 // Premier mur : les quatre mesures à prendre, deux repères chacune, dans le plan du mur.

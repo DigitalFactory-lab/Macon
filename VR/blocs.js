@@ -12,19 +12,20 @@ import {interruption} from './trace.js?v=22'
 import {tape,pointer} from './ruban.js?v=27'
 import {sourceState,actionOf} from './vr-mesure.js?v=28'
 import {boutDoigt} from './mains.js?v=28'
-import {murs,metres,MAXIMUM,PALETTES} from './murs.js?v=28'
-import {partie} from './comptage.js?v=28'
-import {murNeuf} from './mur-neuf.js?v=28'
-import {panneau,sous,libelle,bilan,conseil} from './panneau-blocs.js?v=28'
+import {murs,metres,MAXIMUM,PALETTES} from './murs.js?v=32'
+import {partie} from './comptage.js?v=32'
+import {murNeuf} from './mur-neuf.js?v=32'
+import {panneau,sous,libelle,bilan,pendant,conseil} from './panneau-blocs.js?v=32'
 
 const el=id=>document.getElementById(id)
 const toile=el('scene'),guide=el('guide'),entrer=el('vr')
 const scene=new T.Scene(),camera=new T.PerspectiveCamera(54,1,.04,110),suivie=new T.PerspectiveCamera(70,1,.045,110),visee=new T.Raycaster()
 // Où l'on se tient devant chaque mur, tourné entre le mur et le panneau pour voir les deux d'un coup d'œil.
 // depart : x, -z, sol, puis le point regardé. oeil et voir : sur écran, d'où l'on regarde et ce qui doit
-// tenir dans l'image, dans le plan du mur : vers la droite, vers le haut, vers soi.
+// tenir dans l'image, dans le plan du mur : vers la droite, vers le haut, vers soi. pose : ce qui s'y ajoute quand le
+// mur se monte, pour les blocs qui passent au-dessus et la palette où ils retournent.
 const PLACES={
- sejour:{depart:[8.45,8.05,0,7.7,4.7],panneau:[6.62,1.42,-6.55],oeil:[2,1.6,4.6],voir:[[-.25,0,0],[-.25,2.1,0],[4.25,0,0],[4.25,2.1,0]]},
+ sejour:{depart:[8.45,8.05,0,7.7,4.7],panneau:[6.62,1.42,-6.55],oeil:[2,1.6,4.6],voir:[[-.25,0,0],[-.25,2.1,0],[4.25,0,0],[4.25,2.1,0]],pose:[[.2,2.45,0],[3.8,2.45,0],[1.78,0,1.05],[2.98,0,1.05]]},
  jardin:{depart:[2.4,11.4,-.115,-1.6,12.25],panneau:[.55,1.3,-13],oeil:[2.6,1.9,7.4],voir:[[-.9,-.15,2.9],[-.9,1.1,1.7],[.2,-.15,2.9],[3.9,-.1,0],[3.9,2.1,0]]}
 }
 const place=()=>PLACES[murs[rang].lieu]
@@ -104,7 +105,7 @@ function agir(action){
  else if(action==='suivant'){son?.cue('strap',.6);commencer((rang+1)%murs.length);return}
  else if(action==='monter'){
   const n=jeu.monter();if(!n)return
-  neuf.monter(n,{tete:dansCasque?tete:null,cue:son?.cue,fini(){jeu.finir();bloquer();rafraichir()}});bloquer()
+  neuf.monter(n,{tete:()=>dansCasque?tete:null,cue:son?.cue,livre(){jeu.rendre();bloquer();rafraichir()},fini(){jeu.finir();bloquer();rafraichir()}});bloquer()
   boucle()
  }
  rafraichir()
@@ -127,14 +128,14 @@ function rafraichir(vise=null){
  if(dansCasque){afficheur.dessiner({etat:jeu.etat,mur:murs[rang],lignes:jeu.liste,dernier:rang===murs.length-1,vise});return}
  ecran()
  // Le panneau du bas change de taille avec l'étape : le mur reste visible au-dessus.
- if(Math.abs(el('meter').offsetHeight-hauteur)>24&&!el('meter').hidden){cadrer();return}
+ if((Math.abs(el('meter').offsetHeight-hauteur)>24||large!==surPose())&&!el('meter').hidden){cadrer();return}
  if(!image)image=requestAnimationFrame(()=>{image=0;if(dansCasque||renderer.xr.isPresenting)return;renderer.render(scene,camera)})
 }
 let ancien=''
 function ecran(){
  const e=jeu.etat,m=murs[rang],dernier=rang===murs.length-1,commande=!!m.commande,tour=e.commandes+(e.phase==='compter'?1:0)
  for(const p of ['mesurer','compter','monter','resultat'])el('p-'+p).hidden=e.phase!==p
- el('etape').textContent=m.nom+' · '+{mesurer:'Mètre ruban',compter:commande?'La commande':'Combien de blocs ?',monter:'Pose en cours',resultat:'Résultat'}[e.phase]+(tour>1&&e.phase!=='mesurer'?' · Commande '+tour:'')
+ el('etape').textContent=m.nom+' · '+{mesurer:'Mètre ruban',compter:commande?'La commande':'Combien de blocs ?',monter:e.rend?'Résultat':'Pose en cours',resultat:'Résultat'}[e.phase]+(tour>1&&e.phase!=='mesurer'?' · Commande '+tour:'')
  if(e.phase==='mesurer'){
   el('consigne').textContent=e.consigne
   const ligne=(nom,v,recent)=>`<div${recent?' class="recent"':''}><dt>${nom}</dt><dd>${v===null?'…':metres(v)}</dd></div>`
@@ -145,6 +146,8 @@ function ecran(){
   for(const [id,v] of [['nombre',e.nombre],['palettes',e.palettes]])if(document.activeElement!==el(id)||+el(id).value!==v)el(id).value=v
   el('p-compter').classList.toggle('livraison',commande);el('nombre').setAttribute('aria-label',commande?'Blocs qui resteront':'Nombre de blocs')
   el('monter').textContent=libelle('monter',{commande});pret()
+ }else if(e.phase==='monter'){
+  const p=pendant(e);if(el('pose').dataset.titre!==p.titre){el('pose').dataset.titre=p.titre;el('pose').innerHTML=`<b>${p.titre}</b> ${p.texte||''}`}
  }else if(e.phase==='resultat'){
   const b=bilan(e.resultat,dernier),juste=e.resultat.etat==='fini'
   el('bilan').innerHTML=`<b>${b.titre}</b> ${b.texte}`;el('suite').textContent=b.suite
@@ -153,10 +156,12 @@ function ecran(){
  }
 }
 const pret=()=>{const e=jeu.etat;el('monter').disabled=!(murs[rang].commande?e.palettes:e.nombre);el('plafond').hidden=!e.plafond}
-let hauteur=0
+let hauteur=0,large=false
+const surPose=()=>['monter','resultat'].includes(jeu.etat.phase)
 function cadrer(){
  if(dansCasque||!neuf)return
- const w=innerWidth,h=innerHeight,{oeil,voir}=place(),pts=voir.map(p=>plan.localToWorld(new T.Vector3(...p))),p=new T.Vector3()
+ large=surPose()
+ const w=innerWidth,h=innerHeight,{oeil,voir:base,pose=[]}=place(),voir=large?[...base,...pose]:base,pts=voir.map(p=>plan.localToWorld(new T.Vector3(...p))),p=new T.Vector3()
  hauteur=el('meter').offsetHeight
  const bas=-1+2*Math.min(.5,(hauteur+34)/h),haut=1-2*Math.min(.2,84/h)
  camera.aspect=w/h;plan.localToWorld(camera.position.set(...oeil))

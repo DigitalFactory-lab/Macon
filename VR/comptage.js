@@ -1,6 +1,6 @@
 // Déroulé de la mission « Combien de blocs ? » pour un mur : mesurer, entrer le nombre, monter, regarder le résultat.
 // Aucune image ici : l'écran et le casque affichent le même état. Le résultat ne contient jamais le bon nombre.
-import {mesures,coins,poser,metres,MAXIMUM,PALETTE,PALETTES} from './murs.js?v=28'
+import {mesures,coins,poser,metres,MAXIMUM,PALETTE,PALETTES} from './murs.js?v=32'
 
 const MEMOIRE=4
 export function partie(mur,cue=()=>{}){
@@ -8,7 +8,7 @@ export function partie(mur,cue=()=>{}){
  // Premier mur : huit repères, deux par mesure. Ensuite, tous les coins du mur, sans indication.
  const reperes=guide?liste.flatMap(({cle,a,b})=>[{...a,cle,bout:'a'},{...b,cle,bout:'b'}]):coins(mur)
  const prises=Object.fromEntries(liste.map(m=>[m.cle,null])),libres=[]
- let phase='mesurer',crochet=null,fin=null,survol=null,message='',nombre=0,palettes=0,resultat=null,plafond=false,commandes=0,numero=0
+ let phase='mesurer',crochet=null,fin=null,survol=null,message='',nombre=0,palettes=0,resultat=null,plafond=false,commandes=0,numero=0,rend=false
  const toutes=()=>guide?liste.every(m=>prises[m.cle]!==null):libres.length>0
  // Le repère visé, à moins de rayon mètres du point touché dans le plan du mur.
  function proche(x,y,rayon=.16){
@@ -42,7 +42,9 @@ export function partie(mur,cue=()=>{}){
  function fixer(n){if(phase!=='compter'||!Number.isFinite(n))return false;nombre=limiter(n);return true}
  function fixerPalettes(n){if(phase!=='compter'||!mur.commande||!Number.isFinite(n))return false;palettes=Math.max(0,Math.min(PALETTES,Math.round(n)));return true}
  const livres=()=>mur.commande?palettes*PALETTE:nombre
- function monter(){const n=livres();if(phase!=='compter'||!n)return 0;phase='monter';commandes++;return n}
+ function monter(){const n=livres();if(phase!=='compter'||!n)return 0;phase='monter';rend=false;commandes++;return n}
+ // Le mur est complet et des blocs repartent vers la palette : on sait déjà qu'il y en a trop.
+ function rendre(){if(phase==='monter')rend=true}
  function finir(){
   if(phase!=='monter')return null
   const {complet,reste}=poser(mur,livres());phase='resultat'
@@ -60,10 +62,10 @@ export function partie(mur,cue=()=>{}){
   if(fin)return 'Annonce : '+metres(libres.at(-1).valeur)
   return crochet?'Vise un autre coin':'Vise un coin du mur'
  }
- return {mur,liste,reperes,guide,proche,appuyer,effacer,aller,changer,changerPalettes,fixer,fixerPalettes,monter,finir,
+ return {mur,liste,reperes,guide,proche,appuyer,effacer,aller,changer,changerPalettes,fixer,fixerPalettes,monter,rendre,finir,
   viser(p){survol=p},
   // Le deuxième repère d'une mesure commencée, mis en avant.
   get attendu(){return guide&&crochet&&!fin?reperes.find(r=>r.cle===crochet.cle&&r!==crochet):null},
-  get etat(){return {phase,crochet,fin,survol,prises:{...prises},libres:libres.slice(),toutes:toutes(),consigne:consigne(),alerte:!!message,nombre,palettes,plafond,commandes,resultat}}
+  get etat(){return {phase,crochet,fin,survol,prises:{...prises},libres:libres.slice(),toutes:toutes(),consigne:consigne(),alerte:!!message,nombre,palettes,plafond,commandes,rend,resultat}}
  }
 }

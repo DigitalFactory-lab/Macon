@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {gunzipSync} from 'node:zlib'
 import {groundMap} from '../sol.js'
-import {murs,surface,nombre,pieces,pleins,poser,compte,mesures,rangs,temoin,contour,EXEMPLE,MAXIMUM,PALETTE,metres} from '../murs.js'
+import {murs,surface,nombre,pieces,pleins,poser,retour,compte,mesures,rangs,temoin,contour,EXEMPLE,MAXIMUM,PALETTE,RETOUR,metres} from '../murs.js'
 
 const regle=m2=>m2*EXEMPLE.blocs/EXEMPLE.surface
 test('la règle de trois donne exactement le nombre de blocs dessinés',()=>{
@@ -51,6 +51,15 @@ test('erreurs typiques : porte oubliée, règle à l’envers',()=>{
  assert.equal(poser(murs[0],79).complet,false)
  assert.equal(poser(murs[1],MAXIMUM).reste,145)
 })
+test('murs 1 et 2 : les blocs en trop retournent sur la palette, toujours en même nombre',()=>{
+ for(const m of murs.slice(0,2)){
+  const n=nombre(m);for(const trop of [1,2,7,40,MAXIMUM-n])assert.equal(retour(m,n+trop),RETOUR.blocs)
+  for(const juste of [n,n-1,1])assert.equal(retour(m,juste),0)
+  // La porte oubliée donne un autre écart : compter les blocs rendus ne peut pas confirmer cette erreur.
+  assert.notEqual(poser(m,regle(m.long*m.haut)).reste,RETOUR.blocs)
+ }
+ assert.equal(retour(murs[2],2*PALETTE),0,'au mur 3, ce qui reste sur les palettes est le vrai compte')
+})
 test('ce qui quitte la palette finit sur le bon nombre',()=>{
  for(const m of murs){const c=compte(m);assert.equal(c.at(-1),nombre(m));assert.ok(c.every((v,i)=>!i||v>=c[i-1]&&v-c[i-1]<=1))}
 })
@@ -74,6 +83,18 @@ test('séjour : on passe par la porte, jamais à travers le mur, même avant qu�
   g.obstacles(l)
   assert.ok(g.allows(devant(porte),derriere(porte)),m.nom+' : par la porte')
   assert.ok(!g.allows(devant(8.3),derriere(9)),m.nom+' : à travers le mur')
+ }
+})
+test('séjour : la palette des blocs en trop laisse le passage, et on n’y monte pas',()=>{
+ const g=sol(),ANGLE=10.63,AVANT=-4.75,depart={x:8.45,z:-8.05},x=u=>ANGLE-u
+ const places=JSON.parse(/retour:(\[\[.*?\]\])/.exec(readFileSync(new URL('../mur-neuf.js',import.meta.url),'utf8'))[1]);assert.equal(places.length,2)
+ for(const [i,porte] of [[0,9.83],[1,9.33]])for(const [k,[a,c]] of places.entries()){
+  const m=murs[i],l=pleins(m,0).map(([a,b])=>[x(b),AVANT,x(a),AVANT+.19]);if(m.amorce)l.push([x(m.long+m.amorce),AVANT,x(m.long),AVANT+.19])
+  g.obstacles([...l,[a-.6,c-.4,a+.6,c+.4],[6.42,-6.75,6.82,-6.35]])
+  const devant={x:porte,z:-5.45},derriere={x:porte,z:-3.95},detour={x:8.75,z:-5.6}
+  assert.ok(g.allows(devant,derriere),m.nom+' : par la porte')
+  if(k)assert.ok(g.allows(depart,detour)&&g.allows(detour,devant),m.nom+' : en contournant la seconde place');else assert.ok(g.allows(depart,devant),m.nom+' : tout droit vers la porte')
+  assert.ok(!g.allows(depart,{x:a,z:c}),m.nom+' : pas sur la palette')
  }
 })
 test('jardin : on va du départ au bord de la dalle et aux palettes, mais pas dessus',()=>{

@@ -299,3 +299,12 @@ Retour d’essai : le mannequin ressemblait à un pantin, les chaussures et les 
 - **Coquilles antibruit** · Au rayon, les coques sont devant. Le coussinet déchiré se voit quand on retourne la paire.
 - **Exercice sur écran** · Dans l’aperçu, l’objet remplit le cadre sous tous les angles. Les deux flèches sont dans les coins du bas.
 - `ao.py -- 64 casque/chantier/` ne recalcule que les pièces nommées et garde les autres.
+
+## 31 décembre 2026 · Mission 03, les blocs en trop retournent sur la palette
+
+- **Murs 1 et 2** · Quand le mur est complet et qu’il reste des blocs, une palette déjà entamée arrive devant lui. Les blocs en trop se présentent sur le dernier rang, n’y trouvent pas de place et sautent un à un sur la palette. Le panneau affiche « Trop de blocs » dès le premier.
+- **Pas de réponse à compter** · Il en revient toujours 18, pour un bloc de trop comme pour cent (`RETOUR`, dans `murs.js`). La palette en porte déjà 18 à son arrivée. Le panneau dit qu’il est inutile de les compter.
+- **Mur 3** · Rien ne change : ce qui reste sur les palettes est le vrai compte, à comparer avec le reste annoncé.
+- **Place** · Entre la porte et le bout de mur déjà monté. Si quelqu’un s’y tient, la palette se pose à gauche (`retour`, dans `mur-neuf.js`). On passe toujours par la porte, et on ne se téléporte pas sur la palette : deux tests le vérifient.
+- **Sur écran** · Pendant la pose et au résultat, la vue s’élargit pour montrer la palette entière et les blocs qui passent au-dessus du mur (`pose`, dans `blocs.js`).
+- Essayé dans un Quest 3 simulé, sur ordinateur, tablette et téléphone. À regarder sur le HTC.

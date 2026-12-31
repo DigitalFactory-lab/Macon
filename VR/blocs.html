@@ -63,7 +63,7 @@
       <p id="plafond" role="status" hidden>200 au maximum. Vérifiez votre calcul.</p>
       <button type="button" id="revoir" class="lien">Revoir les mesures</button>
     </div>
-    <div id="p-monter" hidden><p class="bilan"><b>Le mur se monte</b></p></div>
+    <div id="p-monter" hidden><p class="bilan" id="pose" role="status"><b>Le mur se monte</b></p></div>
     <div id="p-resultat" hidden>
       <div class="ligne"><p class="bilan" id="bilan" role="status"></p><span class="suites"><button type="button" id="refaire" hidden>Nouvelle commande</button><button type="button" id="apres">Mur suivant</button></span></div>
       <p id="suite"></p>
@@ -76,7 +76,7 @@
     <p id="device" hidden>Pour entrer en immersion, ouvre cette page dans le navigateur du casque et choisis « Entrer en VR ».</p>
     <p><b>Mesure</b> Au mur 1, relie deux repères face à face. Aux murs suivants, rien n’est indiqué : choisis toi-même tes mesures, d’un coin à l’autre. Annonce-les à ton collègue et décris-lui le mur, il ne le voit pas.</p>
     <p><b>Attends son calcul</b> Il note tes mesures sur la tablette et cherche le nombre de blocs avec la règle de trois.</p>
-    <p><b>Monte le mur</b> Entre son nombre. Le panneau dit si le mur est fini, pas fini, ou s’il y a trop de blocs. Il ne donne jamais le bon nombre.</p>
+    <p><b>Monte le mur</b> Entre son nombre. Le panneau dit si le mur est fini, pas fini, ou s’il y a trop de blocs. Il ne donne jamais le bon nombre. Aux murs 1 et 2, les blocs en trop retournent sur la palette : inutile de les compter.</p>
     <p><b>Mur 3, au jardin</b> Les blocs arrivent par palettes entières. Annoncez combien de blocs resteront, puis allez les compter sur la palette.</p>
     <p><b>À deux</b> D’où vient l’écart ? Refaites le calcul, passez une nouvelle commande, puis échangez les rôles pour le mur suivant.</p>
     <div class="controls">
@@ -95,6 +95,6 @@
       <a href="./?v=16#mission-03">Quitter la mission</a>
     </form>
   </dialog>
-  <script type="module" src="blocs.js?v=31"></script>
+  <script type="module" src="blocs.js?v=32"></script>
 </body>
 </html>

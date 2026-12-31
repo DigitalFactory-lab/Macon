@@ -4,27 +4,28 @@ import * as T from './three.js'
 import {geom} from './model.js?v=28'
 import {concrete,blockFinish} from './matieres.js?v=15'
 import {debiter} from './planches.js?v=25'
-import {BLOC,PALETTE,pieces,poser,compte,pleins,rangs,contour} from './murs.js?v=28'
+import {BLOC,PALETTE,RETOUR,pieces,poser,retour,compte,pleins,rangs,contour} from './murs.js?v=32'
 
 // Tout se construit dans le repère du séjour : le mur suit x, son angle gauche est en ANGLE, x diminue vers la
 // droite, et la personne se tient du côté des z négatifs. Le mur du jardin est ensuite tourné d'un quart de tour.
 const ANGLE=10.63,AXE=-4.655,AVANT=AXE-BLOC.epais/2
-const FACADE=-1.75,GAUCHE=-9.8,SOL=-.115
+const FACADE=-1.75,GAUCHE=-9.8
 const PLACE=4,DIRECT=[1.62,1.43,1.22]
 const VIOLET=0x8c4292,AMBRE=0xffc24a
 // jour : lumière d'une face selon son orientation dans le chantier, rouge, vert, bleu, part du soleil.
-// plein : part du soleil d'un parement dégagé, sur 255. zone : où l'ombre du mur peut tomber.
+// plein : part du soleil d'un parement dégagé, sur 255. zone : où l'ombre du mur peut tomber, et loin avec des palettes.
+// retour : place de la palette où retournent les blocs en trop, entre la porte et le bout déjà monté ; la seconde sert si quelqu'un se tient sur la première.
 const LIEUX={
- sejour:{fichier:'mur-neuf.dat?v=1',lignes:134,plein:117,scelle:true,zone:[4.6,10.66,AVANT-.02,-2.4],
+ sejour:{fichier:'mur-neuf.dat?v=1',lignes:134,plein:117,scelle:true,sol:0,zone:[4.6,10.66,AVANT-.02,-2.4],loin:[4.6,10.66,-7.4,-2.4],retour:[[8.25,-5.4],[9.98,-6.6]],
   jour:{'0,1,0':[1.62,1.55,1.50,.679],'0,-1,0':[.10,.09,.08,0],'1,0,0':[1.25,1.16,1.07,.575],'-1,0,0':[.30,.32,.34,0],'0,0,1':[.29,.31,.34,0],'0,0,-1':[1.10,1.03,.96,.457]}},
- jardin:{fichier:'abri.dat?v=1',lignes:219,plein:147,tourne:true,zone:[-4.3,-1.4,-13.7,-8.1],loin:[-4.3,5.2,-13.9,-7.9],
+ jardin:{fichier:'abri.dat?v=1',lignes:219,plein:147,tourne:true,sol:-.115,zone:[-4.3,-1.4,-13.7,-8.1],loin:[-4.3,5.2,-13.9,-7.9],
   jour:{'0,1,0':[1.53,1.47,1.42,.678],'0,-1,0':[.30,.26,.22,0],'1,0,0':[1.25,1.13,1.03,.575],'-1,0,0':[.28,.30,.29,0],'0,0,1':[.37,.37,.38,0],'0,0,-1':[1.01,.93,.84,.457]},
   // Dalle de l'abri : x, z et hauteur. Livraison des palettes, à gauche du mur ; la quatrième place sert si quelqu'un se tient sur une autre.
   dalle:{x:[-4.2,-1.55],z:[-13.6,-9.6],y:[-.18,0],ligne:134,rangs:85},livraison:[[.55,-9.55],[1.95,-9.55],[3.35,-9.55],[-1.35,-8.1]]}
 }
 const code=x=>Math.round(255*Math.sqrt(Math.min(1,Math.max(0,x)/2.25)))
 const hasard=n=>{const s=Math.sin(n*127.1+31.7)*43758.5453;return s-Math.floor(s)}
-const PAR_LIT=12
+const PAR_LIT=12,LIT=.192,PLATEAU=.14
 
 // Boîtes assemblées dans une seule géométrie. soleil(u,y) : part du parement au soleil à cet endroit.
 // tourne : le quart de tour du mur du jardin. ici : les coordonnées sont déjà celles du chantier.
@@ -69,7 +70,9 @@ class Tas{
 }
 const MORTIER={teinte:[.80,.79,.77]}
 // Place d'un bloc sur sa palette : trois dans la longueur, quatre dans la largeur, cinq lits.
-const surPalette=(x,z,k)=>[x+.4-(k%PAR_LIT%3)*.4,SOL+.14+.095+Math.floor(k/PAR_LIT)*.192,z-.3+Math.floor(k%PAR_LIT/3)*.2]
+const surPalette=({x,z,sol},k)=>[x+.4-(k%PAR_LIT%3)*.4,sol+PLATEAU+.095+Math.floor(k/PAR_LIT)*LIT,z-.3+Math.floor(k%PAR_LIT/3)*.2]
+// Un bloc en trop, en secondes : il se pose sur le mur fini, n'y a pas sa place, puis saute sur la palette.
+const TROP={chute:.2,arret:.1,saut:.6,pas:.115,palette:.25}
 
 export async function murNeuf(scene,lumiere){
  for(const l of Object.values(LIEUX)){
@@ -121,7 +124,7 @@ export async function murNeuf(scene,lumiere){
   maille=mesh(B.geometrie(true),blocs,'Blocs neufs',true);maille.userData.fins=B.fins
   joints=mesh(J.geometrie(false),mortier,'Mortier neuf',true);joints.userData.fins=J.fins
   temoin();dalle();cadres=m.baies.map(huisserie);socle();fantome=null
-  palettes=m.commande?lieu.livraison.map(palette):[]
+  palettes=m.commande?lieu.livraison.map((l,n)=>palette(l,n,PALETTE)):(lieu.retour||[]).slice(0,1).map(l=>palette(l,0,RETOUR.avant+RETOUR.blocs))
   vider()
  }
  // Bout de mur déjà monté, à droite et au soleil : le binôme y compte les blocs.
@@ -206,32 +209,42 @@ export async function murNeuf(scene,lumiere){
   // Rangs finis, regroupés tant que leurs parties pleines sont les mêmes ; puis le rang en cours.
   for(let q=0;q<r;q++){let h=q+1;const cle=JSON.stringify(pleins(mur,q));while(h<r&&JSON.stringify(pleins(mur,h))===cle)h++;for(const [a,c] of pleins(mur,q))boite(a,c,q*.2,h*.2);q=h-1}
   if(p&&r===p.r)for(const [a,c] of pleins(mur,r))boite(a,Math.min(c,p.u+p.l),r*.2,r*.2+.2)
-  const servies=palettes.filter(t=>t.k)
+  const servies=palettes.filter(t=>t.k).flatMap(volumes)
   l.splice(lumiere.ombres.boites-servies.length)
-  for(const t of servies)l.push([t.x-.6,SOL,t.z-.4,t.x+.6,SOL+.14+Math.ceil(t.k/PAR_LIT)*.192,t.z+.4])
-  lumiere.ombres.poser(l,servies.length?lieu.loin:lieu.zone)
+  lumiere.ombres.poser([...l,...servies],servies.length?lieu.loin:lieu.zone)
  }
- // Palette pleine, préparée d'avance et cachée jusqu'à la livraison.
- function palette([x,z],n){
-  const F=new Tas(lieu,()=>1,{ici:true}),B=new Tas(lieu,()=>1,{ici:true})
-  for(const d of[-.54,0,.54])F.boite(x+d,SOL+.0575,z,.12,.115,.8);for(let i=0;i<6;i++)F.boite(x,SOL+.1275,z+.345-i*.138,1.2,.025,.11)
-  for(let k=0;k<PALETTE;k++){B.bloc(...surPalette(x,z,k),.39,.84+.18*hasard(k*7+n*13));B.fin()}
+ // Ce qu'une palette cache du soleil. Une palette qui se remplit : ses lits complets, les rangées de trois finies sur le
+ // dessus, puis la rangée commencée. Les places encore vides restent au soleil.
+ function volumes(t){
+  const haut=n=>PLATEAU+n*LIT,boite=(a,b,z0=-.4,z1=.4,x0=-.6)=>[t.x+x0,t.sol+t.h+a,t.z+z0,t.x+.6,t.sol+t.h+b,t.z+z1]
+  if(mur.commande)return [boite(0,haut(Math.ceil(t.k/PAR_LIT)))]
+  const lits=Math.floor(t.k/PAR_LIT),dessus=t.k%PAR_LIT,z=Math.floor(dessus/3)*.2-.4,l=[boite(0,haut(lits))]
+  if(dessus>2)l.push(boite(haut(lits),haut(lits+1),-.4,z))
+  if(dessus%3)l.push(boite(haut(lits),haut(lits+1),z,z+.2,.6-dessus%3*.4))
+  return l
+ }
+ // Palette de charge blocs, préparée d'avance et cachée jusqu'à la livraison. h : hauteur au-dessus du sol quand elle arrive.
+ function palette([x,z],n,charge){
+  const sol=lieu.sol,F=new Tas(lieu,()=>1,{ici:true}),B=new Tas(lieu,()=>1,{ici:true})
+  for(const d of[-.54,0,.54])F.boite(x+d,sol+.0575,z,.12,.115,.8);for(let i=0;i<6;i++)F.boite(x,sol+.1275,z+.345-i*.138,1.2,.025,.11)
+  for(let k=0;k<charge;k++){B.bloc(...surPalette({x,z,sol},k),.39,.84+.18*hasard(k*7+n*13));B.fin()}
   const g=F.geometrie(false);if(bois.userData.planches)debiter(g)
   const p=mesh(g,bois,'Palette'),o=mesh(B.geometrie(true),blocs,'Blocs livrés',true);o.userData.fins=B.fins;p.visible=o.visible=false
-  return {x,z,k:0,o,p}
+  return {x,z,sol,origine:[x,z],h:0,k:0,o,p}
  }
+ function placerPalette(t,[x,z],h=0){t.x=x;t.z=z;t.h=h;for(const o of[t.o,t.p])o.position.set(x-t.origine[0],h,z-t.origine[1])}
  function charger(t,k){t.k=k;t.o.visible=k>0;if(k)t.o.geometry.setDrawRange(0,t.o.userData.fins[k-1])}
  function livrer(nb,tete){
   const libres=palettes.filter(({x,z})=>!tete||Math.hypot(tete.x-x,tete.z-z)>1.1),l=[...libres,...palettes.filter(p=>!libres.includes(p))].slice(0,nb)
   for(const t of l){t.p.visible=true;charger(t,PALETTE)}
   return l
  }
- // Blocs en vol : au plus quatre à la fois, au-dessus de leur place, ou venant de la palette.
+ // Blocs en vol : quatre à la fois pendant la pose, au-dessus de leur place ou venant de la palette ; huit quand ils y retournent.
  const vols=[]
  function vol(l){
   let v=vols.find(v=>v.libre&&v.l===l&&v.lieu===lieu)
   if(!v){const B=new Tas(lieu,()=>1,{seul:true});B.bloc(0,0,0,l-.01,.95);v={l,lieu,o:new T.Mesh(B.geometrie(true),blocs),libre:true};v.o.frustumCulled=false;v.o.visible=false;racine.add(v.o);vols.push(v)}
-  v.libre=false;return v
+  v.libre=false;v.o.rotation.set(0,0,0);return v
  }
  function vider(){
   for(const v of vols){v.libre=true;v.o.visible=false}
@@ -240,18 +253,44 @@ export async function murNeuf(scene,lumiere){
   montrer(0);spectre()
  }
  // Lance la pose de n blocs. Avec une commande, ils arrivent sur des palettes entières et partent de là.
- // tete : position de la personne, pour ne pas poser une palette sur ses pieds.
- function monter(n,{tete=null,cue=()=>{},fini=()=>{}}={}){
+ // S'il y a trop de blocs, une palette arrive quand le mur est complet et ils y retournent.
+ // tete : position de la personne, pour ne pas poser une palette sur ses pieds. livre : une palette vient d'arriver.
+ function monter(n,{tete=()=>null,cue=()=>{},livre=()=>{},fini=()=>{}}={}){
   vider()
   const r=poser(mur,n)
-  pose={...r,k:0,j:0,t:0,suivant:mur.commande?.9:0,pas:Math.min(.085,9/Math.max(1,r.pieces)),chute:mur.commande?.42:.24,enVol:[],cue,fini,pris:0,servies:mur.commande?livrer(n/PALETTE,tete):[]}
+  pose={...r,k:0,j:0,t:0,suivant:mur.commande?.9:0,pas:Math.min(.085,9/Math.max(1,r.pieces)),chute:mur.commande?.42:.24,enVol:[],cue,livre,fini,tete,pris:0,servies:mur.commande?livrer(n/PALETTE,tete()):[],trop:retour(mur,n),rendus:[],rendu:0}
   if(pose.servies.length){cue('stone',.6);ombrer(0)}
  }
  // Le bloc suivant quitte la palette, du dessus vers le dessous. Deux demi-blocs sortent d'un seul bloc.
  function prendre(i){
   const p=pose;let de=null
-  while(p.pris<total[i]){const t=p.servies.find(t=>t.k);if(!t)break;de=surPalette(t.x,t.z,t.k-1);charger(t,t.k-1);p.pris++;p.de=de}
+  while(p.pris<total[i]){const t=p.servies.find(t=>t.k);if(!t)break;de=surPalette(t,t.k-1);charger(t,t.k-1);p.pris++;p.de=de}
   return de||p.de||null
+ }
+ // Les blocs en trop, une fois le mur complet. Rend vrai tant qu'il en reste à ranger.
+ function rendre(p){
+  const t=palettes[0]
+  if(!t||p.rendu>=p.trop)return false
+  if(p.debut===undefined){
+   const q=p.tete(),libre=lieu.retour.find(([x,z])=>!q||Math.hypot(q.x-x,q.z-z)>1.1)||lieu.retour[0]
+   // Ils se présentent à la place du rang suivant, qui n'existe pas.
+   p.debut=p.t;p.libre=libre;p.places=liste.filter(q=>q.r===rangs(mur)-2&&q.l>.3).map(q=>q.u+q.l/2);t.p.visible=true;charger(t,RETOUR.avant)
+  }
+  const e=p.t-p.debut,b=Math.min(1,e/TROP.palette)
+  if(!p.arrivee){placerPalette(t,p.libre,.6*(1-b*b));if(b===1){p.arrivee=true;p.cue('stone',.6);p.livre()}}
+  for(let i=p.rendu;i<p.trop;i++){
+   const s=e-TROP.palette-.05-i*TROP.pas
+   if(s<0)break
+   const v=p.rendus[i]||=vol(.4),[x,y,z]=monde([X(p.places[i%p.places.length]),rangs(mur)*.2+.105,AXE,0,0,AXE]),a=(s-TROP.chute-TROP.arret)/TROP.saut
+   if(a>=1){v.libre=true;v.o.visible=false;p.rendu=i+1;charger(t,RETOUR.avant+i+1);p.cue('stone',.34+.12*hasard(i));continue}
+   v.o.visible=true
+   if(a<=0){const b=Math.max(0,1-s/TROP.chute);v.o.position.set(x,y+.32*b*b,z);continue}
+   // Saut : un quart de mètre au-dessus du mur, pour passer devant sans le toucher, puis la chute.
+   const [X1,Y1,Z1]=surPalette(t,RETOUR.avant+i),tour=Math.sin(Math.PI*a)*(hasard(i+5)-.5)
+   v.o.position.set(x+(X1-x)*a,y+1.9*a-(1.9+y-Y1)*a*a,z+(Z1-z)*a);v.o.rotation.set(0,tour*1.1,tour*.6)
+  }
+  ombrer(p.k)
+  return p.rendu<p.trop
  }
  // À chaque image. Rend vrai tant que le mur n'est pas fini.
  function avancer(dt){
@@ -271,7 +310,7 @@ export async function murNeuf(scene,lumiere){
    return true
   })
   if(change){montrer(p.k);const s=liste[p.k-1],f=liste[p.k];if(!f||s&&f.r>s.r||p.k<2)spectre()}
-  if(p.j>=p.pieces&&!p.enVol.length){
+  if(p.j>=p.pieces&&!p.enVol.length&&!rendre(p)){
    // Un bloc entamé pour un demi quitte aussi la palette.
    const {complet,fini}=p;maille.userData.k=p.k;pose=null;montrer(complet?liste.length:maille.userData.k);spectre();fini()
   }
